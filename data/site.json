@@ -1,0 +1,60 @@
+{
+ "groups": [
+  {
+   "id": "g1",
+   "title": "TEAMBUTFIT",
+   "docs": [
+    "uniform",
+    "music",
+    "supplies",
+    "voc",
+    "vm",
+    "repair",
+    "room",
+    "equipment"
+   ]
+  }
+ ],
+ "docs": {
+  "uniform": {
+   "title": "팀버핏 코치 유니폼 SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  },
+  "music": {
+   "title": "팀버핏 클래스 음악 SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  },
+  "supplies": {
+   "title": "비품과 소모품 SOP",
+   "updated": "2026-12-11",
+   "hidden": true
+  },
+  "voc": {
+   "title": "VOC SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  },
+  "vm": {
+   "title": "VM SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  },
+  "repair": {
+   "title": "팀버핏 룸 내 고장 보고 SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  },
+  "room": {
+   "title": "팀버핏 룸 SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  },
+  "equipment": {
+   "title": "기구와 소도구 SOP",
+   "updated": "2026-12-11",
+   "hidden": false
+  }
+ }
+}
