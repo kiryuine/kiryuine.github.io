@@ -24,7 +24,7 @@
   "music": {
    "title": "커리큘럼별 음악",
    "updated": "2026-12-13",
-   "hidden": true
+   "hidden": false
   },
   "supplies": {
    "title": "비품·소모품",
