@@ -1,0 +1,42 @@
+/* 글쓴이 화면(글쓰기 · 목차 · 보관함)에서만 불러와요 */
+.editing > header, .editing > footer { display: none; }
+.editing .toast { top: 140px; bottom: auto; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar1 { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 8px 20px; }
+.bar1 .link { padding: 12px 0; font-size: 15px; }
+.sp { flex: 1; }
+.tools { display: flex; gap: 2px; box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tools::-webkit-scrollbar { display: none; }
+.tools.ctx { padding-top: 0; }
+.tools[hidden] { display: none; }
+.tool { flex: none; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tool[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
+.ctx .tool { color: var(--dim); }
+@media (hover: hover) { .tool:hover { background: var(--soft); } }
+
+.ed .title { display: block; box-sizing: border-box; width: 100%; min-height: 0; margin: 16px 0 8px; padding: 0; border: 0; border-radius: 0; outline: 0; font-size: 28px; line-height: 1.3; font-weight: 700; }
+.ed .title::placeholder { color: #C7C7CC; }
+.err { margin: 0 0 8px; font-size: 14px; color: var(--warn); }
+.ed .toc { margin-top: 16px; }
+.ed .body { min-height: 50vh; margin-top: 20px; outline: 0; }
+.ed .body.empty::before { content: attr(data-ph); position: absolute; color: #C7C7CC; pointer-events: none; }
+.ed .body img { cursor: pointer; }
+.ed .body img.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+.ed .body td, .ed .body th { min-width: 72px; }
+
+
+.mini { flex: none; min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--dim); font: inherit; font-size: 14px; cursor: pointer; }
+.mini:disabled { opacity: .25; cursor: default; }
+@media (hover: hover) { .mini:not(:disabled):hover { background: var(--soft); } }
+.grp { margin: 0 0 20px; }
+.grp > .mini { margin-left: -10px; }
+select.mini { max-width: 92px; text-overflow: ellipsis; }
+.grow, .grp li, .rows li { display: flex; align-items: center; gap: 2px; }
+.grow input { flex: 1; min-width: 0; margin-right: 6px; font-weight: 600; }
+.grp ul, .rows { margin: 8px 0 0; padding: 0; list-style: none; }
+.grp li, .rows li { min-height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.grp li span, .rows li a { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; }
+.grp li.off span { color: var(--dim); }
+.savebar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.savebar[hidden] { display: none; }
+.savebar span { flex: 1; }
