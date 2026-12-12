@@ -17,7 +17,9 @@
   {
    "id": "gmxkoocb3",
    "title": "Presentation",
-   "docs": []
+   "docs": [
+    "sop"
+   ]
   }
  ],
  "docs": {
@@ -60,6 +62,12 @@
    "title": "기구·소도구",
    "updated": "2026-12-13",
    "hidden": false
+  },
+  "sop": {
+   "title": "팀버핏을 팀버핏답게",
+   "updated": "2026-12-13",
+   "hidden": false,
+   "link": "p/sop/"
   }
  }
 }
