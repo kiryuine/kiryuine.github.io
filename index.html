@@ -6,66 +6,18 @@
 <title>kiryuine</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>
-  :root { --text: #1D1D1F; --dim: #6E6E73; --bg: #FFFFFF; }
-  html, body { height: 100%; margin: 0; }
-  body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
-  header { position: relative; display: flex; justify-content: center; padding: 20px 24px; }
-  .logo { display: block; width: 40px; height: 40px; overflow: visible; color: var(--text); }
-  .menu-btn { position: absolute; top: 18px; right: 12px; z-index: 30; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .menu-btn:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-  @media (hover: hover) { .menu-btn:hover { background: #F5F5F7; } }
-  .bars, .bars::before, .bars::after { position: absolute; left: 0; width: 20px; height: 2px; background: currentColor; transition: transform .28s ease, background-color .28s ease; }
-  .bars { top: 21px; left: 12px; }
-  .bars::before, .bars::after { content: ""; }
-  .bars::before { top: -6px; }
-  .bars::after { top: 6px; }
-  .menu-btn[aria-expanded="true"] .bars { background: transparent; }
-  .menu-btn[aria-expanded="true"] .bars::before { transform: translateY(6px) rotate(45deg); }
-  .menu-btn[aria-expanded="true"] .bars::after { transform: translateY(-6px) rotate(-45deg); }
-  .menu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 20; box-sizing: border-box; width: min(320px, 86vw); padding: 84px 24px 24px; overflow-y: auto; background: var(--bg); transform: translateX(100%); visibility: hidden; transition: transform .28s cubic-bezier(.4, 0, .2, 1), visibility 0s .28s; }
-  .backdrop { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .32); opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s .28s; }
-  .menu-open, .menu-open body { overflow: hidden; }
-  .menu-open .menu { transform: none; visibility: visible; transition-delay: 0s; }
-  .menu-open .backdrop { opacity: 1; visibility: visible; transition-delay: 0s; }
-  @media (prefers-reduced-motion: reduce) { .bars, .bars::before, .bars::after, .menu, .backdrop { transition: none; } }
-  main { flex: 1; }
-  footer { padding: 24px 16px; text-align: center; font-size: 14px; color: var(--dim); }
-</style>
+<link rel="stylesheet" href="/site.css">
 <header>
-  <svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg>
+  <a class="home" href="/" aria-label="홈"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg></a>
   <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><span class="bars"></span></button>
 </header>
-<nav class="menu" id="menu" aria-label="메뉴"></nav>
+<nav class="menu" id="menu" aria-label="메뉴">
+  <ul>
+    <li><a href="/butfitseoul">BUTFIT SEOUL</a></li>
+  </ul>
+</nav>
 <div class="backdrop"></div>
 <main></main>
 <footer>dan@butfitseoul.com</footer>
-<script>
-  (() => {
-    const root = document.documentElement;
-    const btn = document.querySelector(".menu-btn");
-    const menu = document.getElementById("menu");
-    const rest = document.querySelectorAll("main, footer");
-    const isOpen = () => root.classList.contains("menu-open");
-    const setOpen = (open) => {
-      root.classList.toggle("menu-open", open);
-      btn.setAttribute("aria-expanded", open);
-      btn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-      rest.forEach((el) => { el.inert = open; });
-      if (!open && menu.contains(document.activeElement)) btn.focus();
-    };
-    btn.addEventListener("click", () => setOpen(!isOpen()));
-    document.querySelector(".backdrop").addEventListener("click", () => setOpen(false));
-    menu.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
-    document.addEventListener("keydown", (e) => {
-      if (!isOpen()) return;
-      if (e.key === "Escape") { setOpen(false); btn.focus(); return; }
-      if (e.key !== "Tab") return;
-      const stops = [btn, ...menu.querySelectorAll("a[href], button")];
-      const first = stops[0], last = stops[stops.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-  })();
-</script>
+<script src="/site.js"></script>
 </html>
