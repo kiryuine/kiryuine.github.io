@@ -436,7 +436,7 @@ async function editor(id, gid) {
   };
 }
 
-/* ── 목차: 묶음과 글의 순서 · 이름 · 보이기 ── */
+/* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 숨기기 (글은 가나다순으로 저절로 놓여요) ── */
 
 async function tocScreen() {
   message('불러오는 중…');
@@ -468,23 +468,27 @@ async function tocScreen() {
       g.docs = g.docs.filter((id) => work.docs[id]);
       const shown = open.has(g.id);
       const others = work.groups.filter((x) => x !== g);
-      const rows = !shown ? [] : g.docs.map((id, di) => {
+      const ids = g.docs.filter((id) => !work.docs[id].hidden).sort((a, b) => work.docs[a].title.localeCompare(work.docs[b].title, 'ko', { numeric: true }));   // 숨긴 글은 보관함에만 보여요
+      const rows = !shown ? [] : ids.map((id) => {
         const d = work.docs[id];
         const to = el('select', { class: 'mini', 'aria-label': '다른 묶음으로 옮기기' }, el('option', { value: '' }, '옮기기'), ...others.map((x) => el('option', { value: x.id }, x.title || '이름 없는 묶음')));
-        to.addEventListener('change', () => { const t = work.groups.find((x) => x.id === to.value); if (!t) return; g.docs.splice(di, 1); t.docs.push(id); touch(); });
-        return el('li', { class: d.hidden ? 'off' : '' }, el('span', {}, d.title + (d.hidden ? ' · 숨김' : '')),
-          mini('↑', () => { move(g.docs, di, -1); touch(); }, !di),
-          mini('↓', () => { move(g.docs, di, 1); touch(); }, di === g.docs.length - 1),
+        to.addEventListener('change', () => { const t = work.groups.find((x) => x.id === to.value); if (!t) return; g.docs.splice(g.docs.indexOf(id), 1); t.docs.push(id); touch(); });
+        return el('li', {}, el('span', {}, d.title),
           ...(others.length ? [to] : []),
-          mini(d.hidden ? '보이기' : '숨기기', () => { d.hidden = !d.hidden; touch(); }));
+          mini('숨기기', () => { d.hidden = true; touch(); }));
       });
-      const fold = mini(`글 ${g.docs.length}개 · ${shown ? '접기' : '펼치기'}`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !g.docs.length);
+      const fold = mini(`글 ${ids.length}개 · ${shown ? '접기' : '펼치기'}`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
       fold.setAttribute('aria-expanded', shown);
       kids.push(el('div', { class: 'grp' },
         el('div', { class: 'grow' }, name,
           mini('↑', () => { move(work.groups, gi, -1); touch(); }, !gi),
           mini('↓', () => { move(work.groups, gi, 1); touch(); }, gi === work.groups.length - 1),
-          mini('지우기', () => { if (g.docs.length) return toast('글이 남아 있는 묶음은 지울 수 없어요. 글을 먼저 옮겨 주세요.'); work.groups.splice(gi, 1); touch(); })),
+          mini('지우기', () => {
+            if (ids.length) return toast('글이 남아 있는 묶음은 지울 수 없어요. 글을 먼저 옮겨 주세요.');
+            if (g.docs.length && !others.length) return toast('보관함에 이 묶음의 글이 있어요. 마지막 묶음은 지울 수 없어요.');
+            others[0]?.docs.push(...g.docs);     // 보관함의 글은 다른 묶음으로 옮겨 둬요. 다시 보이게 하면 거기에 나와요
+            work.groups.splice(gi, 1); touch();
+          })),
         fold, ...(rows.length ? [el('ul', {}, ...rows)] : [])));
     });
     kids.push(button('+ 묶음', () => { work.groups.push({ id: newId('g'), title: '새 묶음', docs: [] }); touch(); const i = main.querySelectorAll('.grow input'); i[i.length - 1].select(); }),
@@ -504,7 +508,7 @@ async function tocScreen() {
 
 function box() {
   const { docs } = state.site;
-  const ids = Object.keys(docs).filter((id) => docs[id].hidden);
+  const ids = Object.keys(docs).filter((id) => docs[id].hidden).sort((a, b) => docs[a].title.localeCompare(docs[b].title, 'ko', { numeric: true }));
   const rows = ids.map((id) => el('li', {}, el('a', { href: `#/d/${id}` }, docs[id].title),
     button('보이기', async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), '다시 보이게 했어요.')) box(); }, 'mini'),
     button('지우기', async () => {
@@ -520,6 +524,6 @@ function box() {
       }, '지웠어요.');
       if (ok) box();
     }, 'mini')));
-  page(el('h1', {}, '보관함'), el('p', { class: 'note' }, '숨긴 글이 모여요. 사이트 메뉴에는 나오지 않아요.'),
+  page(el('h1', {}, '보관함'), el('p', { class: 'note' }, '숨긴 글은 여기에만 보여요. 메뉴 · 찾기 · 묶음 · 목차에는 나오지 않아요.'),
     rows.length ? el('ul', { class: 'rows' }, ...rows) : el('p', { class: 'note' }, '숨긴 글이 없어요.'));
 }

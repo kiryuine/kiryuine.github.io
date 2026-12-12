@@ -248,7 +248,7 @@ document.addEventListener('keydown', (e) => {
 
 export function drawMenu() {                    // 메뉴에는 묶음만. 글은 묶음 화면에서 고르거나 찾기로 바로 가요
   const { groups, docs } = state.site, admin = isAdmin();
-  const seen = (id) => docs[id] && (admin || !docs[id].hidden);
+  const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
   const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: '글 찾기', 'aria-label': '글 찾기' });
   const list = el('ul');
   const draw = () => {
@@ -257,12 +257,11 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
       list.replaceChildren(...groups.filter((g) => admin || g.docs.some(seen)).map((g) => el('li', {}, el('a', { href: `#/g/${g.id}` }, g.title))));
       return mark();
     }
-    const hits = [];
+    const found = new Map();
     for (const g of groups) for (const id of g.docs) {
-      if (!seen(id)) continue;
-      const t = docs[id].title.toLowerCase();
-      if (words.every((w) => t.includes(w))) hits.push(el('li', {}, el('a', { href: `#/d/${id}` }, docs[id].title, el('small', {}, g.title + (docs[id].hidden ? ' · 숨김' : '')))));
+      if (seen(id) && words.every((w) => docs[id].title.toLowerCase().includes(w))) found.set(id, g.title);
     }
+    const hits = sortIds([...found.keys()]).map((id) => el('li', {}, el('a', { href: `#/d/${id}` }, docs[id].title, el('small', {}, found.get(id)))));
     list.replaceChildren(...hits.slice(0, MAX_HITS));
     if (!hits.length) list.append(el('li', { class: 'none' }, '찾는 글이 없어요.'));
     else if (hits.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${hits.length - MAX_HITS}개 더 있어요. 조금 더 적어 주세요.`));
@@ -282,6 +281,19 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   draw();
 }
 const MAX_HITS = 30;
+
+/* 글 순서: 기본은 가나다순, 바꾸면 최신순. 고른 순서는 이 기기에 기억해요 */
+const ko = new Intl.Collator('ko', { numeric: true });
+let newest = false;
+try { newest = localStorage.getItem('kd_sort') === 'new'; } catch { /* 저장소를 못 쓰는 브라우저 */ }
+export function sortIds(ids, docs = state.site.docs) {
+  const name = (a, b) => ko.compare(docs[a].title, docs[b].title);
+  return [...ids].sort(newest ? (a, b) => String(docs[b].updated).localeCompare(String(docs[a].updated)) || name(a, b) : name);
+}
+function setNewest(v) {
+  newest = v;
+  try { localStorage.setItem('kd_sort', v ? 'new' : 'name'); } catch { /* 저장소를 못 쓰는 브라우저 */ }
+}
 const groupOf = (id) => state.site.groups.find((g) => g.docs.includes(id));
 function mark() {                                // 지금 보고 있는 묶음을 굵게
   const [, kind, id] = location.hash.split('/');
@@ -296,11 +308,20 @@ export function message(msg) { main.replaceChildren(el('section', { class: 'page
 function showGroup(gid) {
   const { groups, docs } = state.site, admin = isAdmin();
   const g = groups.find((x) => x.id === gid);
-  const ids = g ? g.docs.filter((id) => docs[id] && (admin || !docs[id].hidden)) : [];
+  const ids = g ? sortIds(g.docs.filter((id) => docs[id] && !docs[id].hidden)) : [];   // 숨긴 글은 보관함에만 보여요
   if (!g || (!ids.length && !admin)) return message('없는 묶음이에요.');
   const meta = el('p', { class: 'meta' }, el('span', {}, `글 ${ids.length}개`));
+  if (ids.length > 1) {
+    const order = el('span', { class: 'order' });
+    for (const [label, v] of [['가나다순', false], ['최신순', true]]) {
+      const b = el('button', { type: 'button', 'aria-pressed': String(newest === v) }, label);
+      b.addEventListener('click', () => { if (newest !== v) { setNewest(v); showGroup(gid); } });
+      order.append(b);
+    }
+    meta.append(order);
+  }
   if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, '글쓰기'));
-  const rows = ids.map((id) => el('li', { class: docs[id].hidden ? 'off' : '' }, el('a', { href: `#/d/${id}` }, el('span', {}, docs[id].title), el('small', {}, docs[id].hidden ? '숨김' : docs[id].updated))));
+  const rows = ids.map((id) => el('li', {}, el('a', { href: `#/d/${id}` }, el('span', {}, docs[id].title), el('small', {}, docs[id].updated))));
   main.replaceChildren(el('section', { class: 'page' }, el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
@@ -321,7 +342,8 @@ async function showDoc(id, anchor, seq) {
     meta.append(el('a', { href: `#/e/${id}` }, '편집'), hide);
   }
   const g = groupOf(id);
-  const page = el('article', { class: 'page' }, ...(g ? [el('a', { class: 'crumb', href: `#/g/${g.id}` }, g.title)] : []), el('h1', {}, d.title), meta);
+  const crumb = d.hidden ? el('a', { class: 'crumb', href: '#/box' }, '보관함') : g && el('a', { class: 'crumb', href: `#/g/${g.id}` }, g.title);
+  const page = el('article', { class: 'page' }, ...(crumb ? [crumb] : []), el('h1', {}, d.title), meta);
   const toc = outline(body, `#/d/${id}`);
   if (toc) page.append(toc);
   page.append(body.childNodes.length ? body : el('p', { class: 'note' }, '아직 내용이 없어요.'));

@@ -40,7 +40,6 @@ select.mini { max-width: 92px; text-overflow: ellipsis; }
 .grp ul, .rows { margin: 8px 0 0; padding: 0; list-style: none; }
 .grp li, .rows li { min-height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
 .grp li span, .rows li a { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; }
-.grp li.off span { color: var(--dim); }
 .savebar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .savebar[hidden] { display: none; }
 .savebar span { flex: 1; }
