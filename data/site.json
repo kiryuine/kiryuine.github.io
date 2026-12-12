@@ -29,7 +29,7 @@
   "supplies": {
    "title": "비품과 소모품 SOP",
    "updated": "2026-12-11",
-   "hidden": true
+   "hidden": false
   },
   "voc": {
    "title": "VOC SOP",
