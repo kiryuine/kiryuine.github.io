@@ -3,8 +3,8 @@ import { $, el, main, state, clean, toHTML, outline, toast, ask, setSite, messag
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
-const LOGIN = (() => { const m = document.querySelector('meta[name=kd-login]'); return { client: m?.dataset.client || '', server: (m?.dataset.server || '').replace(/\/$/, '') }; })();
 const SITE = 'data/site.json';
+const LOCK = 'data/key.json';                 // 비밀번호로 잠근 출입증 (공개돼도 비밀번호 없이는 못 열어요)
 const docPath = (id) => `data/docs/${id}.html`;
 const today = () => new Date().toLocaleDateString('sv');        // YYYY-MM-DD (이 기기의 날짜)
 const newId = (p) => p + Date.now().toString(36);
@@ -15,69 +15,51 @@ document.head.append(el('link', { rel: 'stylesheet', href: 'admin.css' }));
 
 const fail = (code, userMessage) => Object.assign(new Error(code), { code, userMessage });
 
-/* ── 로그인: GitHub에서 승인하면 로그인 도우미 서버가 출입증(토큰)을 받아 이 기기에 넘겨줘요 ── */
+/* ── 로그인: 저장소에 둔 '잠긴 출입증'을 비밀번호로 풀어 이 기기에 둬요 ── */
 
 try { localStorage.removeItem('kd_token'); } catch { /* 옛 방식의 토큰은 지워요 */ }
 const auth = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const forget = () => { try { localStorage.removeItem(KEY); } catch { /* 저장소를 못 쓰는 브라우저 */ } };
+const keepToken = (t) => localStorage.setItem(KEY, JSON.stringify({ t }));
 export const on = () => !!auth()?.t;
-
-async function helper(path, body) {             // 로그인 도우미 서버에 묻기
-  let r;
-  try { r = await fetch(LOGIN.server + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
-  catch { throw fail('net', '로그인 서버에 닿지 못했어요. 잠시 뒤 다시 해 주세요.'); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw fail('auth', '로그인이 풀렸어요. 다시 로그인해 주세요.');
-  return j;
-}
-function store(j) {
-  const now = Date.now();
-  const a = { t: j.access_token, r: j.refresh_token || null, e: j.expires_in ? now + j.expires_in * 1000 : null };
-  localStorage.setItem(KEY, JSON.stringify(a));
-  return a;
-}
-let renewing = null;
-async function token() {                        // 출입증은 8시간마다 바뀌어요. 끝나기 전에 알아서 새로 받아요
+function token() {
   const a = auth();
   if (!a?.t) throw fail('auth', '로그인이 필요해요.');
-  if (!a.e || a.e - Date.now() > 60_000) return a.t;
-  if (!a.r) { forget(); throw fail('auth', '로그인이 풀렸어요. 다시 로그인해 주세요.'); }
-  renewing = renewing || helper('/refresh', { refresh: a.r }).then(store).finally(() => { renewing = null; });
-  try { return (await renewing).t; }
-  catch (e) { if (e.code !== 'net') forget(); throw e; }
+  return a.t;
 }
 
-const b64url = (bytes) => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export async function startLogin() {
-  if (!LOGIN.client || !LOGIN.server) return toast('로그인 준비가 아직 끝나지 않았어요.');
-  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
-  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-  const back = /^#\/(d|g)\//.test(location.hash) ? location.hash : '#/';
-  sessionStorage.setItem('kd_login', JSON.stringify({ state, verifier, back }));
-  location.assign('https://github.com/login/oauth/authorize?' + new URLSearchParams({ client_id: LOGIN.client, state, code_challenge: challenge, code_challenge_method: 'S256' }));
+const ROUNDS = 600_000;                         // 비밀번호를 한 번 맞혀 보는 데 드는 품을 크게 해서 마구 맞히기 어렵게
+const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const cleanPw = (pw) => pw.normalize('NFC').trim();
+async function lockKey(pw, salt, rounds) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(cleanPw(pw)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-
-export async function finishLogin(q) {          // GitHub에서 돌아왔을 때 (주소에 ?code= 가 붙어 와요)
-  let saved = null;
-  try { saved = JSON.parse(sessionStorage.getItem('kd_login')); } catch { /* 없으면 아래에서 거절 */ }
-  sessionStorage.removeItem('kd_login');
-  history.replaceState(null, '', location.pathname + (saved?.back || '#/'));
-  if (q.get('error')) return toast('로그인을 그만뒀어요.');
-  if (!saved || !q.get('code') || q.get('state') !== saved.state) return toast('로그인하지 못했어요. 다시 해 주세요.');
+export async function seal(tok, pw) {           // 출입증을 비밀번호로 잠가요
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(pw, salt, ROUNDS), new TextEncoder().encode(tok)));
+  return { v: 1, rounds: ROUNDS, salt: b64(salt), iv: b64(iv), data: b64(data) };
+}
+async function unseal(box, pw) {                // 비밀번호가 틀리면 null
   try {
-    store(await helper('/token', { code: q.get('code'), verifier: saved.verifier }));
-    const p = (await gql('query($o:String!,$n:String!){repository(owner:$o,name:$n){viewerPermission}}', { o: REPO.owner, n: REPO.name })).repository?.viewerPermission;
-    if (!['ADMIN', 'MAINTAIN', 'WRITE'].includes(p)) { await logout(true); return toast('이 계정으로는 이 사이트를 고칠 수 없어요.'); }
-    toast('로그인했어요.');
-  } catch (e) { forget(); toast(e.userMessage || '로그인하지 못했어요. 다시 해 주세요.'); }
+    const key = await lockKey(pw, fromB64(box.salt), box.rounds);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.iv) }, key, fromB64(box.data)));
+  } catch { return null; }
+}
+async function readLock() {                     // 방금 바꾼 것도 바로 보이게 GitHub에서 먼저 읽어요
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.name}/contents/${LOCK}?ref=${REPO.branch}`, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (r.ok) return await r.json();
+  } catch { /* 아래 사이트 파일로 */ }
+  const r = await fetch(LOCK, { cache: 'no-cache' }).catch(() => null);
+  if (r?.status === 404) return null;
+  if (!r?.ok) throw fail('net', '연결하지 못했어요. 잠시 뒤 다시 해 주세요.');
+  return r.json();
 }
 
-export async function logout(quiet) {
-  const a = auth();
+export async function logout() {
   forget();
-  if (a?.t && LOGIN.server) helper('/logout', { token: a.t }).catch(() => {});   // GitHub 쪽 출입증도 바로 못 쓰게
-  if (quiet) return;
   toast('로그아웃했어요.');
   await refreshAll();
   const was = location.hash;
@@ -88,14 +70,14 @@ export async function logout(quiet) {
 async function gql(query, variables) {
   let r;
   try {
-    r = await fetch('https://api.github.com/graphql', { method: 'POST', headers: { Authorization: `bearer ${await token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
+    r = await fetch('https://api.github.com/graphql', { method: 'POST', headers: { Authorization: `bearer ${token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
   } catch { throw fail('net', '연결하지 못했어요. 잠시 뒤 다시 해 주세요.'); }
-  if (r.status === 401) { forget(); throw fail('auth', '로그인이 풀렸어요. 다시 로그인해 주세요.'); }
+  if (r.status === 401) { forget(); throw fail('auth', '출입증의 기한이 지났거나 지워졌어요. 새 출입증으로 비밀번호를 다시 정해 주세요.'); }
   const j = await r.json().catch(() => null);
   if (!r.ok || !j) throw fail('http', `GitHub가 답하지 않았어요(${r.status}). 잠시 뒤 다시 해 주세요.`);
   const type = j.errors?.[0]?.type;
   if (type === 'STALE_DATA') throw fail('stale', '그새 저장소가 바뀌었어요. 한 번 더 저장해 주세요.');
-  if (type === 'FORBIDDEN') throw fail('forbidden', '저장할 권한이 없어요. GitHub 앱이 이 저장소에 설치돼 있는지 확인해 주세요.');
+  if (type === 'FORBIDDEN') throw fail('forbidden', '저장할 권한이 없어요. 출입증을 만들 때 이 저장소와 Contents 읽기·쓰기를 골랐는지 확인해 주세요.');
   if (j.errors?.length) throw fail('gql', `GitHub가 거절했어요: ${j.errors[0].message}`);
   return j.data;
 }
@@ -175,6 +157,7 @@ export async function leave() { const a = active; active = null; document.body.c
 export async function show(kind, id) {
   await leave();
   if (kind === 'login') return loginPage();
+  if (kind === 'setup') return setupPage();
   if (!on()) { location.replace('#/login'); return; }
   document.title = 'kiryuine';
   scrollTo(0, 0);
@@ -187,11 +170,75 @@ export async function show(kind, id) {
 const page = (...kids) => { const p = el('section', { class: 'page' }, ...kids); main.replaceChildren(p); return p; };
 const button = (label, fn, cls = 'btn') => { const b = el('button', { type: 'button', class: cls }, label); b.addEventListener('click', fn); return b; };
 
-/* ── 로그인 화면: 로그인해야 열리는 곳에 들어왔을 때 ── */
+/* ── 로그인 · 비밀번호 정하기 ── */
+
+const field = (label, attrs) => { const i = el('input', { type: 'password', autocomplete: 'off', ...attrs }); return [i, el('label', { class: 'field' }, el('span', {}, label), i)]; };
+const busyBtn = async (b, label, work) => { b.disabled = true; const was = b.textContent; b.textContent = label; try { await work(); } finally { b.disabled = false; b.textContent = was; } };
 
 function loginPage() {
   if (on()) return location.replace('#/');
-  page(el('h1', {}, '로그인'), el('p', { class: 'note' }, '사이트 주인이 로그인하면 글을 쓰고 고칠 수 있어요.'), button('GitHub로 로그인', () => startLogin(), 'btn pri'));
+  const [pw, pwBox] = field('비밀번호', { name: 'password', autocomplete: 'current-password' });
+  const ok = el('button', { class: 'btn pri' }, '로그인');
+  const form = el('form', { class: 'form' }, el('input', { type: 'text', name: 'username', autocomplete: 'username', value: REPO.owner, hidden: true }), pwBox, ok);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!pw.value.trim()) return pw.focus();
+    busyBtn(ok, '확인 중…', async () => {
+      let box;
+      try { box = await readLock(); } catch (err) { return toast(err.userMessage); }
+      if (!box) return toast('아직 비밀번호를 정하지 않았어요. 아래 \'비밀번호 정하기\'를 눌러 주세요.');
+      const tok = await unseal(box, pw.value);
+      if (!tok) { pw.select(); return toast('비밀번호가 맞지 않아요.'); }
+      keepToken(tok);
+      try { await read([SITE]); } catch (err) { forget(); return toast(err.userMessage || '로그인하지 못했어요.'); }
+      toast('로그인했어요.');
+      await refreshAll();
+      location.replace('#/');
+    });
+  });
+  page(el('h1', {}, '로그인'), el('p', { class: 'note' }, '비밀번호를 넣으면 이 기기에서 글을 쓰고 고칠 수 있어요.'), form,
+    el('p', { class: 'note small' }, el('a', { class: 'link', href: '#/setup' }, '비밀번호 정하기'), ' · 처음이거나 비밀번호를 잊었을 때'));
+  pw.focus();
+}
+
+function setupPage() {
+  const signedIn = on();
+  const make = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'kiryuine-site', description: '사이트 글쓰기용 출입증', expires_in: 'none', contents: 'write' });
+  const [tok, tokBox] = field('GitHub 출입증', { placeholder: 'github_pat_…' });
+  const [pw, pwBox] = field('새 비밀번호', { name: 'new-password', autocomplete: 'new-password' });
+  const [pw2, pw2Box] = field('한 번 더', { autocomplete: 'new-password' });
+  const ok = el('button', { class: 'btn pri' }, '저장');
+  const form = el('form', { class: 'form' }, el('input', { type: 'text', name: 'username', autocomplete: 'username', value: REPO.owner, hidden: true }), ...(signedIn ? [] : [tokBox]), pwBox, pw2Box, ok);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = signedIn ? token() : tok.value.trim();
+    if (!t) { tok.focus(); return toast('GitHub 출입증을 붙여 넣어 주세요.'); }
+    if (cleanPw(pw.value).length < 12) { pw.focus(); return toast('비밀번호는 12자 이상으로 정해 주세요. 낱말 여러 개를 띄어 쓰면 쉬워요.'); }
+    if (pw.value !== pw2.value) { pw2.select(); return toast('두 비밀번호가 달라요.'); }
+    busyBtn(ok, '저장 중…', async () => {
+      const before = auth();
+      keepToken(t);
+      try {
+        const r = await read([SITE]);
+        await commit('비밀번호 정함', [{ path: LOCK, text: JSON.stringify(await seal(t, pw.value)) + '\n' }], [], r.head);
+      } catch (err) {
+        if (before) localStorage.setItem(KEY, JSON.stringify(before)); else forget();
+        return toast(err.code === 'auth' ? '출입증이 맞지 않아요. 다시 복사해 붙여 넣어 주세요.' : err.userMessage || '저장하지 못했어요.');
+      }
+      toast(signedIn ? '비밀번호를 바꿨어요.' : '비밀번호를 정했어요. 이제 어느 기기에서든 이 비밀번호로 로그인해요.');
+      await refreshAll();
+      location.replace('#/');
+    });
+  });
+  const steps = signedIn ? [el('p', { class: 'note' }, '새 비밀번호를 정해요. 다른 기기에서도 다음 로그인부터 새 비밀번호를 써요.')] : [
+    el('p', { class: 'note' }, '처음 한 번만 해요. GitHub 출입증을 이 사이트 비밀번호로 잠가 두면, 그다음부터는 비밀번호만으로 로그인해요.'),
+    el('ol', { class: 'note' },
+      el('li', {}, el('a', { href: make, target: '_blank', rel: 'noopener', class: 'link' }, 'GitHub 출입증 만들기'), '를 열어요.'),
+      el('li', {}, `Repository access에서 Only select repositories를 누르고 ${REPO.name}를 골라요.`),
+      el('li', {}, '맨 아래 Generate token을 누르고, 나온 값을 복사해 아래에 붙여 넣어요.'))];
+  page(el('h1', {}, signedIn ? '비밀번호 바꾸기' : '비밀번호 정하기'), ...steps, form,
+    el('p', { class: 'note small' }, '비밀번호는 낱말 네 개쯤을 띄어 쓰면 좋아요. 예: 유고 산책 화요일 커피'));
+  (signedIn ? pw : tok).focus();
 }
 const refreshAll = () => refresh().catch(() => {});
 
