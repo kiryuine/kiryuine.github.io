@@ -261,7 +261,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
     for (const g of groups) for (const id of g.docs) {
       if (seen(id) && words.every((w) => docs[id].title.toLowerCase().includes(w))) found.set(id, g.title);
     }
-    const hits = sortIds([...found.keys()]).map((id) => el('li', {}, el('a', { href: `#/d/${id}` }, docs[id].title, el('small', {}, found.get(id)))));
+    const hits = sortIds([...found.keys()]).map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title, el('small', {}, found.get(id)))));
     list.replaceChildren(...hits.slice(0, MAX_HITS));
     if (!hits.length) list.append(el('li', { class: 'none' }, '찾는 글이 없어요.'));
     else if (hits.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${hits.length - MAX_HITS}개 더 있어요. 조금 더 적어 주세요.`));
@@ -270,7 +270,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   find.addEventListener('keydown', (e) => {      // Enter: 맨 위 글로. 한글을 조합하는 중이면 기다려요
     if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
     const a = find.value.trim() && list.querySelector('a');
-    if (a) location.hash = a.getAttribute('href');
+    if (a) location.assign(a.href);
   });
   clearFind = () => { if (find.value) { find.value = ''; draw(); } };
   const tools = el('div', { class: 'tools' });
@@ -281,6 +281,8 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   draw();
 }
 const MAX_HITS = 30;
+const LINK = /^p\/[a-z0-9-]+\/$/;                // 프레젠테이션처럼 따로 된 페이지: 목록에서 그 페이지로 바로 가요
+export const hrefOf = (id) => { const l = state.site.docs[id]?.link; return l && LINK.test(l) ? l : `#/d/${id}`; };
 
 /* 글 순서: 기본은 가나다순, 바꾸면 최신순. 고른 순서는 이 기기에 기억해요 */
 const ko = new Intl.Collator('ko', { numeric: true });
@@ -321,7 +323,7 @@ function showGroup(gid) {
     meta.append(order);
   }
   if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, '글쓰기'));
-  const rows = ids.map((id) => el('li', {}, el('a', { href: `#/d/${id}` }, el('span', {}, docs[id].title), el('small', {}, docs[id].updated))));
+  const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, docs[id].title), el('small', {}, docs[id].updated))));
   main.replaceChildren(el('section', { class: 'page' }, el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
@@ -330,6 +332,7 @@ function showGroup(gid) {
 async function showDoc(id, anchor, seq) {
   const d = ID.test(id) && state.site.docs[id];
   if (!d || (d.hidden && !isAdmin())) return message('없는 글이에요.');
+  if (hrefOf(id) !== `#/d/${id}`) return location.replace(hrefOf(id));
   const html = await getDoc(id);
   if (seq !== routeSeq) return;                  // 늦게 온 답이 다른 화면을 덮지 않게
   const body = el('div', { class: 'body' });

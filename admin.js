@@ -1,5 +1,5 @@
 // 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함.
-import { $, el, main, state, clean, toHTML, outline, toast, ask, setSite, message, route, refresh } from './app.js';
+import { $, el, main, state, clean, toHTML, outline, toast, ask, setSite, message, route, refresh, hrefOf } from './app.js';
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
@@ -141,7 +141,7 @@ export async function show(kind, id) {
   document.title = 'kiryuine';
   scrollTo(0, 0);
   if (kind === 'new') return editor(null, id);
-  if (kind === 'e') return editor(id);
+  if (kind === 'e') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 고치지 않아요.') : editor(id);
   if (kind === 'toc') return tocScreen();
   return box();
 }
@@ -395,7 +395,7 @@ async function editor(id, gid) {
       const r = await read([SITE, docPath(docId)]);
       if (id && base && r.files[1] && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
       const site = parseSite(r.files[0]);
-      site.docs[docId] = { title: t, updated: today(), hidden: site.docs[docId] ? !!site.docs[docId].hidden : hidden };
+      site.docs[docId] = { ...site.docs[docId], title: t, updated: today(), hidden: site.docs[docId] ? !!site.docs[docId].hidden : hidden };
       if (!site.groups.some((g) => g.docs.includes(docId))) {
         if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
         (site.groups.find((g) => g.id === gid) || site.groups[0]).docs.push(docId);
@@ -509,7 +509,7 @@ async function tocScreen() {
 function box() {
   const { docs } = state.site;
   const ids = Object.keys(docs).filter((id) => docs[id].hidden).sort((a, b) => docs[a].title.localeCompare(docs[b].title, 'ko', { numeric: true }));
-  const rows = ids.map((id) => el('li', {}, el('a', { href: `#/d/${id}` }, docs[id].title),
+  const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title),
     button('보이기', async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), '다시 보이게 했어요.')) box(); }, 'mini'),
     button('지우기', async () => {
       if (!(await ask(`'${docs[id].title}' 글을 지울까요? 사이트에서 사라지고 되돌릴 수 없어요.`, '지우기'))) return;
