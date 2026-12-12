@@ -276,7 +276,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   clearFind = () => { if (find.value) { find.value = ''; draw(); } };
   const tools = el('div', { class: 'tools' });
   const act = (label, fn) => { const b = el('button', { type: 'button' }, label); b.addEventListener('click', fn); return b; };
-  if (admin) tools.append(el('a', { href: '#/toc' }, '목차'), el('a', { href: '#/box' }, '보관함'), el('a', { href: '#/setup' }, '비밀번호'), act('로그아웃', () => state.admin.logout()));
+  if (admin) tools.append(el('a', { href: '#/toc' }, '목차'), el('a', { href: '#/box' }, '보관함'), act('로그아웃', () => state.admin.logout()));
   else tools.append(el('a', { href: '#/login' }, '로그인'));
   menu.replaceChildren(find, list, tools);
   draw();
@@ -332,7 +332,7 @@ async function showDoc(id, anchor, seq) {
 }
 
 let routeSeq = 0;
-const ADMIN = new Set(['login', 'setup', 'new', 'e', 'toc', 'box']);
+const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box']);
 const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js'));
 
 export async function route() {
