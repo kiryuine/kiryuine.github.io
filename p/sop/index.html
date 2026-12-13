@@ -101,6 +101,7 @@
   h2 .jr { display: inline-block; white-space: pre; }
   .s.on.jwi h2 { animation: none; }
   .s4.jwo h2 .jw { visibility: hidden; }
+  .s1.jwo .q .sw { visibility: hidden; }   /* (12/13) 10→11: 떠 있는 SOP 복제가 대신 날아감 */
   /* (12/10 단 "저울이랑 도구들이 저울이 나타날 때처럼 사라지면서 SOP 관리 중요도의 SOP가 SOP 3요소로 이동하게") 12→13: 장이 밀려 들어오지 않고 제자리에서 스며 나옴(떠 있는 SOP와 도착 자리가 어긋나지 않게) */
   .deck[data-dir="o"] .s.on { animation: fade .45s ease both; }
   .deck[data-dir="o"] .s.on h2 { animation: none; }
@@ -161,6 +162,8 @@
   .sp1:not(.un1) .duo .cir:first-child::before, .sp1:not(.un2) .duo .cir:last-child::before { animation: none !important; opacity: 0 !important; }
   .lvw, .lvc { position: fixed; z-index: 4; pointer-events: none; }
   .lvw { color: var(--green); white-space: nowrap; text-shadow: 0 0 .3em rgba(0,255,71,.35); }
+  /* (12/13 단 "꾸준히가 녹아 없어진다기보다는 아래로 스르륵 내려간다는 느낌", 1번 촛농) 글자는 글자 그대로 두고 2px 세로 띠로 나눔. 띠마다 다른 박자로 늘어지며 내려가 픽셀 웅덩이 속으로 잠김(JS lvOpen·lvLine) */
+  .lvs { position: absolute; left: 0; top: 0; white-space: nowrap; transform-origin: 0 0; will-change: transform, clip-path; }
   .lvc { image-rendering: pixelated; }   /* (12/8 밤 단 쌤 "네모 반듯한 줄이 됐는데, 그보다는 좀 더 자연스러운 느낌", "줄은 다시 만들어") 줄 = 픽셀 칸 물줄기(JS lvLine). 흐림 없는 각진 칸, 통째로 깜빡이지 않고 칸마다 따로 마름 */
   /* (12/8 밤 단 쌤 "녹색 선이 표준운영절차로 가면 어때?") 선의 도착지 = 3장 질문 줄의 '표준운영절차(SOP)' 밑줄. 선이 먼저 와 있고 그 위로 질문이 올라온 뒤 답이 나타남. 선은 3장에 머무는 동안 남음 */
   .s1 .q .k { position: relative; display: inline-block; }
@@ -168,7 +171,7 @@
   @media (prefers-reduced-motion: reduce) { .s1 .q .k::after { opacity: 1; } }
   .s1 .hz { display: none; }   /* 옛 답 밑 수평선은 끔 */
   .s1.on h1 { animation: mask .9s var(--ease-x) .75s backwards; }
-  .s1.lv .q { --d: 1.5s; }
+  .s1.lv .q { --d: 1.5s; }   /* (12/13) 녹기와 흐르기가 겹쳐 줄이 닿는 시각(약 1.78초)이 예전과 같아져 그대로 둠 */
   .s1.lv.on h1 { animation-delay: 2.05s; }
   .s0.kjo .msn .u { visibility: hidden; }
   /* (12/7 밤 단 쌤 "공격 수비 둘 다 흰색 텍스트이다가, 다음 페이지로 넘기면 수비가 녹색으로 바뀌면서 SOP로 바뀌게") */
@@ -258,6 +261,10 @@
   @media (max-width: 600px) { .msn { font-size: min(8.6vw, 6.8vh); } }   /* (12/8 critS) 휴대폰 미션 26 → 약 32px */
   .s.on .msn > span { animation: mask .95s var(--ease-x) backwards; animation-delay: calc(.25s + var(--i) * .3s); }
   .s.on .msn .u { animation: fill-up 1.8s linear 2.4s backwards; }
+  /* (12/13 단 "Green flows in") 8→9: 나무의 초록 빛이 픽셀 칸으로 바뀌어 '꾸준히'로 빨려 들어감(JS gfOpen). 칸이 닿기 시작하는 1.1초에 차오름을 당겨 시작, 출렁임도 그만큼 앞당김 */
+  .s.on.gf .msn .u { animation: fill-up 1.5s linear 1.1s backwards; }
+  .s.on.gf .msn .u::after, .s.on.gf .msn > span:nth-child(3) .u::after { animation-delay: 2.6s, 2.6s, 2.6s, 2.6s, 2.6s; }
+  .tB.gfo .tsv .ln, .tB.gfo .tsv .gf, .tB.gfo .tsv .rt0, .tB.gfo .tsv .rtt { visibility: hidden; }   /* 나무 선·뿌리 화살표는 같은 자리의 픽셀 칸이 대신함 */
   /* (12/7 밤 단 쌤 "찰랑찰랑") 차오름이 끝나는 4.2초에 꽉 찬 물이 칸 단위로 빠지며 출렁임 시작. 앞 물결 2.4초·뒤 물결 4.8초에 한 바퀴, 오르내림 1.9초 */
   .s.on .msn .u::after { animation: flow-in .01s linear 4.2s forwards, u-d 1.1s steps(10) 4.2s backwards, u-x 2.4s steps(24) 4.2s infinite, u-b 4.8s steps(32) 4.2s infinite, u-y 1.9s steps(1, end) 4.2s infinite; }
   .s.on .msn > span:nth-child(3) .u::after { animation-delay: 4.2s, 4.2s, 3.5s, 2.9s, 3.6s; }   /* 셋째 줄은 물결 박자를 어긋나게 */
@@ -314,6 +321,7 @@
   .eng b { color: var(--green); font-weight: 800; }
   .s3 .eng b { color: var(--text); text-shadow: none; }   /* 16장: 영문 줄 S·O·P는 흰색, 초록은 최저선 하나만(3장·글자 날리기 연출은 그대로) */
   body:has(.gate.on) .nv, body:has(.gate.on) .back { opacity: .4; transition: opacity .6s; }   /* 1장: 화면 틀을 제목보다 어둡게. 2장부터 원래대로 */
+  .bar { display: none; }   /* (12/13 단 "아래에 얇은 줄로 진척도 표시한 건 없애") 이 줄을 지우면 진행 막대가 다시 나옴 */
   body:has(.s10.on) .bar i { box-shadow: none; opacity: .35; }   /* 25장: 진행 막대 초록이 '같은 팀버핏'과 겹치지 않게 */
   /* (12/7 밤 단 쌤 "수평선에서 모든 지점이…와 SOP가 같이 부채처럼 펼쳐지는 느낌", "왜 맞닿지를 못하니") 초록 수평선이 먼저 그어지고, 제목은 위로·영문은 아래로 선에서 펼쳐짐. 영문 글자 윗변을 제목 글자 밑변에 거의 붙임(fitEng) */
   .s1 .fan { position: relative; }
@@ -1203,23 +1211,10 @@
 <main class="deck" aria-roledescription="슬라이드 모음" aria-label="팀버핏을 팀버핏답게">
 
   <!-- (12/7 밤 단 쌤 "1P 앞에 대문 같은 게 하나 필요", "대문도 텍스트로", "너무 빰! 하는 느낌보다는, 약간 희미하게 지직··· 지직") 이름 = 팀버핏 표준운영절차 안내 -->
-  <section class="s gate">
+  <!-- (12/13 단 "1장, 팀버핏을 팀버핏답게 페이지는 보관 처리해줘") data-hide 를 지우면 다시 나옴 -->
+  <section class="s gate" data-hide>
     <h1 class="gt" data-t="팀버핏을 팀버핏답게">팀버핏을 팀버핏답게</h1>   <!-- (12/8 밤 단 쌤 "팀버핏을 팀버핏답게 <- 이게 마음에 든다". 옛 이름: 팀버핏과 팀버핏 운영지원 업무 안내 ← 어느 지점에서든 같은 팀버핏 ← 팀버핏 표준운영절차 안내). 부제는 "웬만하면 쓰지마"로 뺌 -->
     <p class="by a-fd" style="--d:1.6s">dan@butfitseoul.com</p>   <!-- (12/10 단 쌤 "1P의 하단 중앙에 dan@butfitseoul.com", "좌하단의 김단은 없애고") -->
-  </section>
-
-  <section class="s s0">
-    <p class="msn"><span style="--i:0">우리는</span><span style="--i:1">누구나 <span class="u" data-t="꾸준히">꾸준히</span></span><span style="--i:2">운동할 수 있도록 돕고,</span><span class="gap" style="--i:3">인류의</span><span style="--i:4">육체적 정신적</span><span style="--i:5">건강에 기여한다.</span><span class="sig" style="--i:6">Butfitseoul Mission -</span></p>
-  </section>
-
-  <section class="s s1">
-    <!-- (12/8 단 쌤 "3p에 '팀버핏의 표준운영절차란?'이라는 문구를 맨 위에 배치하고, 그 아래에 '모든 지점이 같은 원칙으로 움직이도록'를 배치해") -->
-    <h2 class="q"><span class="k">표준운영절차(SOP)</span></h2>   <!-- (12/8 저녁 단 쌤) 묻고 답하는 꼴 대신 표제어 + 뜻풀이 -->
-    <div class="fan">
-      <h1><span>팀버핏의 모든 <em class="jw">지점</em>이 </span><span>함께 지키고 높여나가는 기준.</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
-      <i class="hz" aria-hidden="true"></i>
-    </div>
-    <!-- (12/8 저녁 단 쌤 "하단의 영문을 삭제") Standard Operating Procedure 줄 뺌 → 제목에 (SOP) -->
   </section>
 
   <section class="s sp1">
@@ -1448,6 +1443,21 @@
     </div>
   </section>
 
+  <!-- (12/13 단 "1, 2P를 10P 다음에 옮겨") 미션(s0)·SOP 뜻(s1) 두 장을 공격 + 수비 나무(tB) 뒤로. 숨긴 s2 뒤, 숨긴 s3 앞에 둠 -->
+  <section class="s s0">
+    <p class="msn"><span style="--i:0">우리는</span><span style="--i:1">누구나 <span class="u" data-t="꾸준히">꾸준히</span></span><span style="--i:2">운동할 수 있도록 돕고,</span><span class="gap" style="--i:3">인류의</span><span style="--i:4">육체적 정신적</span><span style="--i:5">건강에 기여한다.</span><span class="sig" style="--i:6">Butfitseoul Mission -</span></p>
+  </section>
+
+  <section class="s s1">
+    <!-- (12/8 단 쌤 "3p에 '팀버핏의 표준운영절차란?'이라는 문구를 맨 위에 배치하고, 그 아래에 '모든 지점이 같은 원칙으로 움직이도록'를 배치해") -->
+    <h2 class="q"><span class="k">표준운영절차(<span class="sw">SOP</span>)</span></h2>   <!-- (12/8 저녁 단 쌤) 묻고 답하는 꼴 대신 표제어 + 뜻풀이 -->
+    <div class="fan">
+      <h1><span>팀버핏의 모든 <em class="jw">지점</em>이 </span><span>함께 지키고 높여나가는 기준.</span></h1>   <!-- (12/8 저녁 단 쌤 윤문 컨펌) 옛 '모든 지점이 같은 원칙으로 움직이도록' -->
+      <i class="hz" aria-hidden="true"></i>
+    </div>
+    <!-- (12/8 저녁 단 쌤 "하단의 영문을 삭제") Standard Operating Procedure 줄 뺌 → 제목에 (SOP) -->
+  </section>
+
   <!-- (12/10 단 "13p는 잠시 킵해두고 빼. 14p로 바로 이어지게") data-hide 를 지우면 다시 나옴 -->
   <section class="s s3" data-hide>
     <div>
@@ -1465,7 +1475,8 @@
   </section>
 
   <section class="s s4">
-    <h2><span class="jw">SOP</span> 관리 중요도</h2>   <!-- (12/10 단 "SOP 관리 우선 순위는 SOP 관리 중요도", 앞서 "판단 순서 -> SOP 관리 우선 순위") -->
+    <!-- (12/13 단 "Yes, add them") 10→11: 앞 장 '표준운영절차(SOP)'의 SOP가 이 제목 SOP 자리로 날아와 앉고, '관리 중요도'가 옆에서 써진 뒤 저울이 조립됨(go의 zso). 뒤 글자는 .jr -->
+    <h2><span class="jw">SOP</span> <span class="jr">관리 중요도</span></h2>   <!-- (12/10 단 "SOP 관리 우선 순위는 SOP 관리 중요도", 앞서 "판단 순서 -> SOP 관리 우선 순위") -->
     <!-- (12/10 단 "그냥 저울이 기우는 애니메이션으로 하자", "1 회원의 안전 2 BX 상승") 선반·SOP 이름표 대신 저울: 2가 먼저 오른쪽 접시에 얹혀 오른쪽이 살짝 내려가다가, 1이 왼쪽 접시에 떨어지면 왼쪽으로 크게 기울어 흔들리다 멈춤(JS runJdg) -->
     <div class="stack scl">   <!-- (12/10 단 "저울은 3D로 바꿔", "살짝 구도를 틀어줘. 저울의 일부분만 화면에 보이게, 확대도 조금") 픽셀 칸으로 그리는 3D 저울(JS runJdg: 광선 추적, 1칸 ≈ 4px) -->
       <canvas class="sclp" aria-hidden="true"></canvas>
@@ -1568,6 +1579,7 @@
 </main>
 
 <div class="tip" id="tip" role="tooltip"></div>
+<!-- (12/13 단 "아래에 얇은 줄로 진척도 표시한 건 없애고") CSS .bar display:none 으로 숨김. 줄을 지우면 다시 나옴 -->
 <div class="bar" aria-hidden="true"><i id="bar"></i></div>
 <nav class="nv" aria-label="장 넘기기"><button type="button" id="prv" aria-label="이전 장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button><div class="cnt" id="cnt" aria-hidden="true"></div><div class="sr" id="sr" aria-live="polite" aria-atomic="true"></div><button type="button" id="nxt" aria-label="다음 장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></nav>
 
@@ -1606,7 +1618,7 @@
     }
     var fwd = i > cur;
     if (sfNow && !(sfNow.go && S[i] === sfNow.nx)) sfKill();
-    hideTip(); lkStop(); jwKill(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); gtKill(); zoKill(); dvKill(); tlKill();
+    hideTip(); lkStop(); jwKill(); soKill(); gfKill(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); gtKill(); zoKill(); dvKill(); tlKill();
     var mgP = mgNow && mgNow.pb && i === cur + 1 && S[i].classList.contains("tN") ? mgNow.pb : null; mgKill(mgP); if (mgFlyEl) { mgFlyEl.remove(); mgFlyEl = null; } [].forEach.call(document.querySelectorAll(".s.rtw, .s.rtg"), function (e) { e.classList.remove("rtw", "rtg"); });   // (12/10 단) 7→8 남은 막대는 넘겨받아 '매출'로   // (fix3) zoKill: 확대 고리
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
@@ -1632,7 +1644,12 @@
       S[i].classList.remove("jwi");
       if (!RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("sp1")) jwOpen(p, S[i], p.querySelector("h1 .jw"), 420, 780);   // 3장 '지점' → 4장 제목
       if (zoom && p.classList.contains("sp1")) jwOpen(p, S[i], p.querySelector(".cir b"), 200, 850);   // 4장 원 안 '제품' → 5장 제목의 '제품'
-      if (zkj) lvOpen(p, S[i]);   // (12/8 밤) 옛 kjOpen(꾸·준·히 → S·O·P) 대신 물 → 수평선
+      if (zkj) lvOpen(p, S[i]);
+      if (false && !RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s0")) gfOpen(p, S[i]);   // (12/13 단 "Green flows in") 8→9 → (12/13 단 "흐름이 이어지는 것보다는 기존이 더 나았던 거 같아. 한 번 나눠주는 게 더 좋다") 꺼 둠. false && 를 지우면 다시 켜짐
+      if (!RM && i === cur + 1 && p.classList.contains("s1") && S[i].classList.contains("s4")) (function (nx) {   // (12/13 단) 10→11: '표준운영절차(SOP)'의 SOP → 저울 장 제목 SOP
+        var sc = nx.querySelector(".scl"), HO = 420, DU = 820; jwOpen(p, nx, p.querySelector(".q .sw"), HO, DU);
+        if (sc) { sc.style.opacity = "0"; soT = setTimeout(function () { sc.style.opacity = ""; if (nx.classList.contains("on")) runJdg(nx); }, HO + DU + 450); }   // '관리 중요도'가 다 써질 즈음 저울이 바닥부터 조립
+      })(S[i]);   // (12/8 밤) 옛 kjOpen(꾸·준·히 → S·O·P) 대신 물 → 수평선
       if (!RM && i === cur + 1 && p.classList.contains("s2") && S[i].classList.contains("s3")) svOpen(p, S[i]);
       if (tlS) tdOpen(p, S[i], tlS);
       if (!RM && i === cur + 1 && p.classList.contains("tB") && S[i].classList.contains("s2")) { gtOpen(p, S[i]); abOpen(p, S[i]); /* (12/10 단 "취소. 슝 날아가는 거 없애고 이전 버전으로") 나무가 매출로 빨려 들어가 슝 나가는 연출(tlOpen)은 꺼 둠: 되살리려면 tlOpen(p, S[i], tlS); 로 바꿈 */ }   // (12/7 밤 단 쌤) 공격 + 수비 → 두 카드 제목   // (12/7 밤 단 쌤) 수비 → 다음 장 SOP
@@ -1685,6 +1702,8 @@
     h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 60, easing: "ease", fill: "forwards" });   // 관리 중요도는 흐려짐
     w.animate([{ transform: "none", letterSpacing: m.l0 }, { transform: "translate(" + m.dx + "px," + m.dy + "px) scale(" + m.k + ")", letterSpacing: m.l1 }], { duration: 950, delay: 200, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" });
   }
+  var soT = 0;   // (12/13 단 "Yes, add them") 10→11: SOP가 저울 장 제목에 앉은 뒤에 저울을 조립(옛 11→12 "그 후에 저울 애니메이션 시작"과 같은 순서)
+  function soKill() { clearTimeout(soT); soT = 0; var c = document.querySelector(".s4 .scl"); if (c) c.style.opacity = ""; }
   function jwFit(ra, ca, rb, sb) {   // 떠 있는 낱말이 도착 글자와 크기·자간·자리가 똑같이 겹치게 하는 값
     var k = parseFloat(sb.fontSize) / parseFloat(ca.fontSize) || rb.height / ra.height;
     return { k: k, l0: (parseFloat(ca.letterSpacing) || 0) + "px", l1: (parseFloat(sb.letterSpacing) || 0) / k + "px", dx: rb.left - ra.left, dy: rb.top + rb.height / 2 - ra.height * k / 2 - ra.top };
@@ -1759,6 +1778,17 @@
     // 오는 사람: 초당 2명에서 끝 초당 22명쯤까지 곧게 늘어남. 넘는 사람(62명)은 들어온 사람을 2.6초 뒤에 따라감(신규가 차는 만큼 재등록이 늚)
     // (12/10 단 "처음에 신규 | 재등록이 보이기까지의 시간이 너무 오래 걸려. 그 신규랑 재등록이 보이고 나서는 잠깐 버거워해도 돼") 세 마디로:
     // ① 0.2~1.5초 22명이 우르르(그중 10명은 0.6초 뒤 재등록으로 넘어가 두 이름이 곧 보임) → ② 1.9~3.5초 네 명만 드문드문(버거움) → ③ 3.5~6.65초 나머지 84명이 점점 몰려옴. 총 110명·넘어가는 57명은 그대로
+    // (12/13 단 "4p는 애니메이션을 더 간단하게", "고정비용을 보여주고, 사람들이 와서 주루룩 신규와 재등록 게이지를 만드는 거지. 더이상 struggle은 없어")
+    // 드문드문 버거운 마디·빠져나가는 사람·막대가 줄어드는 순간을 모두 뺌. 66명이 0.2~4.8초에 끊김 없이 점점 몰려오고(빠지는 사람 없음), 그중 44명이 신규에 녹은 뒤 0.9초쯤 지나 재등록으로 폴짝 넘어감 → 신규 22, 재등록 44 = 끝 막대와 같음
+    // (12/13 단 "4p 수정. 한 번에 쭉 치고 올라가면 돼", "신규가 재등록으로 바뀌면 신규 수는 줄지만, 그만큼 사람들이 신규로 와서 채워", "신규 -> 재등록은 마지막까지 애니메이션을 유지해. 점점 잦아들게")
+    // 처음 22명이 0.2~1.5초에 곧게 들어와 신규가 한 번에 참 → 1.3~6.3초 44명이 재등록으로 넘어가는데 처음엔 잦고 끝으로 갈수록 뜸해짐. 넘어가는 사람마다 한 명이 0.45초 앞서 막대 가까이서 걸어와 그 자리를 채움(신규는 거의 그대로, 재등록만 늚)
+    (function () { var A = 22, K = 44, j, u, th;
+      for (j = 0; j < A; j++) EV.push([200 + 1300 * j / (A - 1) + rnd() * 40, "in", 0]);
+      for (j = 0; j < K; j++) { u = j / (K - 1); th = 1300 + 5000 * (.15 * u + .85 * Math.pow(u, 1.8)) + rnd() * 60; EV.push([th, "mv", 0]); EV.push([th - 450 + rnd() * 80, "in", 0]); } })();
+    /* (12/13 첫 단순화) (function () { var N = 66, K = 44, S0 = 8, IT = [], j;
+      for (j = 0; j < N; j++) IT.push(200 + 4600 * Math.pow(j / (N - 1), .8) + rnd() * 40);
+      IT.forEach(function (t) { EV.push([t, "in", 0]); }); for (j = 0; j < K; j++) EV.push([IT[S0 + Math.floor(j * (N - S0) / K)] + 900 + rnd() * 160, "mv", 0]); })(); */
+    /* (12/13) 옛 세 마디(우르르 → 버거움 → 몰려옴)와 빠지는 사람. 되살리려면 위 묶음 대신 이 주석을 풀기
     (function () { var N = 110, A = 22, B = 4, Cn = N - A - B, IT = [], j;
       for (j = 0; j < A; j++) IT.push(200 + 1300 * Math.pow(j / (A - 1), .9) + rnd() * 40);
       for (j = 0; j < B; j++) IT.push(1900 + j * 480 + rnd() * 100);
@@ -1770,6 +1800,7 @@
     ev(28, 3080, 5740, "out", 0, .2); ev(3, 3500, 5180, "outr", 0, 0);
     ev(16, 4620, 6160, "out", 1, .2); ev(3, 4760, 5880, "outr", 1, 0);
     // 합: 신규 112명 들어옴·20명 나감(3명 돌아섬)·62명 넘어감 → 30, 재등록 62 − 31 + 돌아온 6 → 37
+    */
     EV.sort(function (a, b) { return a[0] - b[0]; });
     // (12/10 단 "사람들이 잦아들기보다는 투명해지면서 점점 그래프만 남게") 7.6초부터 1.8초 동안 모든 사람이 함께 투명해지고, 그사이 막대는 정해진 길이까지 마저 자람
     var FA = 1;   // (12/10 단 "투명해지는 건 잘 구현이 안 되는 거 같으니 잦아드는 걸로") 투명해지기는 뺌. 사람은 늘 또렷이
@@ -1786,7 +1817,7 @@
       else if (r < .58) { m.x = -30; m.y = rnd() * (TY - H * .4); }
       else if (r < .78) { m.x = IW + 30; m.y = rnd() * (TY - H * .4); }
       else { m.bot = 1; m.x = rnd() < .5 ? -30 : rnd() * IW; m.y = m.x < 0 ? BY + H * .5 + rnd() * (IH - BY - H * .5) : IH + 30; }
-      if (nIn < 22) { var ang = Math.PI * (.12 + rnd() * .76), rr = H * 2.2 + rnd() * H * 3.5; m.bot = rnd() < .25 ? 1 : 0; m.x = R.left + W * DVS * rnd() + Math.cos(ang) * rr * (rnd() < .5 ? -1 : 1); m.y = m.bot ? BY + Math.sin(ang) * rr : TY - Math.sin(ang) * rr; m.sp *= 1.6; m.hold = 0; m.b0 = e; }   // (12/10 단 "신규 | 재등록이 보이기까지의 시간이 너무 오래") 처음 우르르 22명은 막대 가까이(막대 높이 2~6배 거리)에서 1.6배 빨리 → 곧바로 신규가 참
+      if (true) { var ang = Math.PI * (.12 + rnd() * .76), rr = H * 2.2 + rnd() * H * 3.5; m.bot = rnd() < .25 ? 1 : 0; m.x = R.left + W * DVS * rnd() + Math.cos(ang) * rr * (rnd() < .5 ? -1 : 1); m.y = m.bot ? BY + Math.sin(ang) * rr : TY - Math.sin(ang) * rr; m.sp *= 1.6; m.hold = 0; m.b0 = e; }   // (12/13) 채우러 오는 사람도 모두 막대 가까이서(늦게 닿아 신규가 비어 보이지 않게) · (12/10 단 "신규 | 재등록이 보이기까지의 시간이 너무 오래") 처음 우르르 22명은 막대 가까이(막대 높이 2~6배 거리)에서 1.6배 빨리 → 곧바로 신규가 참
       lastO = [m.x, m.y, m.bot]; if (nIn < 4) m.sp *= 1.25; nIn++;
       M.push(m);
     }
@@ -2225,17 +2256,75 @@
   // (12/7 밤 단 쌤 "누구나 꾸준히 운동할 수 있도록 -> 꾸준히 하나만 녹색이 되게 하고, 그 꾸 준 히 세 글자가 (다음 페이지의) S O P로 가게 하자")
   // 2→3: 초록 '꾸·준·히'만 남아 한 자씩 다음 장 영문 줄의 S·O·P 자리로 날아가며 줄어들고, 가는 도중 S·O·P로 바뀌어 내려앉음
   var kjRun = 0, kjNow = null;
+  // (12/13 단 "Green flows in") 8→9: 나무에 켜진 초록 선·뿌리 화살표를 같은 자리의 픽셀 칸으로 바꾸고(글자는 글자 그대로 장과 함께 밀려 나감),
+  // 칸들이 '꾸준히' 쪽으로 소용돌이치듯 빨려 들어가 글자 아랫변에서 녹아듦 → 그 물로 '꾸준히'가 차오름(.s0.gf가 차오름 시각을 당김). 가까운 칸부터 떠나 끊김 없이 이어짐
+  var gfRun = 0, gfNow = null;
+  function gfKill() { gfRun++; if (gfNow) { gfNow.cv.remove(); gfNow.p.classList.remove("gfo"); gfNow = null; } [].forEach.call(document.querySelectorAll(".s0.gf"), function (e) { e.classList.remove("gf"); }); }
+  function gfOpen(p, nx) {
+    var sv = p.querySelector(".tsv"), u = nx.querySelector(".msn .u"); if (!sv || !u || !sv.getBoundingClientRect().width) return;
+    var my = ++gfRun, C = Math.max(2, Math.round(innerWidth / 480)), M = sv.getScreenCTM(); if (!M) return;
+    var cols = Math.ceil(innerWidth / C) + 1, rows = Math.ceil(innerHeight / C) + 1, seen = {}, P = [], st = C / (M.a || 1);
+    function add(x, y, root) { var X = Math.round((M.a * x + M.c * y + M.e) / C), Y = Math.round((M.b * x + M.d * y + M.f) / C), k = X + "," + Y; if (seen[k] || X < 0 || Y < 0 || X >= cols || Y >= rows) return; seen[k] = 1; P.push({ x: X, y: Y, rt: root }); }
+    [].forEach.call(sv.querySelectorAll(".ln path"), function (e) { var L = e.getTotalLength(); for (var l = 0; l <= L; l += st * .7) { var q = e.getPointAtLength(l); add(q.x, q.y, 0); } });
+    var rt = sv.querySelector(".rt0"); if (rt && rt.isPointInFill) { var bb = rt.getBBox(); for (var yy = bb.y; yy <= bb.y + bb.height; yy += st * .7) for (var xx = bb.x; xx <= bb.x + bb.width; xx += st * .7) { var dp = sv.createSVGPoint(); dp.x = xx; dp.y = yy; if (rt.isPointInFill(dp)) add(xx, yy, 1); } }
+    if (!P.length) return;
+    var cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.className = "lvc"; cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "left:0;top:0;z-index:0;width:" + cols * C + "px;height:" + rows * C + "px;"; cv.width = cols; cv.height = rows; document.body.appendChild(cv);   // 글자 뒤로 흐름(미션 줄 위를 덮지 않게)
+    p.classList.add("gfo"); nx.classList.add("gf"); gfNow = { cv: cv, p: p };
+    var GR = "#00FF47", BR = "#D9FFE3", MD = "rgba(0,255,71,.6)", DK = "rgba(0,255,71,.3)", t0 = performance.now(), T = null;
+    function hsh(i, k) { var n = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return n - Math.floor(n); }
+    function aim() {   // '꾸준히'의 제자리(장이 밀려 들어오는 움직임을 뺀 자리)를 재고, 칸마다 떠나는 시각·도착 자리·휘는 쪽을 정함
+      var an = (nx.getAnimations ? nx.getAnimations({ subtree: true }) : []).filter(function (q) { var tm = q.effect && q.effect.getComputedTiming(); return tm && isFinite(tm.endTime); });   // 끝없이 도는 물결은 빼고
+      an.forEach(function (q) { q._ct = q.currentTime; q.finish(); });
+      var r = u.getBoundingClientRect(); an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
+      T = { x0: r.left / C + 1, w: Math.max(2, r.width / C - 2), y: (r.bottom - r.height * .16) / C };
+      var dm = 1; P.forEach(function (o, i) { o.tx = T.x0 + T.w * hsh(i, 3); o.ty = T.y - hsh(i, 5) * 1.5; o.d = Math.hypot(o.tx - o.x, o.ty - o.y); dm = Math.max(dm, o.d); });
+      P.forEach(function (o, i) { var f = o.d / dm; o.a = 260 + 760 * f + 90 * hsh(i, 7) - (o.rt ? 120 : 0); o.D = 620 + 300 * f; var nx_ = -(o.ty - o.y) / (o.d || 1), ny_ = (o.tx - o.x) / (o.d || 1), bend = o.d * (.22 + .1 * hsh(i, 9)); o.cx = (o.x + o.tx) / 2 + nx_ * bend; o.cy = (o.y + o.ty) / 2 + ny_ * bend; });
+    }
+    function at(o, q) { var e = q * q * (3 - 2 * q), e2 = Math.pow(q, 1.6), m = 1 - e2; return [m * m * o.x + 2 * m * e2 * o.cx + e2 * e2 * o.tx, m * m * o.y + 2 * m * e2 * o.cy + e2 * e2 * o.ty + 0 * e]; }
+    (function f() {
+      if (my !== gfRun) return;
+      var t = performance.now() - t0, live = 0; if (!T && t > 40) aim();
+      c.clearRect(0, 0, cols, rows);
+      P.forEach(function (o, i) {
+        if (!T || t < o.a) { c.fillStyle = t < 140 && hsh(i, Math.floor(t / 47)) < .25 ? BR : (hsh(i, Math.floor(t / 120) + 11) < .03 ? MD : GR); c.fillRect(o.x, o.y, 1, 1); live++; return; }   // 떠나기 전: 제자리에서 반짝이다 대기
+        var q = (t - o.a) / o.D; if (q >= 1.18) return; live++;
+        if (q >= 1) { if (q < 1.09) { c.fillStyle = BR; c.fillRect(Math.round(o.tx), Math.round(o.ty), 1, 1); } return; }   // 닿는 순간 밝게 한 번 → 녹아듦
+        var z = at(o, q), z1 = at(o, Math.max(0, q - .05)), z2 = at(o, Math.max(0, q - .1));
+        c.fillStyle = DK; c.fillRect(Math.round(z2[0]), Math.round(z2[1]), 1, 1); c.fillStyle = MD; c.fillRect(Math.round(z1[0]), Math.round(z1[1]), 1, 1);
+        c.fillStyle = q < .08 ? BR : GR; c.fillRect(Math.round(z[0]), Math.round(z[1]), 1, 1);
+      });
+      if (!live && T) { cv.remove(); return; }
+      requestAnimationFrame(f);
+    })();
+  }
   function kjKill() { kjRun++; if (kjNow) { kjNow.G.forEach(function (o) { o.remove(); }); kjNow.bs.forEach(function (b) { b.style.visibility = ""; }); kjNow.p.classList.remove("kjo"); kjNow = null; } var lv0 = document.querySelector(".s1.lv"); if (lv0) lv0.classList.remove("lv"); }
-  function lvOpen(p, nx) {
+  function lvOpen(p, nx) {   // (12/13 단 1번 촛농) 2→3: '꾸준히'를 2px 세로 띠 글자로 쪼개 띠마다 다른 박자로 촛농처럼 늘어지며 내려앉게. 웅덩이·물방울·흐름은 lvLine의 픽셀 칸
     var u = p.querySelector(".msn .u"), k = nx.querySelector(".q .k"); if (!u || !k) return;
     var my = ++kjRun, r = u.getBoundingClientRect(), cs = getComputedStyle(u); if (!r.width || !k.getBoundingClientRect().width) return;
-    var w = document.createElement("div"); w.className = "lvw"; w.setAttribute("aria-hidden", "true"); w.textContent = u.getAttribute("data-t") || u.textContent;
-    w.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";font-weight:" + cs.fontWeight + ";letter-spacing:" + cs.letterSpacing + ";line-height:" + r.height + "px;";
+    var txt = u.getAttribute("data-t") || u.textContent, L0 = Math.floor(r.left), FX = r.left - L0, W = Math.ceil(r.width + FX) + 2, H = Math.ceil(r.height), x, y, j;   // 띠 경계를 정수 px에 맞춤(띠 사이 줄무늬 방지), 글자는 text-indent로 제자리
+    var font = "font-family:" + cs.fontFamily + ";font-size:" + cs.fontSize + ";font-weight:" + cs.fontWeight + ";letter-spacing:" + cs.letterSpacing + ";line-height:" + r.height + "px;text-indent:" + FX + "px;";
+    var w = document.createElement("div"); w.className = "lvw"; w.setAttribute("aria-hidden", "true"); w.style.cssText = "left:" + L0 + "px;top:" + r.top + "px;width:" + W + "px;height:" + H + "px;";
+    var oc = document.createElement("canvas"), o2 = oc.getContext("2d", { willReadFrequently: true }); oc.width = W; oc.height = H;   // 띠마다 글자 잉크가 어디서 시작·끝나고 얼마나 되는지 잼
+    o2.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; try { o2.letterSpacing = cs.letterSpacing; } catch (er) {}
+    var mt = o2.measureText(txt), fz = parseFloat(cs.fontSize), asc = mt.fontBoundingBoxAscent || fz * .93, dsc = mt.fontBoundingBoxDescent || fz * .24;
+    o2.fillStyle = "#fff"; o2.textBaseline = "alphabetic"; o2.fillText(txt, FX, (r.height - asc - dsc) / 2 + asc);
+    var ink = o2.getImageData(0, 0, W, H).data, SW = 2, st = [], DC = [], nd = Math.max(3, Math.round(W / 46));
+    for (j = 0; j < nd; j++) DC.push(W * (j + .25 + .5 * lvHash(j, 21)) / nd);   // 줄기 자리: 글자 폭에 고르게 흩어 둠
+    for (x = 0; x < W; x += SW) {
+      var cum = new Float32Array(H + 1), it = -1, ib = -1;
+      for (y = 0; y < H; y++) { var a = 0; for (j = x; j < Math.min(W, x + SW); j++) a += ink[(y * W + j) * 4 + 3] / 255; cum[y + 1] = cum[y] + a; if (a > .3) { if (it < 0) it = y; ib = y; } }
+      if (it < 0) continue;
+      var n = Math.max(0, Math.min(1, .5 + .3 * Math.sin(x * .028 + 1.3) + .16 * Math.sin(x * .071 + 4.1))), hs = lvHash(x, 5), dk = 0;   // n 큰 곳부터 녹음(옆 띠와 거의 같게: 윗면은 매끈하게 가라앉음)
+      DC.forEach(function (c0) { var dd = (x + SW / 2 - c0) / 3.2; dk = Math.max(dk, Math.exp(-dd * dd)); });   // 촛농 줄기: 몇 곳만 아래로 길게 늘어짐(가운데가 가장 길고 둥글게 가늘어짐)
+      var e = document.createElement("div"); e.className = "lvs"; e.textContent = txt; e.style.cssText = font + "width:" + W + "px;height:" + H + "px;clip-path:inset(-14px " + (W - x - SW) + "px -14px " + x + "px);";
+      w.appendChild(e);
+      st.push({ el: e, x: x, r: W - x - SW, it: it, ib: ib, cum: cum, tot: cum[H], n: n, a: 40 + 360 * (1 - n), D: 700 + 110 * Math.sin(x * .05 + 2), S: .1 + .25 * n + 1.7 * dk, dr: dk > .9, sw: 0 });
+    }
     document.body.appendChild(w);
     p.classList.add("kjo"); nx.classList.add("lv");
     kjNow = { G: [w], bs: [], p: p };
-    w.animate([{ clipPath: "inset(0 0 0 0)", offset: 0 }, { clipPath: "inset(0 0 0 0)", offset: .28 }, { clipPath: "inset(100% 0 0 0)", offset: 1 }], { duration: 900, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
-    var cv = lvLine(my, nx, { l: r.left, w: r.width, b: r.bottom }, function () { w.remove(); p.classList.remove("kjo"); kjNow = null; });   // 선 하나가 고임 → 흐름 → 머묾 → 마름까지 맡음
+    var cv = lvLine(my, nx, { l: r.left, w: r.width, b: r.bottom, top: r.top, H: H, st: st, x0: L0 }, function () { w.remove(); p.classList.remove("kjo"); kjNow = null; });   // 선 하나가 녹아 고임 → 흐름 → 머묾 → 마름까지 맡음
     if (cv) kjNow.G.push(cv);
   }
   function lvDirect(nx) { var my = ++kjRun, cv = lvLine(my, nx, null, function () { kjNow = null; }); if (cv) kjNow = { G: [cv], bs: [], p: nx }; }
@@ -2243,7 +2332,7 @@
   // (12/8 밤 단 쌤 "네모 반듯한 줄", "좀 더 자연스러운 느낌", "잠시 있다가 몇 번 깜빡이며 잦아드는") 줄을 칸 단위 물줄기로 그림. src가 있으면 2장 '꾸준히' 밑에 고였다가(잔물결) 앞머리부터 흘러 3장 '표준운영절차(SOP)' 밑에 닿고, 없으면 왼쪽에서 부어짐. 닿을 때 물마루 하나가 지나가고, 머문 뒤에는 한 토막이 잠깐 어긋나는 작은 깜빡임 두 번과 함께 양 끝에서 안쪽으로 칸마다 말라 사라짐
   function lvLine(my, nx, src, done) {
     var k = nx.querySelector(".q .k"); if (!k) return null;
-    var C = Math.max(2, Math.round(innerWidth / 480)), cv = document.createElement("canvas"), c = cv.getContext("2d"), g = null, t0 = performance.now(), TA = src ? 0 : 1000, TR = src ? 1760 : 650, TD = src ? 3100 : 2100;
+    var C = Math.max(2, Math.round(innerWidth / 480)), cv = document.createElement("canvas"), c = cv.getContext("2d"), g = null, t0 = performance.now(), TA = src ? 0 : 1000, TM = 900, TR = src ? TM + 860 : 650, TD = src ? TM + 2200 : 2100, P = null, FL = 700;   // (12/13) 녹는 장면이면 TR·TD는 melInit이 칸마다 떠나는 시각으로 다시 정함. FL = 한 칸이 SOP 밑까지 가는 시간
     var GR = "#00FF47", BR = "#D9FFE3", MD = "rgba(0,255,71,.6)", DK = "rgba(0,255,71,.3)";
     cv.className = "lvc"; cv.setAttribute("aria-hidden", "true");
     function geo() {
@@ -2251,12 +2340,24 @@
       var yd = kr.bottom + parseFloat(getComputedStyle(k).fontSize) * .08 - 2, ox = ((kr.left % C) + C) % C - C, oy = ((yd % C) + C) % C - C;
       var cols = Math.ceil((innerWidth - ox) / C) + 1, rows = Math.ceil((innerHeight - oy) / C) + 1;
       cv.style.cssText = "left:" + ox + "px;top:" + oy + "px;width:" + cols * C + "px;height:" + rows * C + "px;"; cv.width = cols; cv.height = rows;
-      var o = { d0: Math.round((kr.left - ox) / C), dy: Math.round((yd - oy) / C), n1: Math.max(4, Math.round(kr.width / C)) };
+      var o = { d0: Math.round((kr.left - ox) / C), dy: Math.round((yd - oy) / C), n1: Math.max(4, Math.round(kr.width / C)), ox: ox, oy: oy };
       if (src) { o.s0 = Math.round((src.l - ox) / C); o.sy = Math.round((src.b - C - oy) / C); o.n0 = Math.max(4, Math.round(src.w / C)); o.M = Math.max(o.n0, o.n1); o.dir = o.d0 + o.n1 / 2 < o.s0 + o.n0 / 2 ? 0 : 1; }
       return o;
     }
     function px(x, y, col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); }
     function ez(x) { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function melInit() {   // (12/13) SOP 쪽 끝 글자부터 녹게 박자를 다시 매기고, 웅덩이 칸마다 '다 녹은 순간 = 떠나는 순간'을 정함
+      var st0 = src.st, Wm = 1, i, m2, dn = new Float32Array(g.n0), prev = 0;
+      st0.forEach(function (s0) { Wm = Math.max(Wm, s0.x + 2); });
+      st0.forEach(function (s0) { var ps = s0.x / Wm; s0.a = 40 + 280 * (g.dir ? 1 - ps : ps) + 100 * (1 - s0.n); s0.ci = Math.max(0, Math.min(g.n0 - 1, Math.floor((src.x0 + s0.x + 1 - g.ox) / C) - g.s0)); });
+      P = { y: g.oy + g.sy * C, a: g.s0, n: g.n0, lt: 0, dr: [], sp: [], v: new Float32Array(g.n0), h: new Float32Array(g.n0), hv: new Float32Array(g.n0), on: new Uint8Array(g.n0), dep: new Float32Array(g.n0) };
+      var tot = 0; st0.forEach(function (s0) { tot += s0.tot; }); P.u = Math.max(1, tot / (g.n0 * 1.25));
+      for (i = 0; i < g.n0; i++) dn[i] = -1;
+      st0.forEach(function (s0) { dn[s0.ci] = Math.max(dn[s0.ci], s0.a + s0.D); });
+      for (i = 0; i < g.n0; i++) if (dn[i] < 0) { var l = i, r2 = i; while (l >= 0 && dn[l] < 0) l--; while (r2 < g.n0 && dn[r2] < 0) r2++; dn[i] = l < 0 ? (r2 < g.n0 ? dn[r2] : 600) : r2 >= g.n0 ? dn[l] : (dn[l] + dn[r2]) / 2; }   // 잉크 없는 칸은 옆 칸 시각
+      for (m2 = 0; m2 < g.n0; m2++) { i = g.dir ? g.n0 - 1 - m2 : m2; prev = Math.max(prev, dn[i] - 90); P.dep[i] = prev; }   // 앞머리부터 차례로(줄이 끊기지 않게), 마지막 글자가 잠기기 직전에 출발
+      TR = prev + FL + 20; TD = TR + 1340;
+    }
     function frame(now) {
       if (my !== kjRun) return;
       var t = now - t0 - TA, j, m, x, y, h, col, n;
@@ -2264,7 +2365,48 @@
       if (!g) { g = geo(); if (!g) { cv.remove(); done(); return; } }
       if (t > TD + 1250) { cv.remove(); done(); return; }
       c.clearRect(0, 0, cv.width, cv.height); c.globalAlpha = 1;
-      if (src && t < 900) {   // 고임: 칸이 제각각 켜지고, 물이 내려앉는 동안 윗줄에 잔물결
+      if (src && src.st && t < TR) {   // (12/13 단 "줄이 제자리에서 버벅댄다", "다 녹으면서 동시에 SOP가 되기 위해 움직여야") SOP 쪽 끝부터 녹고, 다 녹은 칸은 기다리지 않고 바로 떠남: 녹기·고이기·흐르기가 한 장면에 겹침
+        var dt = Math.max(0, Math.min(50, t - P.lt)), Y = P.y + C * .5 - src.top, v = P.v, hz = P.h, hv = P.hv, on = P.on, i, rr; P.lt = t;
+        for (i = 0; i < P.n; i++) if (!on[i] && t >= P.dep[i]) { on[i] = 1; v[i] = 0; hz[i] = 0; hv[i] = 0; }   // 떠난 칸은 웅덩이에서 빠짐(이제 흐르는 줄)
+        src.st.forEach(function (s0) {   // 글자 띠: 앞은 처지며 늘어짐(줄기는 웅덩이까지 흘러내림) · 뒤는 웅덩이 줄로 주저앉으며 잠김
+          if (s0.gone) return;
+          var q = Math.max(0, Math.min(1, (t - s0.a) / s0.D)); if (q <= 0) return;
+          var e1 = Math.pow(Math.min(1, q / .55), 1.5), e2 = Math.pow(Math.max(0, (q - .35) / .65), 1.2), k2 = 1 - e2, sy = 1 + s0.S * e1, dy = Math.max(0, Y - s0.ib) * .85 * e1;
+          var B = k2 * sy, A = Y * e2 + k2 * dy, lb = B > .001 ? (Y - A) / B : 0;
+          if (q >= 1 || B <= .02 || lb <= s0.it) { s0.gone = 1; s0.el.style.visibility = "hidden"; }
+          else { s0.el.style.transform = "translateY(" + A.toFixed(2) + "px) scaleY(" + B.toFixed(4) + ")"; s0.el.style.clipPath = "inset(-14px " + s0.r + "px " + (lb > s0.ib + 14 ? -14 : (src.H - lb).toFixed(2)) + "px " + s0.x + "px)"; }
+          var sw = s0.gone ? s0.tot : Math.max(lb >= src.H ? 0 : s0.tot - s0.cum[Math.max(0, Math.floor(lb))], s0.tot * e2), d = sw - s0.sw; s0.sw = sw;
+          if (d > 0 && !on[s0.ci]) { v[s0.ci] += d / P.u; hv[s0.ci] -= d / P.u * .9; }
+          if (s0.dr && !s0.dd && q > .3) { s0.dd = 1; var tip = src.top + A + (s0.ib + 1) * B; if (tip < P.y - C * 2.5) P.dr.push({ x: g.s0 + s0.ci, y: tip, vy: .04 }); }   // 줄기 끝에서 한 방울 떨어짐
+        });
+        for (rr = 0; rr < 2; rr++) for (i = 0; i < P.n - 1; i++) { if (on[i] || on[i + 1]) continue; var f = (v[i] - v[i + 1]) * .06; v[i] -= f; v[i + 1] += f; }   // 물이 옆으로 조금씩 퍼짐
+        for (i = 0; i < P.n; i++) if (!on[i]) hv[i] += ((i > 0 && !on[i - 1] ? hz[i - 1] : hz[i]) + (i < P.n - 1 && !on[i + 1] ? hz[i + 1] : hz[i]) - 2 * hz[i]) * .32 - hz[i] * .06;   // 수면 출렁임(닿는 곳에서 퍼져 나감)
+        for (i = 0; i < P.n; i++) { hv[i] *= .93; hz[i] += hv[i] * Math.min(2, dt / 16); }
+        for (i = P.dr.length - 1; i >= 0; i--) {   // 떨어지는 물방울: 빨라지면 꼬리가 생김, 수면에 닿으면 튀어 오름
+          var dp = P.dr[i]; dp.vy += .0035 * dt; dp.y += dp.vy * dt;
+          if (dp.y >= P.y) { var cj = dp.x - P.a; if (cj >= 0 && cj < P.n && !on[cj]) { v[cj] += .12; hv[cj] -= 1.1; } P.sp.push({ x: dp.x * C + g.ox, y: P.y - C, vx: -.06, vy: -.32 }, { x: dp.x * C + g.ox, y: P.y - C, vx: .07, vy: -.27 }); P.dr.splice(i, 1); continue; }
+          var cy = Math.floor((dp.y - g.oy) / C); px(dp.x, cy, BR); if (dp.vy > .3) px(dp.x, cy - 1, GR); if (dp.vy > .6) px(dp.x, cy - 2, DK);
+        }
+        for (i = P.sp.length - 1; i >= 0; i--) { var sp = P.sp[i]; sp.vy += .0035 * dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; if (sp.y >= P.y) { P.sp.splice(i, 1); continue; } px(Math.floor((sp.x - g.ox) / C), Math.floor((sp.y - g.oy) / C), MD); }
+        for (i = 0; i < P.n; i++) {   // 웅덩이(아직 안 떠난 칸): 물 높이만큼 1~3줄, 떠날 때가 가까우면 한 줄로 얇아짐
+          if (on[i]) continue;
+          var hh = Math.min(v[i] + hz[i] * .55, 1 + 2 * Math.max(0, (P.dep[i] - t) / 220)), xx = P.a + i, top;
+          if (hh < .14) continue;
+          if (hh < .5) { px(xx, g.sy, DK); continue; }
+          top = Math.min(3, Math.floor(hh + .5));
+          for (rr = 0; rr < top; rr++) px(xx, g.sy - rr, rr < top - 1 ? GR : hv[i] < -.35 || lvHash(i, Math.floor(t / 95) + 11) < .05 ? BR : GR);
+        }
+        var lx = null, ly = 0, M = g.M, i2;   // 흐름(떠난 칸): 앞머리부터 출발해 SOP 밑으로. 처음부터 속도가 붙고 도착할 때 잦아듦(제자리 멈춤 없음)
+        for (m = 0; m < M; m++) {
+          var mi = Math.floor(m * g.n0 / M), o = (g.dir ? M - 1 - m : m) / (M - 1);
+          if (t < P.dep[mi]) { lx = null; continue; }
+          var e = Math.min(1, (t - P.dep[mi]) / FL); e = 1 - Math.pow(1 - e, 2.2);
+          var sx = g.s0 + mi, ex = g.d0 + Math.floor(m * g.n1 / M);
+          x = Math.round(sx + (ex - sx) * e); y = Math.round(g.sy + (g.dy - g.sy) * e);
+          if (lx !== null) { for (i2 = Math.min(lx, x); i2 <= Math.max(lx, x); i2++) px(i2, ly, GR); for (i2 = Math.min(ly, y); i2 <= Math.max(ly, y); i2++) px(x, i2, GR); }
+          px(x, y, o < .05 && e < 1 ? BR : GR); lx = x; ly = y;
+        }
+      } else if (src && t < 900) {   // 고임: 칸이 제각각 켜지고, 물이 내려앉는 동안 윗줄에 잔물결
         var am = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 300) / 600)));
         for (j = 0; j < g.n0; j++) {
           h = 100 + 480 * lvHash(j, 1); if (t < h) continue;
@@ -2274,7 +2416,7 @@
       } else if (src && t < TR) {   // 흐름: 앞머리 칸부터 떠나고 뒤 칸이 따라옴(칸 사이는 계단으로 이음)
         var lx = null, ly = 0, M = g.M, i2;
         for (m = 0; m < M; m++) {
-          var o = (g.dir ? M - 1 - m : m) / (M - 1), e = ez((t - 900 - 230 * o) / 620), sx = g.s0 + Math.floor(m * g.n0 / M), ex = g.d0 + Math.floor(m * g.n1 / M);
+          var o = (g.dir ? M - 1 - m : m) / (M - 1), e = ez((t - TM - 230 * o) / 620), sx = g.s0 + Math.floor(m * g.n0 / M), ex = g.d0 + Math.floor(m * g.n1 / M);
           x = Math.round(sx + (ex - sx) * e); y = Math.round(g.sy + (g.dy - g.sy) * e);
           if (lx !== null) { for (i2 = Math.min(lx, x); i2 <= Math.max(lx, x); i2++) px(i2, ly, GR); for (i2 = Math.min(ly, y); i2 <= Math.max(ly, y); i2++) px(x, i2, GR); }
           px(x, y, o < .05 && e > 0 && e < 1 ? BR : GR); lx = x; ly = y;
@@ -2299,7 +2441,7 @@
       }
       requestAnimationFrame(frame);
     }
-    if (src) { document.body.appendChild(cv); g = geo(); if (!g) { cv.remove(); return null; } } else document.body.appendChild(cv);   // 2장에서 올 때는 질문 줄이 올라오기 전(지금) 자리를 재 둠
+    if (src) { document.body.appendChild(cv); g = geo(); if (!g) { cv.remove(); return null; } if (src.st) melInit(); } else document.body.appendChild(cv);   // 2장에서 올 때는 질문 줄이 올라오기 전(지금) 자리를 재 둠
     requestAnimationFrame(frame);
     return cv;
   }
@@ -2652,11 +2794,11 @@
     })(performance.now());
   }
   // (12/7) 미니맵: 장마다 [지금 칸들, 지나온 칸들]. k0~k6 = SOP 아래 소제목 7장(판단 순서~찾는 곳). (12/7 밤) 24장(할 일)은 점을 늘리지 않고 23장과 같은 점
-  var MMS = { sp1: ["p o", ""], sp2: ["p", ""], sp3: ["o", ""], sp5: ["r", "o"], tN: ["c", "o r c"], tB: ["a d", "o r c"], tA: ["a", "o r c"], tD: ["d", "o r c"], s2: ["a d", "o r c"], s3: ["s", "o r c d"],
+  var MMS = { sp1: ["p o", ""], sp2: ["p", ""], sp3: ["o", ""], sp5: ["r", "o"], tN: ["c", "o r c"], tB: ["a d", "o r c"], tA: ["a", "o r c"], tD: ["d", "o r c"], s2: ["a d", "o r c"], s0: ["s", "o r c d"], s1: ["s", "o r c d"] /* (12/13 단 "9, 10p에도 목차 표시. 두 페이지는 SOP에 해당") */, s3: ["s", "o r c d"],
     s4: ["k0", "o r c d s"], s5: ["k1", "o r c d s k0"], s6: ["k2", "o r c d s k0 k1"], s6b: ["k3", "o r c d s k0 k1 k2"], s7: ["k4", "o r c d s k0 k1 k2 k3"], s8: ["k5", "o r c d s k0 k1 k2 k3 k4"], s9: ["k6", "o r c d s k0 k1 k2 k3 k4 k5"], s9b: ["k6", "o r c d s k0 k1 k2 k3 k4 k5"] };
   var mm = document.createElement("nav"); mm.className = "mm off nt"; mm.setAttribute("aria-hidden", "true");
   var N_ = function (id, t) { return '<span class="n" data-m="' + id + '">' + t + "</span>"; }, LN = '<i class="ln"></i>', X = function (t) { return '<span class="x">' + t + "</span>"; };
-  mm.innerHTML = '<div class="mmt">' + N_("root", "팀버핏") + LN + N_("p", "제품") + X("×") + N_("o", "운영") + LN + N_("h", "HR") + X("×") + N_("r", "수익관리") + LN + N_("c", "고객 관리") + LN +
+  mm.innerHTML = '<div class="mmt">' + /* (12/13 단 "위의 목차 맨 왼쪽, 팀버핏은 없어졌으니 빼") 옛 N_("root", "팀버핏") + LN + */ N_("p", "제품") + X("×") + N_("o", "운영") + LN + N_("h", "HR") + X("×") + N_("r", "수익관리") + LN + N_("c", "고객 관리") + LN +
     N_("a", "공격") + X("+") + N_("d", "수비") + LN + N_("s", "SOP") + [0, 1, 2, 3, 4, 5, 6].map(function (k) { return '<i class="k" data-m="k' + k + '"></i>'; }).join("") + '<i class="mk"></i></div>';
   document.body.appendChild(mm);
   var mmt = mm.firstChild, mk = mmt.querySelector(".mk"), mmNow = null;
