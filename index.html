@@ -3,13 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://kiryuine-login.kiryuine.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="kd-server" content="https://kiryuine-login.kiryuine.workers.dev">
 <title>kiryuine</title>
+<meta property="og:title" content="kiryuine">
+<meta property="og:image" content="https://kiryuine.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  :root { --text: #1D1D1F; --dim: #6E6E73; --bg: #FFFFFF; --line: #E5E5EA; --soft: #F5F5F7; --warn: #C9302C; }
+  :root { --text: #1D1D1F; --dim: #6E6E73; --bg: #FFFFFF; --line: #E5E5EA; --soft: #F5F5F7; --warn: #C9302C; --ph: #C7C7CC; }
   html, body { height: 100%; margin: 0; }
   body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; -webkit-text-size-adjust: 100%; }
   header { position: relative; display: flex; justify-content: center; padding: 20px 24px; }
@@ -42,26 +47,34 @@
   .menu li a { display: block; padding: 10px 0; font-size: 16px; line-height: 1.4; word-break: keep-all; }
   .menu li a[aria-current] { font-weight: 600; }
   .menu li a small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--dim); }
+  .menu li a small.snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }   /* 본문에서 찾은 줄: 두 줄까지 */
+  .menu mark { background: none; color: var(--text); font-weight: 600; }
   .menu li.none { padding: 10px 0; font-size: 14px; color: var(--dim); }
   .menu .tools a { color: var(--dim); font-size: 14px; }
   .menu .tools { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .menu .tools a, .menu .tools button { padding: 10px 0; }
+  .menu .tools a, .menu .tools button { position: relative; padding: 10px 0; }
+  .menu .tools a::after, .menu .tools button::after { content: ""; position: absolute; inset: -2px -9px; }   /* 누르는 자리 40px 넘게. 옆 단추와는 겹치지 않아요 */
   .menu .tools button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--dim); cursor: pointer; }
   @media (hover: hover) { .menu .tools button:hover, .menu a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
   /* 글 */
   .page { box-sizing: border-box; width: 100%; max-width: 720px; margin: 0 auto; padding: 16px 20px 64px; }
   .page h1 { margin: 16px 0 8px; font-size: 28px; line-height: 1.3; font-weight: 700; word-break: keep-all; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 28px; font-size: 14px; color: var(--dim); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 28px; font-size: 14px; color: var(--dim); }
   .meta .order { display: inline-flex; gap: 10px; }
   .meta .order button[aria-pressed="true"] { color: var(--text); font-weight: 600; text-decoration: none; cursor: default; }
   .meta a, .meta button, .link { padding: 0; border: 0; background: none; font: inherit; color: var(--dim); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .crumb { display: inline-block; margin-top: 12px; font-size: 14px; color: var(--dim); text-decoration: none; }
+  .meta a, .meta button { position: relative; }
+  .meta a::after, .meta button::after { content: ""; position: absolute; inset: -12px -8px; }   /* 글자는 작아도 누르는 자리는 40px 넘게 */
+  .meta button:disabled { opacity: .4; cursor: default; }
+  .crumb { display: inline-block; position: relative; margin-top: 12px; font-size: 14px; color: var(--dim); text-decoration: none; }
+  .crumb::after { content: ""; position: absolute; inset: -16px -8px -8px; }   /* 누르는 자리 40px 넘게. 아래 제목 글자에는 닿지 않아요 */
   .crumb + h1 { margin-top: 4px; }
   .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
   .list a { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 16px; line-height: 1.5; word-break: keep-all; }
   .list span { flex: 1; min-width: 0; }
   .list small { flex: none; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .page h1 + .list { margin-top: 28px; }
   @media (hover: hover) { .crumb:hover, .list a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
   .note { font-size: 15px; line-height: 1.7; color: var(--dim); }
   .toc { margin: 0 0 36px; padding: 16px 20px; border-radius: 12px; background: var(--soft); font-size: 14px; line-height: 1.5; }
@@ -85,19 +98,37 @@
   .body ul, .body ol { margin: 0 0 14px; padding-left: 22px; }
   .body li { margin: 2px 0; }
   .body a { color: inherit; text-underline-offset: 3px; }
-  .body .dim, .body font[color] { color: var(--dim); }
+  .body font[color] { color: var(--text); }   /* 편집기에서 흐리게를 푼 자리 */
+  .body .dim, .body font[color="#6e6e73" i] { color: var(--dim); }   /* 흐린 글씨. 편집기 흐리게(admin.js DIM_ON)와 같은 색이에요 */
   .body strong, .body b { font-weight: 600; }
   .body blockquote { margin: 0 0 14px; padding-left: 14px; border-left: 2px solid var(--line); color: var(--dim); }
+  .body blockquote + blockquote { margin-top: -14px; padding-top: 14px; }   /* 이어진 인용 줄은 한 인용처럼: 왼쪽 줄이 끊기지 않아요 */
   .body hr { margin: 32px 0; border: 0; border-top: 1px solid var(--line); }
   .body img { display: block; max-width: 100%; height: auto; margin: 8px auto; border-radius: 8px; }
   .body img.s { max-width: 50%; }
+  .body figure { margin: 0 0 14px; }   /* 사진 설명: 사진 바로 아래 작고 흐리게 */
+  .body figcaption { margin-top: -2px; font-size: 14px; line-height: 1.5; color: var(--dim); text-align: center; }
   .body table { display: block; width: max-content; max-width: 100%; margin: 4px 0 20px; overflow-x: auto; border-collapse: collapse; font-size: 15px; line-height: 1.6; -webkit-overflow-scrolling: touch; }
   .body th, .body td { min-width: 56px; max-width: 320px; padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: break-word; }
   .body th { font-weight: 600; white-space: nowrap; border-bottom-color: var(--text); }
 
+  /* 제목 끝 # 단추: 자리를 차지하지 않아 제목 줄바꿈이 그대로예요. 마우스는 올렸을 때, 터치 기기는 늘 흐리게 */
+  .hl { position: relative; margin: 0 -1em 0 .25em; padding: 0; border: 0; background: none; color: var(--dim); font: inherit; font-size: .85em; font-weight: 400; cursor: pointer; opacity: 0; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .hl::after { content: ""; position: absolute; top: 50%; right: -4px; width: 40px; height: 40px; transform: translateY(-50%); }   /* 누르는 자리는 # 오른쪽 끝에 맞춰 안쪽으로: 화면 밖으로 넘치지 않아요 */
+  @media (hover: hover) { .body h2:hover > .hl, .body h3:hover > .hl { opacity: 1; } }
+  @media (hover: none) { .hl { opacity: .75; } }
+
+  /* 이전 글 · 다음 글: 넓으면 양옆, 좁으면 위아래 */
+  .pn { display: flex; gap: 16px; margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .pn a { flex: 0 1 50%; min-width: 0; padding: 10px 0; color: inherit; text-decoration: none; font-size: 16px; line-height: 1.5; word-break: keep-all; }
+  .pn small { display: block; font-size: 13px; color: var(--dim); }
+  .pn .next { margin-left: auto; text-align: right; }
+  @media (max-width: 479px) { .pn { flex-direction: column; gap: 0; } .pn .next { margin-left: 0; text-align: left; } }
+  @media (hover: hover) { .pn a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+
   /* 알림 */
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; max-width: calc(100vw - 48px); padding: 12px 18px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 14px; line-height: 1.5; transform: translateX(-50%); }
-  dialog { box-sizing: border-box; width: min(340px, calc(100vw - 48px)); padding: 24px; border: 0; border-radius: 16px; color: var(--text); font: inherit; }
+  dialog { box-sizing: border-box; width: min(340px, calc(100vw - 48px)); padding: 24px; border: 0; border-radius: 16px; background: var(--bg); color: var(--text); font: inherit; }
   dialog::backdrop { background: rgba(0, 0, 0, .32); }
   dialog p { margin: 0 0 20px; font-size: 16px; line-height: 1.6; word-break: keep-all; }
   dialog input { box-sizing: border-box; width: 100%; margin: 0 0 20px; }
@@ -106,6 +137,26 @@
   .btn.pri { border-color: var(--text); background: var(--text); color: var(--bg); }
   .btn:disabled { opacity: .4; cursor: default; }
   input[type=text], input[type=url], input[type=password] { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; }
+
+  /* 어두운 화면: 기기 설정을 따라가요. 인쇄는 늘 밝게 */
+  @media screen and (prefers-color-scheme: dark) {
+    :root { --text: #F5F5F7; --dim: #98989D; --bg: #161618; --line: #333336; --soft: #262628; --warn: #FF6B66; --ph: #48484A; }
+    .backdrop, dialog::backdrop { background: rgba(0, 0, 0, .6); }
+    .menu, dialog { box-shadow: 0 0 0 1px var(--line); }
+  }
+
+  /* 인쇄: 흰 종이에 검은 글씨로 글만. 메뉴 · 단추 · 이전 글 다음 글은 빼요 */
+  @media print {
+    :root { color-scheme: light; --text: #000; }
+    html, body { height: auto; }
+    body { display: block; }
+    header, footer, .menu, .backdrop, .toast, .meta a, .meta button, .hl, .pn, .bar { display: none; }
+    a { color: inherit; text-decoration: none; }
+    .page h1, .body h2, .body h3 { break-after: avoid; }
+    .body table { display: table; width: auto; max-width: none; overflow: visible; }
+    .body th { white-space: normal; }
+    .body tr, .body figure { break-inside: avoid; }
+  }
 </style>
 <header>
   <a class="home" href="#/" aria-label="처음으로"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg></a>

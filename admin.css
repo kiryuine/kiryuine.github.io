@@ -1,27 +1,29 @@
-/* 글쓴이 화면(글쓰기 · 목차 · 보관함)에서만 불러와요 */
+/* 글쓴이 화면(글쓰기 · 목차 · 보관함 · 지난 판)에서만 불러와요 */
 .editing > header, .editing > footer { display: none; }
 .editing .toast { top: 140px; bottom: auto; }
 .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 .bar1 { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 8px 20px; }
 .bar1 .link { padding: 12px 0; font-size: 15px; }
 .sp { flex: 1; }
-.tools { display: flex; gap: 2px; box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.tools::-webkit-scrollbar { display: none; }
-.tools.ctx { padding-top: 0; }
-.tools[hidden] { display: none; }
-.tool { flex: none; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bar .tools { display: flex; gap: 2px; box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }   /* .bar 안만: 메뉴의 .tools는 그대로 */
+.bar .tools::-webkit-scrollbar { display: none; }
+.bar .tools.ctx { padding-top: 0; }
+.bar .tools[hidden] { display: none; }
+.tool { flex: none; min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tool[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
 .ctx .tool { color: var(--dim); }
 @media (hover: hover) { .tool:hover { background: var(--soft); } }
+@media (hover: hover) and (pointer: fine) { .bar .tools { flex-wrap: wrap; } .editing .toast { top: auto; bottom: 24px; } }   /* 마우스: 밀어 볼 수 없으니 단추줄을 접어 다 보여요. 높아진 줄을 가리지 않게 알림은 아래로 */
 
 .ed .title { display: block; box-sizing: border-box; width: 100%; min-height: 0; margin: 16px 0 8px; padding: 0; border: 0; border-radius: 0; outline: 0; font-size: 28px; line-height: 1.3; font-weight: 700; }
-.ed .title::placeholder { color: #C7C7CC; }
+.ed .title::placeholder { color: var(--ph); }
 .err { margin: 0 0 8px; font-size: 14px; color: var(--warn); }
 .ed .toc { margin-top: 16px; }
 .ed .body { min-height: 50vh; margin-top: 20px; outline: 0; }
-.ed .body.empty::before { content: attr(data-ph); position: absolute; color: #C7C7CC; pointer-events: none; }
+.ed .body.empty::before { content: attr(data-ph); position: absolute; color: var(--ph); pointer-events: none; }
 .ed .body img { cursor: pointer; }
 .ed .body img.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+.ed .body figcaption { cursor: pointer; -webkit-user-select: none; user-select: none; }   /* 사진 설명은 눌러서 설명 창으로만 고쳐요 */
 .ed .body td, .ed .body th { min-width: 72px; }
 
 
@@ -34,12 +36,26 @@
 @media (hover: hover) { .mini:not(:disabled):hover { background: var(--soft); } }
 .grp { margin: 0 0 20px; }
 .grp > .mini { margin-left: -10px; }
-select.mini { max-width: 92px; text-overflow: ellipsis; }
+select.mini { max-width: 92px; text-overflow: ellipsis; background-color: var(--bg); }   /* 펼친 목록도 어두운 화면을 따라가게 */
 .grow, .grp li, .rows li { display: flex; align-items: center; gap: 2px; }
 .grow input { flex: 1; min-width: 0; margin-right: 6px; font-weight: 600; }
 .grp ul, .rows { margin: 8px 0 0; padding: 0; list-style: none; }
 .grp li, .rows li { min-height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
-.grp li span, .rows li a { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; }
+.grp li span, .rows li > :first-child { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; }
+.rows li > :first-child { align-self: stretch; display: flex; flex-direction: column; justify-content: center; text-decoration: none; }   /* 제목 링크가 줄 높이(48px)를 다 차지해요. 밑줄은 읽기 화면 목록처럼 가리킬 때만 */
+@media (hover: hover) { .rows li > a:first-child:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.rows small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+a.mini { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* 보관함: 숨긴 글 · 쓰던 글 두 갈래일 때의 작은 제목 */
+.page > h2 { margin: 40px 0 0; font-size: 17px; line-height: 1.5; font-weight: 600; }
+.page > h1 + h2 { margin-top: 20px; }
+.page > h2 + .note { margin-top: 4px; }
+.ed .meta { margin: 16px 0 0; }                  /* 글쓰기: 이 기기에 쓰던 글 알림 한 줄 */
 .savebar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .savebar[hidden] { display: none; }
 .savebar span { flex: 1; }
+
+/* 지난 판: 줄마다 단추예요. 모양은 읽기 화면 .list의 링크와 같아요 */
+.list button { display: flex; align-items: baseline; gap: 16px; box-sizing: border-box; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.5; text-align: left; word-break: keep-all; cursor: pointer; }
+@media (hover: hover) { .list button:hover span { text-decoration: underline; text-underline-offset: 3px; } }

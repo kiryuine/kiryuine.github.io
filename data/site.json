@@ -25,46 +25,55 @@
  "docs": {
   "uniform": {
    "title": "코치 유니폼",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "music": {
    "title": "커리큘럼별 음악",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "supplies": {
    "title": "비품·소모품",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "voc": {
    "title": "VOC",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "vm": {
    "title": "VM",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "repair": {
    "title": "팀버핏 룸 관련 고장 보고",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "room": {
    "title": "팀버핏 룸",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "equipment": {
    "title": "기구·소도구",
+   "created": "2026-12-13T01:32",
    "updated": "2026-12-13",
    "hidden": false
   },
   "sop": {
    "title": "팀버핏을 팀버핏답게",
+   "created": "2026-12-13T02:40",
    "updated": "2026-12-13",
    "hidden": false,
    "link": "p/sop/"

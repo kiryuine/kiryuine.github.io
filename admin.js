@@ -1,5 +1,6 @@
-// 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함.
-import { $, el, main, state, clean, toHTML, outline, toast, ask, setSite, message, route, refresh, hrefOf } from './app.js';
+// 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함, 지난 판.
+import { $, el, main, state, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, hrefOf } from './app.js';
+import { card, cardPath, shown } from './card.js';
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
@@ -7,6 +8,8 @@ const SITE = 'data/site.json';
 const SERVER = (document.querySelector('meta[name=kd-server]')?.content || '').replace(/\/$/, '');   // 로그인 서버 (Cloudflare)
 const docPath = (id) => `data/docs/${id}.html`;
 const today = () => new Date().toLocaleDateString('sv');        // YYYY-MM-DD (이 기기의 날짜)
+const when = (iso) => new Date(iso).toLocaleString('sv').slice(0, 16);   // YYYY-MM-DD HH:mm (이 기기의 시각)
+const stamp = () => when(Date.now()).replace(' ', 'T');         // YYYY-MM-DDTHH:mm: 글을 처음 올린 때(created)
 const newId = (p) => p + Date.now().toString(36);
 
 document.head.append(el('link', { rel: 'stylesheet', href: 'admin.css' }));
@@ -68,15 +71,13 @@ async function read(paths) {                    // 머리 커밋과 그 커밋�
   const q = `query($o:String!,$n:String!,$b:String!${paths.map((_, i) => `,$p${i}:String!`).join('')}){repository(owner:$o,name:$n){ref(qualifiedName:$b){target{... on Commit{oid ${paths.map((_, i) => `f${i}:file(path:$p${i}){oid object{... on Blob{text isTruncated}}}`).join(' ')}}}}}}`;
   const t = (await gql(q, vars)).repository?.ref?.target;
   if (!t) throw fail('repo', '저장소를 읽지 못했어요.');
-  return {
-    head: t.oid,
-    files: paths.map((_, i) => {
-      const f = t['f' + i];
-      if (!f) return null;
-      if (f.object?.isTruncated || f.object?.text == null) throw fail('big', '파일이 너무 커서 읽지 못했어요.');
-      return { oid: f.oid, text: f.object.text };
-    }),
-  };
+  const files = paths.map((_, i) => {
+    const f = t['f' + i];
+    if (!f) return null;
+    if (f.object?.isTruncated || f.object?.text == null) throw fail('big', '파일이 너무 커서 읽지 못했어요.');
+    return { oid: f.oid, text: f.object.text };
+  });
+  return { head: t.oid, files, got: new Map(paths.map((p, i) => [p, files[i]])) };   // got: 길로 찾기 (카드가 씀)
 }
 
 const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
@@ -97,13 +98,46 @@ const siteFile = (site) => ({ path: SITE, text: JSON.stringify(site, null, 1) + 
 export async function readSite() { return parseSite((await read([SITE])).files[0]); }
 export async function readDoc(id) { return (await read([docPath(id)])).files[0]?.text ?? null; }
 
-async function saveSite(headline, change, dels = []) {     // 최신 목차를 받아 그 위에 고친 뒤 저장
-  const r = await read([SITE]);
-  const site = parseSite(r.files[0]);
+const PAST = 30;                                 // 지난 판은 최근 것부터 30개까지
+async function readPast(id) {                    // 이 글 본문을 바꾼 커밋들, 최신부터
+  const q = `query($o:String!,$n:String!,$b:String!,$p:String!){repository(owner:$o,name:$n){ref(qualifiedName:$b){target{... on Commit{history(first:${PAST},path:$p){nodes{oid committedDate messageHeadline}}}}}}}`;
+  const nodes = (await gql(q, { o: REPO.owner, n: REPO.name, b: `refs/heads/${REPO.branch}`, p: docPath(id) })).repository?.ref?.target?.history?.nodes;
+  if (!nodes) throw fail('repo', '저장소를 읽지 못했어요.');
+  return nodes;
+}
+async function readAt(oid, id) {                 // 그 커밋 때의 본문. 그때 파일이 없었으면 null
+  const q = 'query($o:String!,$n:String!,$x:String!){repository(owner:$o,name:$n){object(expression:$x){... on Blob{text isTruncated}}}}';
+  const f = (await gql(q, { o: REPO.owner, n: REPO.name, x: `${oid}:${docPath(id)}` })).repository?.object;
+  if (f && (f.isTruncated || f.text == null)) throw fail('big', '파일이 너무 커서 읽지 못했어요.');
+  return f ? f.text : null;
+}
+
+async function saveSite(headline, id, change) {   // 최신 목차를 받아 그 위에 고친 뒤 저장. 그 글의 본문 · 카드도 같이 읽어 둬요
+  const r = await read([SITE, docPath(id), cardPath(id)]);
+  const before = parseSite(r.files[0]), site = structuredClone(before);
   change(site);
-  await commit(headline, [siteFile(site)], dels, r.head);
+  const c = await cards(r, before, site);
+  await commit(headline, [siteFile(site), ...c.adds], c.dels, r.head);
   setSite(site);
   return site;
+}
+
+/* ── 링크 미리보기 카드(card.js): 방문자에게 보이는 글마다 d/<id>/index.html. 보이는 글이 바뀌는 저장마다 같은 커밋에서 쓰고 지워요 ── */
+
+async function cards(r, before, after, texts = {}) {   // r: 이번 저장이 읽은 것, before: 저장소의 목차, after: 올릴 목차, texts: 이번에 바꾸는 본문 { id: html }
+  const ids = [...new Set([...Object.keys(before.docs), ...Object.keys(after.docs)])];
+  const hit = ids.filter((id) => id in texts || shown(before, id) !== shown(after, id) || before.docs[id]?.title !== after.docs[id]?.title);   // 지운 글도 제목이 없어져서 여기 들어와요
+  const put = hit.filter((id) => shown(after, id)), drop = hit.filter((id) => !shown(after, id));
+  const need = [...put.filter((id) => !(id in texts)).map(docPath), ...drop.map(cardPath)].filter((p) => !r.got.has(p));
+  if (need.length) {                             // 미리 읽지 않은 것만 더 읽어요. 그새 저장소가 바뀌었으면 다시 저장하게 해요
+    const more = await read(need);
+    if (more.head !== r.head) throw fail('stale', '그새 저장소가 바뀌었어요. 한 번 더 저장해 주세요.');
+    more.got.forEach((f, p) => r.got.set(p, f));
+  }
+  return {
+    adds: put.map((id) => ({ path: cardPath(id), text: card(location.origin, id, after.docs[id].title, texts[id] ?? r.got.get(docPath(id))?.text ?? '') })),
+    dels: drop.filter((id) => r.got.get(cardPath(id))).map(cardPath),   // 숨기거나 지운 글: 카드가 있을 때만. 없는 파일을 지우려 하면 GitHub가 커밋을 통째로 거절해요
+  };
 }
 
 const recent = new Map();                       // 방금 올린 사진: 사이트에 배포되기 전에도 이 기기에서는 보이게
@@ -117,33 +151,53 @@ async function run(work, done) {                // 저장 동작 공통: 실패�
 
 export async function setHidden(id, hidden) {
   const title = state.site.docs[id]?.title;
-  if (await run(() => saveSite(`${hidden ? '숨김' : '보임'}: ${title}`, (s) => { if (s.docs[id]) s.docs[id].hidden = hidden; }), hidden ? '숨겼어요. 보관함에서 다시 보이게 할 수 있어요.' : '다시 보이게 했어요.')) route();
+  if (await run(() => saveSite(`${hidden ? '숨김' : '보임'}: ${title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = hidden; }), hidden ? '숨겼어요. 보관함에서 다시 보이게 할 수 있어요.' : '다시 보이게 했어요.')) route();
 }
 
-/* ── 이 기기 안 임시 보관 (쓰던 글) ── */
+/* ── 이 기기 안 임시 보관 (쓰던 글) ──
+   칸 이름: 고치던 글은 글 id, 새 글은 글마다 'new:<번호>' (글 id에는 ':'이 없어서 안 겹쳐요). 예전의 한 칸짜리 'new'도 새 글 하나로 쳐요 */
 
 const drafts = (() => {
   let p;
-  const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open('kd', 1); r.onupgradeneeded = () => r.result.createObjectStore('drafts'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
-  const tx = async (mode, fn) => { const d = await open(); return new Promise((res, rej) => { const q = fn(d.transaction('drafts', mode).objectStore('drafts')); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
-  return { get: (k) => tx('readonly', (s) => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', (s) => s.put(v, k)), del: (k) => tx('readwrite', (s) => s.delete(k)).catch(() => {}) };
+  const open = () => p || (p = new Promise((res, rej) => {
+    const r = indexedDB.open('kd', 1); r.onupgradeneeded = () => r.result.createObjectStore('drafts'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    setTimeout(() => rej(new Error('timeout')), 3000);   // Safari가 가끔 답 없이 멈춰요: 기다리다 화면이 안 뜨지 않게
+  }));
+  const done = (q) => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  const tx = async (mode, fn) => {               // 끝까지 들어가야(complete) 된 거예요: 용량이 모자라면 요청은 성공해도 나중에 취소돼요
+    const t = (await open()).transaction('drafts', mode);
+    const end = new Promise((res, rej) => { t.oncomplete = res; t.onabort = t.onerror = () => rej(t.error || new Error('abort')); });
+    return (await Promise.all([fn(t.objectStore('drafts')), end]))[0];
+  };
+  return {
+    get: (k) => tx('readonly', (s) => done(s.get(k))).catch(() => null),
+    set: (k, v) => tx('readwrite', (s) => done(s.put(v, k))),
+    del: (k) => tx('readwrite', (s) => done(s.delete(k))).catch(() => {}),
+    all: () => tx('readonly', (s) => Promise.all([done(s.getAllKeys()), done(s.getAll())])).then(([ks, vs]) => ks.map((k, i) => [k, vs[i]])).catch(() => []),   // [칸 이름, 글]. 한 번에 읽어서 짝이 어긋나지 않아요
+  };
 })();
+const isNew = (k) => /^new(:[a-z0-9]+)?$/.test(k);
+const newSlot = () => 'new:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);   // 두 탭에서 한꺼번에 열어도 안 겹치게
+const unsent = async () => (await drafts.all()).filter(([k, d]) => isNew(k) && (d?.title || d?.html));   // 아직 올리지 않은 새 글. 빈 칸은 빼요
 
 /* ── 화면 갈래 ── */
 
 let active = null;                              // 지금 열린 관리 화면이 치워야 할 것
 export async function leave() { const a = active; active = null; document.body.classList.remove('editing'); if (a) await a(); }
 
-export async function show(kind, id) {
-  await leave();
+export async function show(kind, id, sub) {
+  const at = location.hash;
+  await leave();                                 // 임시 보관을 기다리는 사이 다른 화면으로 갔으면 그리지 않아요
+  if (location.hash !== at) return;
   if (kind === 'login') return loginPage();
   if (!on()) { location.replace('#/login'); return; }
   document.title = 'kiryuine';
   scrollTo(0, 0);
-  if (kind === 'new') return editor(null, id);
+  if (kind === 'new') return editor(null, id, sub);
   if (kind === 'e') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 고치지 않아요.') : editor(id);
   if (kind === 'toc') return tocScreen();
-  return box();
+  if (kind === 'h') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 지난 판을 보지 않아요.') : pastScreen(id);
+  return box(id);
 }
 
 const page = (...kids) => { const p = el('section', { class: 'page' }, ...kids); main.replaceChildren(p); return p; };
@@ -179,9 +233,118 @@ const refreshAll = () => refresh().catch(() => {});
 
 /* ── 글쓰기 · 편집 ── */
 
-const DIM_ON = '#6E6E73', DIM_OFF = '#1D1D1F';
-const isDim = () => /^(rgb\(110, ?110, ?115\)|#6e6e73)$/i.test(document.queryCommandValue('foreColor'));
+const DIM_ON = '#6E6E73';                       // 흐리게: 저장하면 이 색만 흐린 글씨(span.dim)가 돼요
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function pasted(html) {                         // 붙여 넣은 서식은 clean()으로 정리해요. 문단을 감싼 줄 안 요소(구글 문서의 <b>, 이름에 -가 든 요소)는 먼저 벗겨요
+  html = html.replace(/<[^>]+>/g, (tag) => tag.replace(/([\s/])(on[a-z]+\s*=)/gi, '$1data-$2'));   // onclick 같은 속성은 읽기만 해도 보안 정책(CSP) 경고가 떠서 이름을 바꿔 둬요. 어차피 clean()이 버려요
+  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  for (const n of body.querySelectorAll('a,b,strong,i,em,u,span,font,:not(:defined)')) if (n.querySelector('p,div,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,hr,pre,figure')) n.replaceWith(...n.childNodes);
+  for (const i of body.querySelectorAll('img')) {   // 이 사이트 사진은 브라우저가 전체 주소로 복사해요: img/… 로 되돌려야 잘라 붙여 옮길 때 남아요
+    try { const u = new URL(i.getAttribute('src'), location.href); if (u.origin === location.origin && /^\/img\/[A-Za-z0-9._-]+$/.test(u.pathname)) i.setAttribute('src', u.pathname.slice(1)); } catch { /* 이상한 주소는 그대로 */ }
+  }
+  return clean(body.innerHTML);
+}
+const bare = (root) => {                         // 편집기 안의 인용은 문단마다 <blockquote>글</blockquote>: 이 꼴이어야 브라우저가 인용을 풀 수 있어요. 인용 속 목록 · 표 · 사진 설명은 밖으로. 빈 표 칸에는 커서가 들어가게 <br>
+  for (const q of root.querySelectorAll('blockquote')) q.replaceWith(...[...q.childNodes].map((n) => (n.nodeName === 'P' ? el('blockquote', {}, ...n.childNodes) : n)));
+  for (const c of root.querySelectorAll('td,th')) if (!c.childNodes.length) c.append(el('br'));
+  for (const f of root.querySelectorAll('figure')) f.setAttribute('contenteditable', 'false');   // 사진 설명은 한 덩어리: 안에 글자가 들어가지 않고, 설명은 설명 창에서만 고쳐요
+  return root;
+};
+const gaps = (root, head = true, end = true) => {   // 사진 설명 안에는 글자가 못 들어가요: 맨 앞(head) · 맨 뒤(end) · 사진 사이에 쓸 자리(빈 문단)를 둬요. 빈 문단은 저장할 때 빠져요
+  for (const f of root.querySelectorAll(':scope > figure')) {
+    if (f.previousSibling ? f.previousSibling.nodeName === 'FIGURE' : head) f.before(el('p', {}, el('br')));
+    if (!f.nextSibling && end) f.after(el('p', {}, el('br')));
+  }
+  return root;
+};
+
+/* 마크다운 붙여넣기: AI 답의 복사 단추 · 코드 편집기는 서식 없이 마크다운 글자만 줘요. 그 글자를 HTML로 바꿔 clean()에 넘겨요 */
+const MD = /<(h[1-6]|ul|ol|blockquote|hr|table|strong)\b|<a href="https?:/i;   // 마크다운이 분명할 때: 제목 · 목록 · 인용 · 구분선 · 표 줄이나 **굵게** · [글](http…)가 있어요. 글자는 이스케이프해서 < 는 모두 md()가 만든 태그예요
+const shaped = (f) => [...(f?.querySelectorAll('h2,h3,ul,ol,table,blockquote,hr,strong,a,img,.dim') || [])].some((n) => n.nodeName !== 'STRONG' || !/[*_#]/.test(n.textContent));   // 서식이 살아 있는 HTML. 코드 편집기가 굵게 칠한 ## · ** 기호는 서식으로 치지 않아요
+
+function mdText(s) {                             // 줄 안: **굵게** · [링크](주소)만 살리고 `코드` · *기울임*은 기호만 떼요. 사진은 빼요
+  const keep = [], hold = (h) => `<${keep.push(h) - 1}>`, put = (x) => x.replace(/<(\d+)>/g, (_, i) => put(keep[i]));   // 먼저 이스케이프해서 글자에는 < 가 없어요: <번호>는 잠시 맡겨 둔 자리
+  return put(esc(s)
+    .replace(/(`+)(.+?)\1(?!`)/g, (_, q, c) => hold(c))                        // `코드`: 안은 그대로
+    .replace(/\\([!-/:;=?@[-`{-~])/g, (_, c) => hold(c))                       // \* 같은 이스케이프
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, () => hold('<img alt="">'))              // 사진: clean()이 빼고, 붙여넣기가 알려요
+    .replace(/\[((?:[^[\]]|\[[^[\]]*\])+)\]\(\s*((?:[^()\s]|\([^()\s]*\))+)(?:\s+&quot;.*?&quot;)?\s*\)/g, (_, t, u) => hold(`<a href="${u}">`) + t + hold('</a>'))   // 쓸 수 있는 주소인지는 clean()이 골라요
+    .replace(/https?:\/\/[^\s<*]+/g, hold)                                      // 맨 주소 속 _ · * 는 그대로
+    .replace(/\*\*(?=[^\s*])(.*?[^\s*])\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^\p{L}\p{N}_])__(?=[^\s_])(.*?[^\s_])__(?![\p{L}\p{N}_])/gu, '$1<b>$2</b>')
+    .replace(/(^|[^A-Za-z0-9*])\*(?=[^\s*])([^*]*?[^\s*])\*(?![A-Za-z0-9*])/g, '$1$2')        // 2*3 의 * 는 그대로
+    .replace(/(^|[^\p{L}\p{N}_])_(?=[^\s_])([^_]*?[^\s_])_(?![\p{L}\p{N}_])/gu, '$1$2'));     // snake_case 의 _ 는 그대로
+}
+
+const item = (s) => mdText(s.replace(/^\[([ xX])\]\s+/, (_, c) => (c === ' ' ? '☐ ' : '☑ ')));   // 목록 줄: - [ ] 할 일 → ☐ 할 일
+
+function md(src) {                               // 마크다운 글자 → [HTML, 글 제목]. 줄 하나는 문단 하나(글자로 붙일 때처럼), 목록 · 인용 안의 줄바꿈은 <br>
+  const out = [], lists = [], hs = [], lines = src.replace(/\r\n?/g, '\n').split('\n');
+  let quote = null, fence = '', gap = false;
+  const width = (l) => l.match(/^\s*/)[0].replace(/\t/g, '    ').length;
+  const cells = (l) => l.trim().replace(/\\\|/g, '\0').replace(/^\||\|$/g, '').split('|').map((c) => c.replace(/\0/g, '|').trim());
+  const shut = (k = 0) => { while (lists.length > k) out.push(`</li></${lists.pop().tag}>`); };
+  const flush = () => { if (quote) out.push(`<blockquote>${quote.filter((p) => p.length).map((p) => `<p>${p.join('<br>')}</p>`).join('')}</blockquote>`); quote = null; };
+  const end = () => { shut(); flush(); };
+  const within = (n) => { while (lists.length && lists.at(-1).ind >= n) shut(lists.length - 1); return lists.length; };   // n칸 들여 쓴 줄이 이어 갈 목록 줄이 남았는지
+  for (let i = 0; i < lines.length; i++) {
+    const s = lines[i].trim(), n = width(lines[i]), after = gap;
+    if (fence) {                                 // 코드: 바꾸지 않고 줄마다 글자로
+      if (s.length >= fence.length && s === fence[0].repeat(s.length)) fence = '';
+      else if (s) out.push(lists.length ? `<br>${esc(s)}` : `<p>${esc(s)}</p>`);
+      continue;
+    }
+    if (!s) { gap = true; flush(); continue; }
+    gap = false;
+    const f = s.match(/^(`{3,})[^`]*$|^(~{3,})/), h = s.match(/^(#{1,6})(?:\s+(.*))?$/);
+    if (f) { if (!(n && lists.length && within(n))) end(); fence = f[1] || f[2]; continue; }   // 목록 안에 들여 쓴 코드는 그 목록 줄에
+    if (h) {                                     // 가장 얕은 제목은 큰 제목, 더 깊은 제목은 모두 작은 제목
+      end();
+      const t = (h[2] || '').replace(/(^|\s)#+$/, '').trim();
+      if (t) { hs.push({ i: out.length, n: h[1].length, t }); out.push(`<h${h[1].length}>${mdText(t)}</h${h[1].length}>`); }
+      continue;
+    }
+    if (/^([-*_])(\s*\1){2,}$/.test(s)) { end(); out.push('<hr>'); continue; }
+    const head = s.includes('|') && cells(s), sep = head && cells(lines[i + 1] || '');
+    if (head && sep.length === head.length && sep.every((c) => /^:?-+:?$/.test(c))) {   // 표: 첫 줄은 제목 칸(th), 나머지는 칸(td). 표 단추가 만드는 모양과 같아요
+      end();
+      const row = (cs, tag) => `<tr>${head.map((_, k) => `<${tag}>${mdText(cs[k] || '')}</${tag}>`).join('')}</tr>`;
+      let rows = row(head, 'th');
+      for (i += 2; lines[i]?.includes('|'); i++) rows += row(cells(lines[i]), 'td');
+      out.push(`<table><tbody>${rows}</tbody></table>`);
+      i--;
+      continue;
+    }
+    if (/^>+(\s|$)/.test(s)) {                   // 이어진 > 줄은 인용 하나, 빈 > 줄은 문단 나누기. >_< 같은 이모티콘은 글자예요
+      shut();
+      const c = s.replace(/^(>\s?)+/, '').trim();
+      quote = quote || [[]];
+      if (c) quote.at(-1).push(mdText(c)); else quote.push([]);
+      continue;
+    }
+    const m = s.match(/^([-*+]|(\d{1,9})[.)])\s+(.*)$/);
+    if (m && !(m[2] && /^\d+[.)](\s|$)/.test(m[3]))) {   // 2026. 12. 13. 같은 날짜는 목록이 아니에요
+      while (lists.length && lists.at(-1).ind > n + 1) shut(lists.length - 1);
+      const tag = m[2] ? 'ol' : 'ul', t = lists.at(-1), same = t && n <= t.ind + 1;   // 더 들여 쓰면 안쪽 목록
+      if (same && t.tag === tag) { out.push(`</li><li>${item(m[3])}`); continue; }
+      if (!m[2] || +m[2] === 1) {                // clean()은 시작 번호를 버려요: 1이 아닌 번호로 시작하면 번호까지 글자로 둬요
+        if (same) shut(lists.length - 1);
+        flush();
+        lists.push({ ind: n, tag });
+        out.push(`<${tag}><li>${item(m[3])}`);
+        continue;
+      }
+    }
+    if (lists.length && (!after || within(n))) out.push(`<br>${mdText(s)}`);   // 목록 줄에 이어지는 줄: 바로 다음 줄이거나, 빈 줄 뒤에 들여 쓴 줄
+    else { end(); out.push(`<p>${mdText(s)}</p>`); }
+  }
+  end();
+  const lead = hs[0]?.i === 0 && hs[0].n === 1 && hs.length > 1 && hs.slice(1).every((x) => x.n > 1);   // 맨 앞에 하나뿐인 # 제목은 글 제목: 그래야 ## · ### 가 큰 제목 · 작은 제목으로 남아요
+  if (lead) out[0] = '';
+  const top = Math.min(...hs.slice(lead ? 1 : 0).map((x) => x.n));
+  return [out.join('').replace(/<(\/?)h([1-6])>/g, (_, c, k) => `<${c}h${+k === top ? 2 : 3}>`), lead ? clean(mdText(hs[0].t)).textContent.trim() : ''];
+}
 
 async function shrink(file) {                   // 올리기 전에 줄여요: 긴 변 1600px JPEG. 움직이는 GIF는 그대로
   if (file.type === 'image/gif') {
@@ -201,13 +364,12 @@ async function shrink(file) {                   // 올리기 전에 줄여요: �
   } finally { URL.revokeObjectURL(url); }
 }
 
-function askLink(value, canRemove) {            // 주소 묻기 → 주소 | '' (지우기) | null (취소)
+function askText(title, input, remove) {         // 한 줄 묻기 → 글자 | '' (지우기) | null (취소). remove: 지우기 단추 이름 (없으면 단추도 없어요)
   return new Promise((done) => {
-    const input = el('input', { type: 'url', value, placeholder: 'https://', 'aria-label': '주소' });
     const row = el('div', { class: 'row' });
-    const d = el('dialog', {}, el('p', {}, '링크 주소'), input, row);
+    const d = el('dialog', {}, el('p', {}, title), input, row);
     const close = (v) => { d.close(); d.remove(); done(v); };
-    if (canRemove) row.append(button('링크 지우기', () => close('')));
+    if (remove) row.append(button(remove, () => close('')));
     row.append(button('취소', () => close(null)), button('넣기', () => close(input.value.trim() || null), 'btn pri'));
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); close(input.value.trim() || null); } });
     d.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
@@ -215,8 +377,11 @@ function askLink(value, canRemove) {            // 주소 묻기 → 주소 | ''
     d.showModal();
   });
 }
+const askLink = (value, canRemove) => askText('링크 주소', el('input', { type: 'url', value, placeholder: 'https://', 'aria-label': '주소' }), canRemove && '링크 지우기');
+const askCaption = (value) => askText('사진 설명', el('input', { type: 'text', value, maxLength: 120, placeholder: '사진 아래에 작게 보여요', 'aria-label': '사진 설명', enterKeyHint: 'done' }), value && '설명 지우기');   // 글자만, 120자까지
 
-async function editor(id, gid) {
+async function editor(id, gid, slot) {
+  const at = location.hash;                      // 불러오는 사이 다른 화면으로 갔으면 그리지 않아요
   let base = null, title = '', html = '';
   const meta = id ? state.site.docs[id] : null;
   if (id) {
@@ -225,23 +390,29 @@ async function editor(id, gid) {
     const f = (await read([docPath(id)])).files[0];
     base = f?.oid ?? null; html = f?.text ?? ''; title = meta.title;
   }
-  const key = id || 'new';
-  const draft = await drafts.get(key);
+  const mine = !id && isNew(slot) ? await drafts.get(slot) : null;   // 새 글: 주소의 칸에 쓰던 글이 있으면 이어 써요
+  const key = id || (mine ? slot : newSlot());   // 없으면 새 칸. 칸은 처음 보관할 때 생겨요
+  if (mine) { title = mine.title; html = mine.html; gid = mine.gid ?? gid; }
+  const draft = id && await drafts.get(id);      // 고치던 글은 지금처럼 물어요
   if (draft && (draft.title !== title || draft.html !== toHTML(clean(html)))) {
-    if (await ask(id ? '저장하지 않은 글이 있어요.' : '쓰던 글이 있어요.', '이어 쓰기', id ? '버리기' : '새로 쓰기')) { title = draft.title; html = draft.html; base = draft.base ?? base; gid = draft.gid ?? gid; }
-    else await drafts.del(key);
+    const v = await ask('저장하지 않은 글이 있어요.', '이어 쓰기', '버리기');
+    if (v === false) await drafts.del(key);      // 버리기를 눌렀을 때만 지워요. Esc · 뒤로 가기로 닫으면 이어 써요
+    else { title = draft.title; html = draft.html; base = draft.base ?? base; gid = draft.gid ?? gid; }
   }
+  const others = id || mine ? 0 : (await unsent()).length;   // 새로 쓸 때만 알려요: 이 기기에 쓰던 다른 새 글
+  if (location.hash !== at) return;
+  if (!id) history.replaceState(null, '', `#/new/${gid || ''}/${key}`);   // 이 글의 주소: 새로 고치거나 뒤로 와도 이 글이 열려요
 
   const ed = el('div', { class: 'body', contentEditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': '본문', 'data-ph': '여기에 쓰세요' });
   const titleBox = el('input', { class: 'title', type: 'text', placeholder: '제목', maxLength: 100, value: title, 'aria-label': '제목', enterKeyHint: 'next' });
   const err = el('p', { class: 'err', hidden: true }, '제목을 적어 주세요');
   const tocBox = el('div');
-  let dirty = false, busy = false, saved = null, timer = 0, warned = false, seq = 0;
+  let dirty = false, busy = false, saved = null, timer = 0, warned = false, seq = 0, asText = false;   // asText: Cmd/Ctrl+Shift+V로 붙이는 중
 
   document.execCommand('defaultParagraphSeparator', false, 'p');
-  ed.append(clean(html, { draft: true }));
+  ed.append(bare(clean(html, { draft: true })));
+  gaps(ed);
   if (!ed.childNodes.length) ed.append(el('p', {}, el('br')));
-  for (const c of ed.querySelectorAll('td, th')) if (!c.childNodes.length) c.append(el('br'));
   patchImages(ed);
 
   /* 선택 영역 · 명령: 모든 변경은 브라우저 편집 명령으로 해서 되돌리기가 한 줄로 이어져요 */
@@ -251,9 +422,37 @@ async function editor(id, gid) {
   const cmd = (name, value = null) => { restore(); document.execCommand(name, false, value); changed(); };
   const caretIn = (node, atEnd = false) => { const r = document.createRange(); r.selectNodeContents(node); r.collapse(!atEnd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
   const pick = (node) => { const r = document.createRange(); r.selectNode(node); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  const topOf = (n) => { while (n && n.parentNode !== ed) n = n.parentNode; return n; };   // 본문 바로 아래 덩어리 (문단 · 제목 · 표 · 사진 설명 …)
 
-  const block = (tag) => { restore(); const cur = here()?.closest('h2,h3'); cmd('formatBlock', `<${cur && cur.tagName.toLowerCase() === tag ? 'p' : tag}>`); };
-  const dim = () => { restore(); cmd('foreColor', isDim() ? DIM_OFF : DIM_ON); };
+  const block = (tag) => { restore(); if (acrossFig() || (tag !== 'p' && quoted())) return; const cur = here()?.closest('h2,h3'); cmd('formatBlock', `<${cur && cur.tagName.toLowerCase() === tag ? 'p' : tag}>`); };
+  const ink = () => getComputedStyle(here()?.closest('blockquote') || ed).color;   // 지금 자리의 글자색 (밝은 · 어두운 화면, 인용마다 달라요)
+  const isDim = () => document.queryCommandValue('foreColor') !== ink();
+  const dim = () => { restore(); cmd('foreColor', isDim() ? ink() : DIM_ON); };   // 풀 때는 지금 글자색으로 덮어요
+
+  const nested = () => { const no = !!here()?.closest('li,td,th'); if (no) toast('목록이나 표 안에서는 쓸 수 없어요.'); return no; };   // 인용 · 구분선은 목록 · 표 밖에서만
+  const quoted = () => { const no = !!here()?.closest('blockquote'); if (no) toast('인용 안에서는 쓸 수 없어요. 인용을 먼저 풀어 주세요.'); return no; };   // 제목 · 구분선은 인용 밖에서만 (브라우저가 인용 속에 넣어 버려요)
+  const acrossFig = () => {                      // 본문 · 제목 · 목록은 사진 설명을 걸친 선택에 쓰지 않아요: 브라우저가 문단을 하나로 합쳐 사진 앞으로 옮겨요
+    const s = getSelection(), r = s.rangeCount && !s.isCollapsed && s.getRangeAt(0);
+    const no = !!r && [...ed.querySelectorAll(':scope > figure')].some((f) => r.intersectsNode(f));
+    if (no) toast('사진 설명이 든 곳은 사진 앞뒤로 나눠서 바꿔 주세요.');
+    return no;
+  };
+  function quote() {                             // 인용 켜고 끄기. 줄바꿈이 든 문단은 통째로 바꿔요 (아니면 브라우저가 한 줄만 떼어 내요)
+    restore();
+    if (nested()) return;
+    const n = here(), q = n?.closest('blockquote'), box = q || n?.closest('p,h2,h3'), s = getSelection(), whole = s.isCollapsed && box?.querySelector('br');
+    const r = s.rangeCount ? s.getRangeAt(0) : null, bs = r && !r.collapsed ? [...ed.children].filter((b) => r.intersectsNode(b)) : [];
+    if (bs.length > 1) {                         // 여러 문단: 한꺼번에 바꾸면 브라우저가 한 인용으로 합쳐요. 문단마다 바꿔요. 목록 · 표 · 구분선은 그대로
+      const hit = q ? /^BLOCKQUOTE$/ : /^(P|H2|H3)$/;
+      for (const b of bs) if (hit.test(b.nodeName)) { const k = document.createRange(); k.selectNodeContents(b); s.removeAllRanges(); s.addRange(k); document.execCommand('formatBlock', false, q ? '<p>' : '<blockquote>'); }
+      s.collapseToEnd();
+      return changed();
+    }
+    if (whole) { const k = document.createRange(); k.selectNodeContents(box); s.removeAllRanges(); s.addRange(k); }
+    cmd('formatBlock', q ? '<p>' : '<blockquote>');
+    if (whole) getSelection().collapseToEnd();
+  }
+  const insertRule = () => { restore(); if (!nested() && !quoted()) cmd('insertHTML', '<hr><p><br></p>'); };   // 구분선 아래 빈 문단에서 이어 써요
 
   async function link() {
     restore();
@@ -270,7 +469,7 @@ async function editor(id, gid) {
   }
 
   const cellHTML = (c) => `<${c.h ? 'th' : 'td'}>${c.html || '<br>'}</${c.h ? 'th' : 'td'}>`;
-  const placed = (k) => ed.querySelector(`table[data-k="${k}"]`);          // 방금 넣은 표 찾기 (표식은 저장할 때 사라져요)
+  const placed = (k) => ed.querySelector(`[data-k="${k}"]`);               // 방금 넣은 표 · 사진 찾기 (표식은 저장할 때 사라져요)
   function insertTable() {
     const k = 't' + (++seq);
     cmd('insertHTML', `<table data-k="${k}"><tbody><tr><th><br></th><th><br></th></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>`);
@@ -299,6 +498,38 @@ async function editor(id, gid) {
 
   let curImg = null;
   const selectImg = (img) => { curImg?.classList.remove('sel'); curImg = img; img?.classList.add('sel'); sync(); };
+  const drop = (n) => { selectImg(null); pick(n); cmd(n.nodeName === 'FIGURE' ? 'insertHTML' : 'delete', ''); };   // 사진 지우기. 사진 설명은 통째로: 'delete'는 앞뒤 문단까지 합쳐 버려서 빈 글자로 바꿔 넣어요
+  const filled = (r) => { const c = r.cloneContents(); return !!(c.textContent || c.querySelector('img')); };   // 범위 안에 글자나 사진이 있는지
+  const room = (back) => {                       // 붙여 넣는 자리 앞(뒤)에 글이 남는지: 같은 덩어리의 커서 앞(뒤) 글자나, 사진 설명이 아닌 앞(뒤) 덩어리. 모르면 없다고 봐요
+    const s = getSelection(), r = s.rangeCount && s.getRangeAt(0), b = r && topOf(back ? r.startContainer : r.endContainer);
+    if (!b) return false;
+    const k = document.createRange();
+    if (back) { k.setStart(b, 0); k.setEnd(r.startContainer, r.startOffset); } else { k.setStart(r.endContainer, r.endOffset); k.setEnd(b, b.childNodes.length); }
+    const n = back ? b.previousSibling : b.nextSibling;
+    return filled(k) || (!!n && n.nodeName !== 'FIGURE');
+  };
+  async function caption() {                     // 사진 설명 달기 · 고치기 · 지우기: 사진 설명(figure)을 통째로 새로 넣어요. 편집 명령 한 번이라 되돌리기로 돌아가요
+    const img = curImg;
+    if (!inEd(img)) return;
+    if (img.closest('li,td,th,blockquote,h2,h3')) return toast('목록 · 표 · 인용 안의 사진에는 설명을 달 수 없어요.');
+    const fig = img.closest('figure'), old = fig?.querySelector('figcaption')?.textContent || '';
+    const s = (await askCaption(old))?.replace(/\s+/g, ' ');   // '' 이면 설명 지우기
+    ed.focus();
+    if (s == null || !inEd(img) || s === old) return;
+    const k = 'f' + (++seq), i = img.cloneNode();
+    i.classList.remove('sel'); i.dataset.k = k;
+    let html = el('figure', { contenteditable: 'false' }, i, ...(s ? [el('figcaption', {}, s)] : [])).outerHTML;
+    let t = fig || img;
+    const b = topOf(img);
+    if (!fig && b !== img) {                     // 문단 속 사진: 브라우저가 문단을 사진 앞뒤로 나눠요. 사진이 맨 앞 · 맨 뒤 · 다른 사진 옆에 오면 쓸 자리(빈 문단)도 같이 넣어요
+      while (t.parentNode !== b && t.parentNode.childNodes.length === 1) t = t.parentNode;   // 사진만 감싼 링크 · 굵게도 같이 바꿔요
+      const side = (back) => { const r = document.createRange(); r.selectNodeContents(b); if (back) r.setEndBefore(t); else r.setStartAfter(t); const n = back ? b.previousSibling : b.nextSibling; return filled(r) || (n && n.nodeName !== 'FIGURE'); };
+      html = (side(true) ? '' : '<p><br></p>') + html + (side(false) ? '' : '<p><br></p>');
+    }
+    pick(t);
+    cmd('insertHTML', html);
+    selectImg(placed(k));
+  }
   async function addFiles(files) {
     for (const f of files) {
       if (!/^image\/(jpeg|png|gif|webp|heic|heif|bmp|avif)$/.test(f.type)) { toast('이 파일은 넣을 수 없어요.'); continue; }
@@ -313,18 +544,19 @@ async function editor(id, gid) {
   const tools = [
     ['본문', () => block('p'), 'p'], ['큰 제목', () => block('h2'), 'h2'], ['작은 제목', () => block('h3'), 'h3'],
     ['굵게', () => cmd('bold'), 'b'], ['흐리게', dim, 'dim'], ['링크', link, 'a'],
-    ['점 목록', () => cmd('insertUnorderedList'), 'ul'], ['번호 목록', () => cmd('insertOrderedList'), 'ol'],
+    ['점 목록', () => { restore(); if (!acrossFig()) cmd('insertUnorderedList'); }, 'ul'], ['번호 목록', () => { restore(); if (!acrossFig()) cmd('insertOrderedList'); }, 'ol'], ['인용', quote, 'q'], ['구분선', insertRule],
     ['표', insertTable], ['사진', () => file.click()], ['되돌리기', () => cmd('undo')], ['다시 실행', () => cmd('redo')],
   ];
   const ctxTable = [['줄 더하기', () => tableOp('row+')], ['줄 빼기', () => tableOp('row-')], ['칸 더하기', () => tableOp('col+')], ['칸 빼기', () => tableOp('col-')], ['표 지우기', () => tableOp('del')]];
-  const ctxImg = [['작게 · 크게', () => { curImg.classList.toggle('s'); changed(); }], ['사진 지우기', () => { const i = curImg; selectImg(null); pick(i); cmd('delete'); }]];
+  const ctxImg = [['작게 · 크게', () => { curImg.classList.toggle('s'); changed(); }], ['설명', caption], ['사진 지우기', () => drop(curImg.closest('figure') || curImg)]];
   const tool = ([label, fn, k]) => { const b = el('button', { type: 'button', class: 'tool' }, label); if (k) b.dataset.k = k; b.addEventListener('mousedown', (e) => e.preventDefault()); b.addEventListener('click', fn); return b; };
   const toolRow = el('div', { class: 'tools', role: 'toolbar', 'aria-label': '서식' }, ...tools.map(tool));
   const ctxRow = el('div', { class: 'tools ctx', hidden: true });
   function sync() {                              // 지금 자리에 맞춰 단추 켜기, 표 · 사진 단추 보이기
+    if (!inEd(curImg)) curImg = null;            // 되돌리기 등으로 빠진 사진
     const n = here();
     const blockTag = n?.closest('h2,h3')?.tagName.toLowerCase() || 'p';
-    const st = { p: blockTag === 'p', h2: blockTag === 'h2', h3: blockTag === 'h3', b: !!n && document.queryCommandState('bold'), dim: !!n && isDim(), a: !!n?.closest('a'), ul: !!n?.closest('ul'), ol: !!n?.closest('ol') };
+    const st = { p: blockTag === 'p', h2: blockTag === 'h2', h3: blockTag === 'h3', b: !!n && document.queryCommandState('bold'), dim: !!n && isDim(), a: !!n?.closest('a'), ul: !!n?.closest('ul'), ol: !!n?.closest('ol'), q: !!n?.closest('blockquote') };
     for (const b of toolRow.children) if (b.dataset.k) b.setAttribute('aria-pressed', !!(n && st[b.dataset.k]));
     const ctx = curImg ? ctxImg : n?.closest('td,th') ? ctxTable : null;
     if (ctxRow.dataset.for !== (ctx ? ctx[0][0] : '')) { ctxRow.dataset.for = ctx ? ctx[0][0] : ''; ctxRow.replaceChildren(...(ctx || []).map(tool)); }
@@ -335,8 +567,13 @@ async function editor(id, gid) {
 
   /* 글이 바뀔 때: 목차 다시 그리기, 이 기기에 임시 보관 */
   const snapshot = () => ({ title: titleBox.value.trim(), html: toHTML(clean(ed.innerHTML, { draft: true })), base, gid, t: Date.now() });
-  const keep = async () => { clearTimeout(timer); if (!dirty) return; try { await drafts.set(key, snapshot()); } catch { if (!warned) { warned = true; toast('이 기기에 임시 보관하지 못했어요. 저장을 눌러 주세요.'); } } };
-  const redraw = () => { ed.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img,table,li,hr')); tocBox.replaceChildren(...[outline(ed)].filter(Boolean)); };
+  const keep = async () => {                     // 다 비운 새 글은 칸을 두지 않아요: 열었다 나가기만 하면 남는 게 없어요
+    clearTimeout(timer);
+    if (!dirty) return;
+    const s = snapshot();
+    try { await (id || s.title || s.html ? drafts.set(key, s) : drafts.del(key)); } catch { if (!warned) { warned = true; toast(`이 기기에 임시 보관하지 못했어요. ${id ? '저장을' : '올리기를'} 눌러 주세요.`); } }
+  };
+  const redraw = () => { ed.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img,table,li,hr,blockquote')); tocBox.replaceChildren(...[outline(ed)].filter(Boolean)); };
   function changed() { dirty = true; clearTimeout(timer); timer = setTimeout(() => { redraw(); keep(); }, 700); }
   const onHide = () => { if (document.visibilityState === 'hidden') keep(); };
   document.addEventListener('visibilitychange', onHide);
@@ -345,22 +582,67 @@ async function editor(id, gid) {
   ed.addEventListener('input', changed);
   titleBox.addEventListener('input', () => { err.hidden = true; changed(); });
   titleBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); ed.focus(); } });
-  ed.addEventListener('click', (e) => selectImg(e.target.tagName === 'IMG' ? e.target : null));
-  ed.addEventListener('paste', (e) => {          // 글자만 받아요. 사진 파일은 사진으로, 주소 한 줄은 링크로
+  ed.addEventListener('click', (e) => {          // 사진을 누르면 사진 단추줄, 사진 설명을 누르면 설명 창
+    const cap = e.target.closest('figcaption');
+    selectImg(e.target.tagName === 'IMG' ? e.target : cap?.parentElement.querySelector('img') || null);
+    if (cap) caption();
+  });
+  ed.addEventListener('paste', (e) => {          // 사진 파일은 사진으로, 주소 한 줄은 링크로, 서식은 clean()을 거쳐서, 서식 없이 온 마크다운도 서식으로. 표 칸 · 제목 · 인용 안에는 글자만
     e.preventDefault();
+    const t = e.clipboardData.getData('text/plain'), only = asText;
+    asText = false;
+    if (only) { if (t) cmd('insertText', t); return; }   // Cmd/Ctrl+Shift+V: 아무것도 바꾸지 않고 글자 그대로
+    const html = e.clipboardData.getData('text/html');
+    let rich = html ? pasted(html) : null, src = html;
     const files = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
-    if (files.length) return addFiles(files);
-    const t = e.clipboardData.getData('text/plain');
-    if (/^https?:\/\/\S+$/.test(t.trim()) && !here()?.closest('a')) cmd('insertHTML', `<a href="${esc(t.trim())}">${esc(t.trim())}</a>`);
-    else if (t) cmd('insertText', t);
+    if (files.length && !rich?.textContent.trim()) return addFiles(files);   // 엑셀 · 워드는 고른 곳을 찍은 그림도 같이 줘요: 글자가 있으면 글자로
+    if (/^https?:\/\/\S+$/.test(t.trim()) && !here()?.closest('a')) return cmd('insertHTML', `<a href="${esc(t.trim())}">${esc(t.trim())}</a>`);
+    const box = here()?.closest('td,th,h2,h3,blockquote'), blank = box && !box.matches('td,th') && !box.textContent.trim() && !box.querySelector('img');   // 빈 제목 · 인용 줄은 빈 문단처럼 받아요
+    const flat = blank ? null : box, [mark, head] = flat || shaped(rich) ? ['', ''] : md(t), fence = /^\s*(`{3,}|~{3,})/m.test(t);
+    if (mark && (MD.test(mark) || fence)) {      // 서식 없이 온 마크다운 (코드 블록만 있어도): 서식 붙여넣기와 같은 길로
+      const lead = head && titleBox.value.trim() ? `<p><strong>${esc(head)}</strong></p>` : '';   // 글 제목은 빈 제목 칸으로, 제목이 있으면 굵은 문단으로
+      if (head && !lead) { titleBox.value = head; err.hidden = true; }
+      rich = clean(lead + mark); src += mark;
+    }
+    const frag = flat ? null : rich;
+    for (const h of frag?.querySelectorAll('h2,h3') || []) h.textContent = h.textContent.replace(/^\d{1,2}(?:\.\d{1,2})*[.)]\s+(?!\d{1,2}[.)](\s|$))/, '');   // 사이트가 제목 번호를 달아요: 붙여 넣은 번호는 떼요
+    if (frag?.querySelector('h3') && !frag.querySelector('h2') && ![...ed.querySelectorAll(':scope > h2')].some((h) => h.compareDocumentPosition(here() || ed) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+      for (const h of frag.querySelectorAll('h3')) h.replaceWith(el('h2', {}, h.textContent));   // 앞에 큰 제목이 없으면 작은 제목이 0.1.이 돼요
+    }
+    if (/<img\b/i.test(src) && !frag?.querySelector('img')) toast('사진은 빼고 붙였어요. 사진은 따로 넣어 주세요.');
+    const one = frag?.children.length === 1 && frag.firstChild.nodeName === 'P' && !frag.firstChild.children.length;   // 꾸밈 없는 문단 하나: 지금처럼 글자로
+    if (frag?.children.length && !(one && t)) {   // 명령 한 번이라 되돌리기도 한 번. toHTML()의 줄바꿈은 빈 문단이 돼서 빼요
+      if (blank) document.execCommand('formatBlock', false, '<p>');   // 빈 제목 안에 넣으면 문단들이 제목 속으로 들어가요
+      cmd('insertHTML', gaps(el('div', {}, bare(frag)), !room(true), !room(false)).innerHTML);   // 붙인 사진 설명 앞뒤 · 사이에도 쓸 자리
+    } else if (t) cmd('insertText', fence && mark && frag ? frag.textContent : t);   // 한 줄짜리 코드 블록은 ``` 없이
   });
   ed.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
   ed.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
+  ed.addEventListener('keyup', () => { asText = false; });   // 키를 떼면 잊어요: 그 단축키가 없는 브라우저에서 다음 붙여넣기까지 남지 않게
   ed.addEventListener('keydown', (e) => {
+    asText = (e.metaKey || e.ctrlKey) && e.shiftKey && e.code === 'KeyV';   // 글자 그대로 붙이기 단축키: 바로 다음 붙여넣기에서 써요. 적어 두기만 해서 한글 조합 중에 눌러도 끼어들지 않아요
     if (e.isComposing || e.keyCode === 229) return;          // 한글 조합 중에는 끼어들지 않아요
     const mod = e.metaKey || e.ctrlKey;
-    if (mod && e.code === 'KeyS') { e.preventDefault(); save(meta ? meta.hidden : false); }
+    if (mod && e.code === 'KeyS') {
+      e.preventDefault();
+      if (id) save(meta.hidden);
+      else { dirty = true; keep().then(() => { if (!warned) toast('이 기기에 보관했어요. 올리려면 올리기를 눌러 주세요.'); }); }   // 새 글은 바로 올리지 않아요: 손버릇으로 눌러도 쓰다 만 글이 공개되지 않게
+    }
     else if (mod && (e.code === 'KeyI' || e.code === 'KeyU')) e.preventDefault();
+    else if (e.key === 'Enter' && !e.shiftKey && !mod) {
+      const q = here()?.closest('blockquote');
+      if (q && !q.textContent.trim() && !q.querySelector('img')) { e.preventDefault(); quote(); }   // 빈 인용 줄에서 Enter: 인용을 풀어요 (목록처럼)
+    }
+    else if ((e.key === 'Backspace' || e.key === 'Delete') && getSelection().isCollapsed) {   // 사진 설명 바로 뒤 · 앞에서 지우면 사진만 지워요. 브라우저에 맡기면 앞뒤 문단까지 하나로 합쳐요
+      const back = e.key === 'Backspace', b = topOf(here()), f = back ? b?.previousSibling : b?.nextSibling;
+      if (f?.nodeName !== 'FIGURE' || !b.matches('p,h2,h3,blockquote')) return;
+      const r = getSelection().getRangeAt(0).cloneRange();
+      if (back) r.setStart(b, 0); else r.setEnd(b, b.childNodes.length);
+      if (filled(r)) return;                     // 글자 중간: 브라우저대로
+      e.preventDefault();
+      drop(f);
+      if (b.isConnected) caretIn(b, !back);      // 빈 줄이었으면 브라우저가 그 줄도 같이 치워요. 그때는 브라우저가 둔 자리에
+    }
     else if (e.key === 'Tab') {
       const cell = here()?.closest('td,th');
       if (!cell) return;
@@ -372,11 +654,15 @@ async function editor(id, gid) {
 
   /* 저장 */
   const saveBtn = button(id ? '저장' : '올리기', () => save(meta ? meta.hidden : false), 'btn pri');
-  const hideBtn = id ? null : button('숨겨서 저장', () => save(true));
+  const hideBtn = id ? null : button('숨겨서 저장', async () => {   // 숨겨도 공개 저장소에는 올라가요: 먼저 묻고, 이 기기에만 두는 길도 알려요. 제목이 없으면 묻지 않고 save가 알려요
+    const msg = '숨긴 글도 공개 저장소에는 올라가요.' + (warned ? '' : ' 혼자 볼 글이면 저장하지 않고 나가도 보관함의 쓰던 글에 남아요.');   // 이 기기에 보관하지 못하고 있으면 남는다고 하지 않아요
+    if (titleBox.value.trim() && !(await ask(msg, '숨겨서 저장', '계속 쓰기'))) return;
+    save(true);
+  });
   async function save(hidden) {
     if (busy) return;
     const t = titleBox.value.trim();
-    if (!t) { err.hidden = false; titleBox.focus(); return toast('제목을 적어 주세요'); }
+    if (!t) { err.hidden = false; titleBox.focus(); return toast('제목을 적어 주세요.'); }
     busy = true; saveBtn.disabled = true; if (hideBtn) hideBtn.disabled = true;
     const label = saveBtn.textContent; saveBtn.textContent = '저장 중…';
     try {
@@ -392,20 +678,23 @@ async function editor(id, gid) {
         img.setAttribute('src', path);
       }
       const docId = id || newId('d');
-      const r = await read([SITE, docPath(docId)]);
+      const r = await read([SITE, docPath(docId), cardPath(docId)]);
       if (id && base && r.files[1] && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
-      const site = parseSite(r.files[0]);
-      site.docs[docId] = { ...site.docs[docId], title: t, updated: today(), hidden: site.docs[docId] ? !!site.docs[docId].hidden : hidden };
+      const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
+      site.docs[docId] = old ? { ...old, title: t, updated: at.slice(0, 10), hidden: !!old.hidden }   // 처음 올린 때는 새 글일 때만 적고, 그 뒤로는 그대로 둬요
+        : { title: t, created: at, updated: at.slice(0, 10), hidden };
       if (!site.groups.some((g) => g.docs.includes(docId))) {
         if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
         (site.groups.find((g) => g.id === gid) || site.groups[0]).docs.push(docId);
       }
-      await commit(`글 저장: ${t}`, [{ path: docPath(docId), text: toHTML(frag) + '\n' }, siteFile(site), ...adds], [], r.head);
+      const text = toHTML(frag) + '\n', c = await cards(r, before, site, { [docId]: text });
+      await commit(`글 저장: ${t}`, [{ path: docPath(docId), text }, siteFile(site), ...adds, ...c.adds], c.dels, r.head);
       for (const a of adds) uploaded.add(a.path);
+      setBody(docId, plain(frag));               // 이 탭의 찾기에는 배포를 기다리지 않고 바로 넣어요
       dirty = false; clearTimeout(timer);
       await drafts.del(key);
       setSite(site);
-      toast(site.docs[docId].hidden ? '숨김으로 저장했어요. 보관함에 있어요.' : '저장했어요. 다른 사람에게는 몇 분 뒤 보여요.');
+      toast(site.docs[docId].hidden ? '숨김으로 저장했어요. 보관함에 있어요.' : `${id ? '저장했어요' : '올렸어요'}. 다른 사람에게는 몇 분 뒤 보여요.`);
       location.hash = `#/d/${docId}`;
     } catch (e) {
       toast((e.userMessage || '저장하지 못했어요.') + ' 쓰신 글은 이 기기에 남아 있어요.');
@@ -418,7 +707,8 @@ async function editor(id, gid) {
   const bar = el('div', { class: 'bar' },
     el('div', { class: 'bar1' }, el('a', { class: 'link', href: id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[hideBtn, saveBtn].filter(Boolean)),
     toolRow, ctxRow);
-  main.replaceChildren(el('div', { class: 'ed' }, bar, el('section', { class: 'page' }, titleBox, err, tocBox, ed, file)));
+  const note = others ? [el('p', { class: 'meta' }, el('span', {}, `이 기기에 쓰던 글이 ${others}개 있어요.`), el('a', { href: '#/box/drafts' }, '보기'))] : [];
+  main.replaceChildren(el('div', { class: 'ed' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file)));
   document.body.classList.add('editing');
   document.title = (id ? '편집' : '글쓰기') + ' · kiryuine';
   redraw();
@@ -449,12 +739,13 @@ async function tocScreen() {
   const mini = (label, fn, off) => { const b = button(label, fn, 'mini'); b.disabled = !!off; return b; };
 
   async function save(bar) {
-    if (work.groups.some((g) => !g.title.trim())) return toast('묶음 이름을 적어 주세요');
+    if (work.groups.some((g) => !g.title.trim())) return toast('묶음 이름을 적어 주세요.');
     for (const b of bar.querySelectorAll('button')) b.disabled = true;
     const ok = await run(async () => {
       const now = await read([SITE]);
       if ((now.files[0]?.oid ?? null) !== loaded && !(await ask('다른 곳에서 목차가 바뀌었어요. 내 것으로 덮어쓸까요?', '덮어쓰기'))) throw fail('skip', '저장하지 않았어요.');
-      await commit('목차 고침', [siteFile(work)], [], now.head);
+      const c = await cards(now, parseSite(now.files[0]), work);   // 목차에서 숨긴 글은 카드를 지워요
+      await commit('목차 고침', [siteFile(work), ...c.adds], c.dels, now.head);
       setSite(work);
     }, '저장했어요. 다른 사람에게는 몇 분 뒤 보여요.');
     if (ok) tocScreen(); else draw();
@@ -504,26 +795,105 @@ async function tocScreen() {
   draw();
 }
 
-/* ── 보관함: 숨긴 글 ── */
+/* ── 보관함: 숨긴 글, 이 기기에서 쓰던 새 글 ── */
 
-function box() {
+async function box(focus) {
+  const at = location.hash;
+  const mine = (await unsent()).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));   // 최근에 보관한 글부터
+  if (location.hash !== at) return;              // 그새 다른 화면으로 갔으면 그리지 않아요
   const { docs } = state.site;
+  const once = (fn) => async (e) => { const b = e.currentTarget; b.disabled = true; try { await fn(); } finally { b.disabled = false; } };   // 저장하는 동안 두 번 누르지 않게
   const ids = Object.keys(docs).filter((id) => docs[id].hidden).sort((a, b) => docs[a].title.localeCompare(docs[b].title, 'ko', { numeric: true }));
   const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title),
-    button('보이기', async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), '다시 보이게 했어요.')) box(); }, 'mini'),
-    button('지우기', async () => {
-      if (!(await ask(`'${docs[id].title}' 글을 지울까요? 사이트에서 사라지고 되돌릴 수 없어요.`, '지우기'))) return;
+    button('보이기', once(async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), '다시 보이게 했어요.')) box(); }), 'mini'),
+    button('지우기', once(async () => {
+      if (!(await ask(`'${docs[id].title}' 글을 지울까요? 사이트에서는 사라지지만, 공개 저장소의 저장 기록에는 남아요.`, '지우기'))) return;
       const ok = await run(async () => {
-        const r = await read([SITE, docPath(id)]);
-        const site = parseSite(r.files[0]);
+        const r = await read([SITE, docPath(id), cardPath(id)]);
+        const before = parseSite(r.files[0]), site = structuredClone(before);
         delete site.docs[id];
         for (const g of site.groups) g.docs = g.docs.filter((x) => x !== id);
-        await commit(`글 삭제: ${docs[id].title}`, [siteFile(site)], r.files[1] ? [docPath(id)] : [], r.head);
+        const c = await cards(r, before, site);
+        await commit(`글 삭제: ${docs[id].title}`, [siteFile(site), ...c.adds], [...(r.files[1] ? [docPath(id)] : []), ...c.dels], r.head);
         await drafts.del(id);
         setSite(site);
       }, '지웠어요.');
       if (ok) box();
+    }), 'mini')));
+  const drafted = mine.map(([k, d]) => el('li', {}, el('a', { href: `#/new/${d.gid || ''}/${k}` }, d.title || '제목 없음', el('small', {}, when(d.t))),
+    el('a', { class: 'mini', href: `#/new/${d.gid || ''}/${k}` }, '이어 쓰기'),
+    button('버리기', async () => {
+      if (!(await ask(`${d.title ? `'${d.title}' 글을` : '제목 없는 글을'} 버릴까요? 저장소에 없는 글이라 되살릴 수 없어요.`, '버리기'))) return;
+      await drafts.del(k);                       // 이 칸만 지워요
+      toast('버렸어요.');
+      box();
     }, 'mini')));
-  page(el('h1', {}, '보관함'), el('p', { class: 'note' }, '숨긴 글은 여기에만 보여요. 메뉴 · 찾기 · 묶음 · 목차에는 나오지 않아요.'),
-    rows.length ? el('ul', { class: 'rows' }, ...rows) : el('p', { class: 'note' }, '숨긴 글이 없어요.'));
+  const head = drafted.length ? el('h2', {}, '쓰던 글') : null;   // 두 갈래일 때만 제목을 달아요
+  page(el('h1', {}, '보관함'), ...(head ? [el('h2', {}, '숨긴 글')] : []),
+    el('p', { class: 'note' }, '숨긴 글은 여기에만 보여요.', el('br'), '저장소가 공개라서, GitHub에서는 숨긴 글도 누구나 볼 수 있어요.'),
+    rows.length ? el('ul', { class: 'rows' }, ...rows) : el('p', { class: 'note' }, '숨긴 글이 없어요.'),
+    ...(head ? [head, el('p', { class: 'note' }, '아직 올리지 않은 글이에요. 이 브라우저에만 있어서, 브라우저 데이터를 지우면 사라져요.'), el('ul', { class: 'rows' }, ...drafted)] : []));
+  if (focus === 'drafts') head?.scrollIntoView();   // 글쓰기의 '보기'로 왔을 때
+}
+
+/* ── 지난 판: 본문이 바뀐 커밋마다 한 판. 골라서 보고, 그 판으로 되돌릴 수 있어요 ── */
+
+async function pastScreen(id) {
+  const d = state.site.docs[id];
+  if (!d) return message('없는 글이에요.');
+  let gone = false;
+  active = () => { gone = true; };               // 다른 화면으로 가면 늦게 온 답은 버려요
+  message('불러오는 중…');
+  const nodes = await readPast(id);
+  if (gone) return;
+  if (location.hash !== `#/h/${id}`) history.replaceState(null, '', `#/h/${id}`);   // 판 주소로 들어와도 목록 주소에서 시작해요: 그래야 '목록으로'가 늘 목록에 닿아요
+  document.title = '지난 판 · kiryuine';
+  const top = () => [el('a', { class: 'crumb', href: `#/d/${id}` }, d.title), el('h1', {}, '지난 판')];
+
+  function list(y = 0) {                         // 맨 위가 지금 판이에요. 줄마다 때가 먼저: 한 글의 저장 기록은 이름이 다 '글 저장: 제목'이라서
+    const rows = nodes.map((c, i) => {
+      const b = el('button', { type: 'button' }, el('span', {}, when(c.committedDate)), el('small', {}, (i ? '' : '지금 판 · ') + c.messageHeadline.split(': ')[0]));
+      b.addEventListener('click', () => view(c, !i));
+      return el('li', {}, b);
+    });
+    page(...top(), rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '지난 판이 없어요.'),
+      ...(rows.length >= PAST ? [el('p', { class: 'note' }, `최근 ${PAST}개까지 보여요.`)] : []));
+    scrollTo(0, y);
+  }
+
+  async function view(c, now) {
+    const y = scrollY;
+    let html = null;
+    message('불러오는 중…');
+    const ok = await run(async () => { html = await readAt(c.oid, id); });
+    if (gone) return;
+    if (!ok) return list(y);
+    const body = el('div', { class: 'body' }, clean(html));
+    patchImages(body);
+    const meta = el('p', { class: 'meta' }, el('span', {}, `${now ? '지금 판 · ' : ''}${when(c.committedDate)} · ${c.messageHeadline}`));
+    if (!now && html != null) { const back = button('이 판으로 되돌리기', () => restore(html, back), ''); meta.append(back); }
+    meta.append(button('목록으로', () => history.back(), ''));
+    page(...top(), meta, body.childNodes.length ? body : el('p', { class: 'note' }, '이 판에는 본문이 없어요.'));
+    scrollTo(0, 0);
+    history.pushState(null, '', `#/h/${id}/${c.oid}`);   // 판마다 주소를 하나 더해요: 뒤로 가면 목록으로 돌아가요
+  }
+
+  async function restore(html, b) {              // 커밋 1개: 본문 · 목차의 날짜
+    if (!(await ask('이 판으로 되돌릴까요? 지금 글도 지난 판에 남아요.', '되돌리기'))) return;
+    b.disabled = true;
+    const ok = await run(async () => {
+      const r = await read([SITE, docPath(id), cardPath(id)]);
+      const before = parseSite(r.files[0]), site = structuredClone(before);
+      if (!site.docs[id]) throw fail('gone', '없는 글이에요.');
+      if (r.files[1]?.text === html) throw fail('same', '지금 판과 같아요.');
+      site.docs[id].updated = today();           // 제목 · 숨김 · 묶음은 그대로 두고 날짜만 바꿔요
+      const c = await cards(r, before, site, { [id]: html });
+      await commit(`되돌림: ${site.docs[id].title}`, [{ path: docPath(id), text: html }, siteFile(site), ...c.adds], c.dels, r.head);
+      setBody(id, plain(clean(html)));
+      setSite(site);
+    }, d.hidden ? '되돌렸어요.' : '되돌렸어요. 다른 사람에게는 몇 분 뒤 보여요.');
+    if (ok && !gone) location.hash = `#/d/${id}`; else b.disabled = false;
+  }
+
+  list();
 }

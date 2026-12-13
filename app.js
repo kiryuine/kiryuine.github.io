@@ -15,6 +15,7 @@ const make = (doc) => (tag, props = {}, ...kids) => {
 };
 export const el = make(document);
 const ie = make(INERT);
+const act = (label, fn, props = {}) => { const b = el('button', { type: 'button', ...props }, label); b.addEventListener('click', fn); return b; };
 
 /* ── 본문 정리: 허용한 요소만 새로 만들어요 (읽기 · 붙여넣기 · 저장이 모두 이 함수를 써요) ── */
 
@@ -26,6 +27,7 @@ const IMG_PATH = /^img\/[A-Za-z0-9._-]+$/;
 const IMG_DATA = /^data:image\/(jpeg|png|gif);base64,[A-Za-z0-9+/=]+$/;
 const tagOf = (n) => n.tagName.toUpperCase();
 const text = (s) => s.replace(/\s*\n\s*/g, ' ');
+const textIn = (n) => [...n.childNodes].map((k) => (k.nodeType === 3 ? k.data : k.nodeName === 'BR' ? '\n' : k.nodeType === 1 && !SKIP.has(tagOf(k)) ? textIn(k) : '')).join('');   // 글자만: 단추 · 아이콘 · 스타일 속 글자는 빼요
 
 function safeHref(h) {
   h = (h || '').trim();
@@ -40,6 +42,14 @@ function image(n, o) {
   i.setAttribute('src', src);
   if (n.classList.contains('s')) i.className = 's';
   return i;
+}
+
+function figure(n, o) {                         // 사진 설명: <figure>에 사진 하나와 설명(figcaption) 하나까지만, 그 밖에 글자가 없을 때. 설명은 글자만 남겨요
+  const imgs = [...n.querySelectorAll('img')].filter((i) => !i.closest('noscript')), caps = n.querySelectorAll('figcaption'), rest = n.cloneNode(true);
+  rest.querySelector('figcaption')?.remove();
+  if (imgs.length !== 1 || caps.length > 1 || caps[0]?.contains(imgs[0]) || textIn(rest).trim()) return null;   // 다른 꼴은 예전처럼 풀어요
+  const i = image(imgs[0], o), s = caps[0] ? textIn(caps[0]).replace(/\s+/g, ' ').trim() : '';
+  return i ? ie('figure', {}, i, ...(s ? [ie('figcaption', {}, s)] : [])) : s ? ie('p', {}, s) : INERT.createDocumentFragment();   // 사진이 빠지면 설명은 문단으로 남겨요 (출처 같은 글이 말없이 사라지지 않게). 둘 다 없으면 빈 조각
 }
 
 function one(n, dst, o) {                       // 줄 안 요소 하나
@@ -58,8 +68,9 @@ function one(n, dst, o) {                       // 줄 안 요소 하나
   const color = n.getAttribute('color') || n.style?.color || '';
   const dim = n.classList.contains('dim') || (color ? DIM.test(color) : o.dim);
   const weight = n.style?.fontWeight || '';
+  const thin = /^(normal|lighter|[1-5]\d\d)$/.test(weight);   // 굵기를 일부러 푼 자리: 구글 문서는 복사한 글을 통째로 <b style="font-weight:normal">에 담아요
   let box = dst;
-  if (!o.strong && (t === 'B' || t === 'STRONG' || weight === 'bold' || +weight >= 600)) box = ie('strong');
+  if (!o.strong && !thin && (t === 'B' || t === 'STRONG' || weight === 'bold' || +weight >= 600)) box = ie('strong');
   else if (t === 'A' && !o.a) { const h = safeHref(n.getAttribute('href')); if (h) { box = ie('a', { href: h }); if (/^https?:/i.test(h)) { box.target = '_blank'; box.rel = 'noopener'; } } }
   const inner = { ...o, dim, strong: o.strong || box.nodeName === 'STRONG', a: o.a || box.nodeName === 'A' };
   for (const k of n.childNodes) one(k, box, inner);
@@ -67,6 +78,7 @@ function one(n, dst, o) {                       // 줄 안 요소 하나
 }
 
 function flat(src, dst, o) {                    // 칸 · 목록 줄: 안쪽 문단은 줄바꿈으로 펴요
+  if (tagOf(src) === 'FIGURE' && figure(src, o)?.childNodes.length === 0) return;   // 남는 게 없는 사진 설명은 건너뛰어요
   for (const k of src.childNodes) {
     if (k.nodeType === 1 && BLOCK.has(tagOf(k))) {
       if (dst.lastChild && dst.lastChild.nodeName !== 'BR') dst.append(ie('br'));
@@ -123,7 +135,7 @@ function table(n, o) {
 }
 
 function blocks(src, dst, o) {
-  let p = null;
+  let p = null, f;
   const flush = () => { if (p && filled(trim(p))) dst.append(p); p = null; };
   for (const n of src.childNodes) {
     if (n.nodeType === 3) { if (n.data.trim() || p) { p = p || ie('p'); one(n, p, o); } continue; }
@@ -132,11 +144,13 @@ function blocks(src, dst, o) {
     if (SKIP.has(t)) continue;
     if (!BLOCK.has(t)) { p = p || ie('p'); one(n, p, o); continue; }
     flush();
-    if (/^H[1-6]$/.test(t)) { const s = n.textContent.replace(/\s+/g, ' ').trim(); if (s) dst.append(ie(t <= 'H2' ? 'h2' : 'h3', {}, s)); }
+    if (/^H[1-6]$/.test(t)) { const s = textIn(n).replace(/\s+/g, ' ').trim(); if (s) dst.append(ie(o.q ? 'p' : t <= 'H2' ? 'h2' : 'h3', {}, s)); }   // 인용 속 제목은 문단으로: 목차 · 번호가 어긋나지 않게
     else if (t === 'UL' || t === 'OL') { const l = list(n, o); if (l) dst.append(l); }
     else if (t === 'TABLE') { const tb = table(n, o); if (tb) dst.append(tb); }
-    else if (t === 'HR') dst.append(ie('hr'));
-    else if (t === 'BLOCKQUOTE') { const b = ie('blockquote'); blocks(n, b, o); if (b.childNodes.length) dst.append(b); }
+    else if (t === 'HR') { if (!o.q) dst.append(ie('hr')); }   // 인용 속 구분선은 빼요
+    else if (t === 'BLOCKQUOTE') { const b = ie('blockquote'); blocks(n, b, { ...o, q: true }); if (b.childNodes.length) dst.append(b); }
+    else if (t === 'PRE') { for (const line of textIn(n.querySelector('code') || n).split('\n')) if (line.trim()) dst.append(ie('p', {}, line.trim())); }   // 코드: 줄마다 문단
+    else if (t === 'FIGURE' && (f = figure(n, o))) dst.append(f);   // 사진 설명
     else if (n.querySelector(HAS_BLOCK)) blocks(n, dst, o);
     else { const q = ie('p'); for (const k of n.childNodes) one(k, q, o); if (filled(trim(q))) dst.append(q); }
   }
@@ -150,6 +164,16 @@ export function clean(html, { draft = false } = {}) {
   return out;
 }
 export const toHTML = (frag) => [...frag.childNodes].map((n) => n.outerHTML).join('\n');
+
+const GAP = new Set([...BLOCK, 'TR', 'TH', 'TD', 'BR', 'IMG']);
+export function plain(node) {                    // 찾기용 본문 글자: 문단 · 칸 · 줄바꿈 사이는 한 칸 띄워요
+  const walk = (n) => {
+    if (n.nodeType === 3) return n.data;
+    const s = [...n.childNodes].map(walk).join('');
+    return n.nodeType === 1 && GAP.has(tagOf(n)) ? ` ${s} ` : s;
+  };
+  return walk(node).replace(/\s+/g, ' ').trim().normalize('NFC');
+}
 
 /* ── 문서 안 목차: 큰 제목 · 작은 제목에서 자동으로 만들어요 ── */
 
@@ -185,7 +209,7 @@ export function toast(msg) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 3600);
 }
 
-export function ask(msg, yes, no = '그대로 두기') {
+export function ask(msg, yes, no = '그대로 두기') {   // 예 true · 아니요 false · Esc나 뒤로 가기로 닫으면 null
   return new Promise((done) => {
     const ok = el('button', { class: 'btn pri', type: 'button' }, yes);
     const cancel = el('button', { class: 'btn', type: 'button' }, no);
@@ -193,7 +217,7 @@ export function ask(msg, yes, no = '그대로 두기') {
     const close = (v) => { d.close(); d.remove(); done(v); };
     ok.addEventListener('click', () => close(true));
     cancel.addEventListener('click', () => close(false));
-    d.addEventListener('cancel', (e) => { e.preventDefault(); close(false); });
+    d.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
     document.body.append(d);
     d.showModal();
   });
@@ -210,12 +234,13 @@ async function getSite() {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
+const siteDoc = async (id) => { const r = await fetch(`data/docs/${id}.html`, { cache: 'no-cache' }); return r.ok ? r.text() : null; };   // 사이트에 올라간 본문 (없으면 null)
 async function getDoc(id) {
   if (isAdmin()) { try { return await state.admin.readDoc(id); } catch { /* 아래 사이트 파일로 */ } }
-  const r = await fetch(`data/docs/${id}.html`, { cache: 'no-cache' });
-  return r.ok ? r.text() : null;
+  return siteDoc(id);
 }
-export function setSite(site) { state.site = site; drawMenu(); }
+let loaded = false;                              // 목차(site.json)를 한 번이라도 읽었는지: 못 읽었으면 '글이 없다'고 하지 않아요
+export function setSite(site) { state.site = site; loaded = true; drawMenu(); }
 
 /* ── 메뉴 ── */
 
@@ -246,35 +271,68 @@ document.addEventListener('keydown', (e) => {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });
 
+/* 본문 찾기: 찾기 칸을 처음 누르면 보이는 글의 본문을 한꺼번에 받아 이 페이지에 둬요. 못 받은 글은 제목으로만 찾아요 */
+const fold = (s) => s.normalize('NFC').toLowerCase();
+const pair = (s) => { s = String(s).normalize('NFC'); return [s, s.toLowerCase()]; };   // [보여 줄 글자, 견줄 글자]
+const bodies = new Map(), tried = new Set();     // 한 번 받아 본 글은 다시 받지 않아요
+let findAgain = () => {}, fetching = 0;         // fetching: 본문을 받는 중이면 1 이상. 그동안은 '없어요' 대신 '찾는 중…'
+export function setBody(id, s) { tried.add(id); bodies.set(id, pair(s)); }   // 이 탭에서 저장 · 되돌린 본문: 배포되기 전에도 바로 찾아져요
+async function loadBodies() {                    // 묶음에 있고 숨기지 않은 글만. 프레젠테이션은 본문 파일이 없어요
+  const { groups, docs } = state.site;
+  const ids = [...new Set(groups.flatMap((g) => g.docs))].filter((id) => docs[id] && !docs[id].hidden && !docs[id].link && !tried.has(id));
+  if (!ids.length) return;
+  for (const id of ids) tried.add(id);
+  fetching++;
+  await Promise.allSettled(ids.map(async (id) => {
+    const html = await siteDoc(id).catch(() => { tried.delete(id); return null; });   // 연결이 끊겨 못 받은 글은 다음 글자를 칠 때 다시 받아요
+    if (html != null && !bodies.has(id)) bodies.set(id, pair(plain(clean(html))));   // 그새 이 탭에서 저장한 본문이 있으면 그쪽이 새것이에요
+  }));
+  fetching--;
+  findAgain();                                   // 다 오면 지금 찾는 말로 한 번 더 찾아요
+}
+function snip([s, low], w) {                     // 본문에서 찾은 낱말 둘레 한 줄. 자른 쪽에는 …
+  const i = low.indexOf(w), j = i + w.length;
+  let a = Math.max(0, i - 16);
+  const sp = s.indexOf(' ', a);
+  if (a && sp > -1 && sp < i) a = sp + 1;        // 낱말 중간에서 시작하지 않게
+  const b = Math.max(j, a + 50);
+  return el('small', { class: 'snip' }, (a ? '…' : '') + s.slice(a, i), el('mark', {}, s.slice(i, j)), b < s.length ? s.slice(j, b).trimEnd() + '…' : s.slice(j));
+}
+
 export function drawMenu() {                    // 메뉴에는 묶음만. 글은 묶음 화면에서 고르거나 찾기로 바로 가요
   const { groups, docs } = state.site, admin = isAdmin();
   const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
   const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: '글 찾기', 'aria-label': '글 찾기' });
   const list = el('ul');
   const draw = () => {
-    const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = fold(find.value).split(/\s+/).filter(Boolean);
     if (!words.length) {
       list.replaceChildren(...groups.filter((g) => admin || g.docs.some(seen)).map((g) => el('li', {}, el('a', { href: `#/g/${g.id}` }, g.title))));
       return mark();
     }
-    const found = new Map();
-    for (const g of groups) for (const id of g.docs) {
-      if (seen(id) && words.every((w) => docs[id].title.toLowerCase().includes(w))) found.set(id, g.title);
+    const where = new Map(), titled = [], inBody = new Map();   // 제목에 낱말이 다 있는 글이 먼저, 본문에서 찾은 글은 그다음
+    for (const g of groups) for (const id of g.docs) if (seen(id)) where.set(id, g.title);
+    for (const id of where.keys()) {
+      const t = fold(docs[id].title), w = words.find((x) => !t.includes(x)), b = bodies.get(id);   // w: 제목에 없는 첫 낱말
+      if (!w) titled.push(id);
+      else if (b && words.every((x) => t.includes(x) || b[1].includes(x))) inBody.set(id, w);
     }
-    const hits = sortIds([...found.keys()]).map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title, el('small', {}, found.get(id)))));
-    list.replaceChildren(...hits.slice(0, MAX_HITS));
-    if (!hits.length) list.append(el('li', { class: 'none' }, '찾는 글이 없어요.'));
-    else if (hits.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${hits.length - MAX_HITS}개 더 있어요. 조금 더 적어 주세요.`));
+    const ids = [...sortIds(titled), ...sortIds([...inBody.keys()])];
+    list.replaceChildren(...ids.slice(0, MAX_HITS).map((id, i) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title,
+      i < titled.length ? el('small', {}, where.get(id)) : snip(bodies.get(id), inBody.get(id))))));
+    if (!ids.length) list.append(el('li', { class: 'none' }, fetching ? '찾는 중…' : '찾는 글이 없어요.'));
+    else if (ids.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${ids.length - MAX_HITS}개 더 있어요. 조금 더 적어 주세요.`));
   };
-  find.addEventListener('input', draw);
+  find.addEventListener('focus', loadBodies, { once: true });   // 글자를 치기 전에 미리 받아 둬요
+  find.addEventListener('input', () => { loadBodies(); draw(); });   // 받기를 먼저 시작해야 draw가 '찾는 중…'을 알아요
   find.addEventListener('keydown', (e) => {      // Enter: 맨 위 글로. 한글을 조합하는 중이면 기다려요
     if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
     const a = find.value.trim() && list.querySelector('a');
     if (a) location.assign(a.href);
   });
   clearFind = () => { if (find.value) { find.value = ''; draw(); } };
+  findAgain = () => { if (find.value.trim()) draw(); };
   const tools = el('div', { class: 'tools' });
-  const act = (label, fn) => { const b = el('button', { type: 'button' }, label); b.addEventListener('click', fn); return b; };
   if (admin) tools.append(el('a', { href: '#/toc' }, '목차'), el('a', { href: '#/box' }, '보관함'), act('로그아웃', () => state.admin.logout()));
   else tools.append(el('a', { href: '#/login' }, '로그인'));
   menu.replaceChildren(find, list, tools);
@@ -284,13 +342,15 @@ const MAX_HITS = 30;
 const LINK = /^p\/[a-z0-9-]+\/$/;                // 프레젠테이션처럼 따로 된 페이지: 목록에서 그 페이지로 바로 가요
 export const hrefOf = (id) => { const l = state.site.docs[id]?.link; return l && LINK.test(l) ? l : `#/d/${id}`; };
 
-/* 글 순서: 기본은 가나다순, 바꾸면 최신순. 고른 순서는 이 기기에 기억해요 */
+/* 글 순서: 기본은 가나다순, 바꾸면 최신순(최종 수정일). 고른 순서는 이 기기에 기억해요 */
 const ko = new Intl.Collator('ko', { numeric: true });
 let newest = false;
 try { newest = localStorage.getItem('kd_sort') === 'new'; } catch { /* 저장소를 못 쓰는 브라우저 */ }
-export function sortIds(ids, docs = state.site.docs) {
-  const name = (a, b) => ko.compare(docs[a].title, docs[b].title);
-  return [...ids].sort(newest ? (a, b) => String(docs[b].updated).localeCompare(String(docs[a].updated)) || name(a, b) : name);
+const edited = (d) => String(d.updated);
+const born = (d) => String(d.created || (d.updated ? `${d.updated}T00:00` : ''));   // 처음 올린 때 'YYYY-MM-DDTHH:mm'. 없는 글은 최종 수정일로 대신해요
+export function sortIds(ids, key = newest && edited) {   // key가 있으면 그 값이 늦은 글부터, 같으면 가나다순. 처음 화면은 born을 줘요
+  const { docs } = state.site, name = (a, b) => ko.compare(docs[a].title, docs[b].title);
+  return [...ids].sort(key ? (a, b) => key(docs[b]).localeCompare(key(docs[a])) || name(a, b) : name);
 }
 function setNewest(v) {
   newest = v;
@@ -306,6 +366,18 @@ function mark() {                                // 지금 보고 있는 묶음�
 /* ── 화면 ── */
 
 export function message(msg) { main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg))); }
+const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, state.site.docs[id].title), ...(date ? [el('small', {}, date)] : [])));
+
+function showHome() {                            // 처음 화면: 모든 묶음에서 최근 글 10개. 고른 순서와 상관없이 처음 올린 때가 늦은 글부터. 날짜는 묶음 화면의 최종 수정일과 헷갈려서 빼요
+  const { groups, docs } = state.site;
+  const ids = sortIds([...new Set(groups.flatMap((g) => g.docs))].filter((id) => docs[id] && !docs[id].hidden), born).slice(0, 10);
+  const page = el('section', { class: 'page' }, el('h1', {}, '최근 글'));
+  if (isAdmin()) page.append(el('p', { class: 'meta' }, el('a', { href: '#/new/' }, '글쓰기')));   // 묶음을 안 고르면 첫 묶음에 저장돼요
+  page.append(ids.length ? el('ul', { class: 'list' }, ...ids.map((id) => row(id))) : el('p', { class: 'note' }, '아직 글이 없어요.'));
+  main.replaceChildren(page);
+  document.title = 'kiryuine';
+  scrollTo(0, 0);
+}
 
 function showGroup(gid) {
   const { groups, docs } = state.site, admin = isAdmin();
@@ -317,16 +389,49 @@ function showGroup(gid) {
     const order = el('span', { class: 'order' });
     for (const [label, v] of [['가나다순', false], ['최신순', true]]) {
       const b = el('button', { type: 'button', 'aria-pressed': String(newest === v) }, label);
-      b.addEventListener('click', () => { if (newest !== v) { setNewest(v); showGroup(gid); } });
+      b.addEventListener('click', () => { if (newest !== v) { setNewest(v); showGroup(gid); $('.order [aria-pressed="true"]')?.focus(); } });   // 다시 그려도 누른 단추에 머물러요 (키보드)
       order.append(b);
     }
     meta.append(order);
   }
   if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, '글쓰기'));
-  const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, docs[id].title), el('small', {}, docs[id].updated))));
+  const rows = ids.map((id) => row(id, docs[id].updated));
   main.replaceChildren(el('section', { class: 'page' }, el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
+}
+
+/* 공유 · 링크 복사: 복사가 막힌 브라우저면 주소창에서 복사하도록 알려요 */
+const urlOf = (hash) => location.origin + location.pathname + hash;
+const cardOf = (id) => {                         // 카드(d/<id>/)가 있는 글은 카드 주소로 나눠요: 카톡 같은 미리보기에 제목 · 첫 줄이 떠요. card.js의 shown()과 같은 규칙
+  const { groups, docs } = state.site, d = docs[id];
+  return d && !d.hidden && !d.link && groups.some((g) => g.docs.includes(id)) ? `${location.origin}/d/${id}/` : null;
+};
+async function copy(url, done) {
+  try { await navigator.clipboard.writeText(url); toast(done); } catch { toast('주소창의 주소를 복사해 주세요.'); }
+}
+async function share(title, url) {              // 공유 창이 있으면 공유 창, 없으면 링크 복사
+  if (navigator.share) {
+    try { return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; }   // 닫은 건 그대로 둬요
+  }
+  copy(url, '링크를 복사했어요.');
+}
+
+function headLinks(body, id) {                   // 제목 끝 # 단추: 누르면 그 제목 주소를 복사해요. 손가락 · 마우스용이라 Tab · 화면 읽기에서는 빠져요 (목차 링크가 주소를 바꿔 줘요)
+  const c = cardOf(id);
+  for (const h of body.querySelectorAll(':scope > h2, :scope > h3')) {
+    const hash = `#/d/${id}/${h.id}`;
+    h.append(act('#', () => { history.replaceState(null, '', hash); copy(c ? `${c}#${h.id}` : urlOf(hash), '이 제목의 링크를 복사했어요.'); }, { class: 'hl', tabIndex: -1, 'aria-hidden': 'true' }));
+  }
+}
+
+function prevNext(id) {                          // 같은 묶음의 앞뒤 글: 묶음 화면과 같은 순서로
+  const { docs } = state.site, g = groupOf(id);
+  const ids = g && !docs[id].hidden ? sortIds(g.docs.filter((x) => docs[x] && !docs[x].hidden)) : [];
+  const i = ids.indexOf(id);
+  if (i < 0 || ids.length < 2) return null;
+  const side = (x, label, cls) => x && el('a', { class: cls, href: hrefOf(x) }, el('small', {}, label), el('span', {}, docs[x].title));
+  return el('nav', { class: 'pn', 'aria-label': '이전 글과 다음 글' }, ...[side(ids[i - 1], '이전 글', 'prev'), side(ids[i + 1], '다음 글', 'next')].filter(Boolean));
 }
 
 async function showDoc(id, anchor, seq) {
@@ -339,17 +444,21 @@ async function showDoc(id, anchor, seq) {
   body.append(clean(html));
   state.admin?.patchImages(body);
   const meta = el('p', { class: 'meta' }, el('span', {}, `최종 수정 ${d.updated}${d.hidden ? ' · 숨김' : ''}`));
+  if (!d.hidden) meta.append(act('공유', () => share(d.title, cardOf(id) || urlOf(`#/d/${id}`))));
   if (isAdmin()) {
     const hide = el('button', { type: 'button' }, d.hidden ? '보이기' : '숨기기');
-    hide.addEventListener('click', () => state.admin.setHidden(id, !d.hidden));
-    meta.append(el('a', { href: `#/e/${id}` }, '편집'), hide);
+    hide.addEventListener('click', async () => { hide.disabled = true; await state.admin.setHidden(id, !d.hidden); hide.disabled = false; });   // 저장하는 동안 두 번 누르지 않게
+    meta.append(el('a', { href: `#/e/${id}` }, '편집'), ...(d.link ? [] : [el('a', { href: `#/h/${id}` }, '지난 판')]), hide);   // 지난 판: 본문이 있는 글만
   }
   const g = groupOf(id);
   const crumb = d.hidden ? el('a', { class: 'crumb', href: '#/box' }, '보관함') : g && el('a', { class: 'crumb', href: `#/g/${g.id}` }, g.title);
   const page = el('article', { class: 'page' }, ...(crumb ? [crumb] : []), el('h1', {}, d.title), meta);
   const toc = outline(body, `#/d/${id}`);
   if (toc) page.append(toc);
+  headLinks(body, id);                           // 목차를 만든 뒤에 붙여야 목차 글자에 #이 섞이지 않아요
   page.append(body.childNodes.length ? body : el('p', { class: 'note' }, '아직 내용이 없어요.'));
+  const pn = prevNext(id);
+  if (pn) page.append(pn);
   main.replaceChildren(page);
   document.title = `${d.title} · kiryuine`;
   const target = anchor && document.getElementById(anchor);
@@ -357,7 +466,7 @@ async function showDoc(id, anchor, seq) {
 }
 
 let routeSeq = 0;
-const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box']);
+const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'h']);
 const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js'));
 
 export async function route() {
@@ -366,13 +475,13 @@ export async function route() {
   setOpen(false);
   mark();
   try {
-    if (ADMIN.has(kind)) { const a = await loadAdmin(); if (seq === routeSeq) await a.show(kind, id); return; }
+    if (ADMIN.has(kind)) { const a = await loadAdmin(); if (seq === routeSeq) await a.show(kind, id, sub); return; }
     await state.admin?.leave();
     if (seq !== routeSeq) return;
+    if (!loaded) return message('불러오지 못했어요. 잠시 뒤 다시 해 주세요.');
     if (kind === 'd') return await showDoc(id, sub, seq);
     if (kind === 'g') return showGroup(id);
-    main.replaceChildren();
-    document.title = 'kiryuine';
+    showHome();
   } catch (e) {
     if (seq === routeSeq) message(e.userMessage || '불러오지 못했어요. 잠시 뒤 다시 해 주세요.');
   }
