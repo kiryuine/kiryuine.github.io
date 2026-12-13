@@ -491,6 +491,11 @@
   .tlf svg * { transform-box: view-box; transform-origin: 43px 90px; }
   .mgp { position: fixed; z-index: 5; pointer-events: none; image-rendering: pixelated; background-repeat: repeat; }   /* (12/10 단) 7→8 합쳐진 막대 조각 */
   .s.sp5.dv .br .lb { transition: opacity .5s ease; } .s.sp5.dv.mg2 .br .lb { opacity: 0; }
+  /* (12/13 단) 4→5: 4장에서 잘린 막대 조각이 날아와 '수익'이 초록으로 차오름(--sa = 도착한 몫) → 빠르게 흰색 → 그다음 '고객 관리' 빛남(kk-glow). syq 동안은 고객 관리 빛남을 미뤄 둠 */
+  .tN h2 .sy { transition: color .35s ease, text-shadow .35s ease; }
+  .tN.syw h2 .sy { opacity: var(--sa, 0); color: var(--green); text-shadow: 0 0 .45em rgba(0,255,71,.5); transition: none; }
+  .deck:not([data-dir="t"]) .s.on.tN.syq h2 .kk { animation: none; }
+  .deck:not([data-dir="t"]) .s.on.tN.syk h2 .kk { animation: kk-glow 1.4s ease; }
   .tN .tsv .rt0 { transition: fill 1.1s ease; } .tN.rtw .tsv .rt0, .tN.rtw .tsv .rtt { visibility: hidden; } .tN.rtg .tsv .rt0 { fill: var(--green); transition: none; }   /* 날아온 막대가 '매출'로 앉으면 초록 → 흰색 */
   .dvc { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; }
   .bars { width: min(100%, 520px); display: flex; flex-direction: column; gap: 10px; margin: clamp(6px, 1.6vh, 14px) 0 2px; }
@@ -1298,7 +1303,8 @@
   <section class="s tr tN">
     <!-- (12/7 밤 단 쌤 "8P는 아무것도 안 켜져 있게. 아무것도 안 켜진 페이지를 하나 추가하고, 다음으로 넘기면 공격, 그 다음 수비, 그 다음 다 켜짐") -->
     <!-- (12/10 단 "8p에 수익관리 > 매출 이 필요해? 없애") 나무 네 장 모두 뺌. 되살리려면 이 주석을 풀기: <p class="crumb">수익관리 › <b>매출</b></p> -->   <!-- (12/8 피드백) 수익관리의 매출 쪽을 들여다본 것이 고객 관리: 나무 네 장 모두 같은 자리 -->
-    <h2>매출은 <span class="kk">고객 관리</span>에서 나온다</h2>
+    <!-- (12/13 단 "매출은 고객관리··· 를 수익은 고객관리···로", "수익으로 잘린 바가 부서져서 흘러가고, 그렇게 만들어진 녹색이라는 수익 글자가 빠르게 흰 색으로 바뀐 뒤 고객관리에 적용된 애니메이션이 플레이") 4→5: JS syFly -->
+    <h2><span class="sy">수익</span>은 <span class="kk">고객 관리</span>에서 나온다</h2>
     <p class="tag" aria-hidden="true" style="visibility:hidden">공격</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 450" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 90H104V90H116"/><path pathLength="1" d="M86 90H104V250H116"/><path pathLength="1" d="M190 90H228V40H240"/><path pathLength="1" d="M190 90H228V90H240"/><path pathLength="1" d="M190 90H228V140H240"/><path pathLength="1" d="M317 250H356V175H366"/><path pathLength="1" d="M317 250H356V250H366"/><path pathLength="1" d="M317 250H356V335H366"/><path pathLength="1" d="M440 175H478V160H494"/><path pathLength="1" d="M440 175H478V190H494"/><path pathLength="1" d="M440 335H478V285H494"/><path pathLength="1" d="M440 335H478V385H494"/><path pathLength="1" d="M608 285H632V271H644"/><path pathLength="1" d="M608 285H632V299H644"/><path pathLength="1" d="M614 385H632V333H644"/><path pathLength="1" d="M614 385H632V359H644"/><path pathLength="1" d="M614 385H632V385H644"/><path pathLength="1" d="M614 385H632V411H644"/><path pathLength="1" d="M614 385H632V437H644"/></g><path class="rt0" d="M18 72H86V108H18L0 90Z"/><text class="rtt" x="52" y="90">매출</text><text class="n" x="122" y="90">신규 매출</text><text class="n" x="122" y="250">재등록 매출</text><text class="n d" data-g="d1" x="246" y="40">노출</text><text class="n d" data-g="d1" x="284" y="40" font-size="12">온·오프라인</text><text class="n d" data-g="d2" x="246" y="90">유입</text><text class="n d" data-g="d2" x="284" y="90" font-size="12">온·오프라인</text><text class="n a" data-g="a1" x="246" y="140">전환</text><text class="n a" data-g="a1" x="284" y="140" font-size="12">온·오프라인</text><text class="n" x="210" y="250">=</text><text class="n" x="240" y="239" font-size="14">회원님 만족</text><text class="n" x="240" y="262" font-size="14">회원님 감동</text><text class="n a d" data-g="d0" x="372" y="175">제품 관리</text><text class="n a" data-g="a0" x="500" y="160">수업</text><text class="n d" data-g="d0" x="500" y="190">기구·소도구</text><text class="n d" data-g="d0" x="372" y="250">공간, 환경 관리</text><text class="n a" data-g="a2" x="372" y="335">회원 관리</text><text class="n d" data-g="d2" x="500" y="285">기본 Attitude</text><text class="n d" data-g="d2" x="650" y="271">VOC</text><text class="n d" data-g="d2" x="650" y="299">CS Attitude</text><text class="n a" data-g="a2" x="500" y="385">회원 시기별 관리</text><text class="n a" data-g="a2" x="650" y="333">첫 방문</text><text class="n a" data-g="a2" x="650" y="359">초기 케어</text><text class="n a" data-g="a2" x="650" y="385">비활성화 케어</text><text class="n a" data-g="a2" x="650" y="411">재등록 케어</text><text class="n a" data-g="a2" x="650" y="437">휴면 케어</text></svg>
@@ -1332,7 +1338,7 @@
 
   <section class="s tr tA">
     <!-- (12/10 단 "8p에 수익관리 > 매출 이 필요해? 없애") 나무 네 장 모두 뺌. 되살리려면 이 주석을 풀기: <p class="crumb">수익관리 › <b>매출</b></p> -->
-    <h2>매출은 고객 관리에서 나온다</h2>
+    <h2>수익은 고객 관리에서 나온다</h2>   <!-- (12/13 단) 옛 '매출은' -->
     <p class="tag">공격</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 450" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 90H104V90H116"/><path pathLength="1" d="M86 90H104V250H116"/><path pathLength="1" d="M190 90H228V40H240"/><path pathLength="1" d="M190 90H228V90H240"/><path pathLength="1" d="M190 90H228V140H240"/><path pathLength="1" d="M317 250H356V175H366"/><path pathLength="1" d="M317 250H356V250H366"/><path pathLength="1" d="M317 250H356V335H366"/><path pathLength="1" d="M440 175H478V160H494"/><path pathLength="1" d="M440 175H478V190H494"/><path pathLength="1" d="M440 335H478V285H494"/><path pathLength="1" d="M440 335H478V385H494"/><path pathLength="1" d="M608 285H632V271H644"/><path pathLength="1" d="M608 285H632V299H644"/><path pathLength="1" d="M614 385H632V333H644"/><path pathLength="1" d="M614 385H632V359H644"/><path pathLength="1" d="M614 385H632V385H644"/><path pathLength="1" d="M614 385H632V411H644"/><path pathLength="1" d="M614 385H632V437H644"/></g><path class="rt0" d="M18 72H86V108H18L0 90Z"/><text class="rtt" x="52" y="90">매출</text><text class="n" x="122" y="90">신규 매출</text><text class="n" x="122" y="250">재등록 매출</text><text class="n d" data-g="d1" x="246" y="40">노출</text><text class="n d" data-g="d1" x="284" y="40" font-size="12">온·오프라인</text><text class="n d" data-g="d2" x="246" y="90">유입</text><text class="n d" data-g="d2" x="284" y="90" font-size="12">온·오프라인</text><text class="n a" data-g="a1" x="246" y="140">전환</text><text class="n a" data-g="a1" x="284" y="140" font-size="12">온·오프라인</text><text class="n" x="210" y="250">=</text><text class="n" x="240" y="239" font-size="14">회원님 만족</text><text class="n" x="240" y="262" font-size="14">회원님 감동</text><text class="n a d" data-g="d0" x="372" y="175">제품 관리</text><text class="n a" data-g="a0" x="500" y="160">수업</text><text class="n d" data-g="d0" x="500" y="190">기구·소도구</text><text class="n d" data-g="d0" x="372" y="250">공간, 환경 관리</text><text class="n a" data-g="a2" x="372" y="335">회원 관리</text><text class="n d" data-g="d2" x="500" y="285">기본 Attitude</text><text class="n d" data-g="d2" x="650" y="271">VOC</text><text class="n d" data-g="d2" x="650" y="299">CS Attitude</text><text class="n a" data-g="a2" x="500" y="385">회원 시기별 관리</text><text class="n a" data-g="a2" x="650" y="333">첫 방문</text><text class="n a" data-g="a2" x="650" y="359">초기 케어</text><text class="n a" data-g="a2" x="650" y="385">비활성화 케어</text><text class="n a" data-g="a2" x="650" y="411">재등록 케어</text><text class="n a" data-g="a2" x="650" y="437">휴면 케어</text></svg>
@@ -1366,7 +1372,7 @@
 
   <section class="s tr tD">
     <!-- (12/10 단 "8p에 수익관리 > 매출 이 필요해? 없애") 나무 네 장 모두 뺌. 되살리려면 이 주석을 풀기: <p class="crumb">수익관리 › <b>매출</b></p> -->
-    <h2>매출은 고객 관리에서 나온다</h2>
+    <h2>수익은 고객 관리에서 나온다</h2>   <!-- (12/13 단) 옛 '매출은' -->
     <p class="tag">수비</p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 450" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 90H104V90H116"/><path pathLength="1" d="M86 90H104V250H116"/><path pathLength="1" d="M190 90H228V40H240"/><path pathLength="1" d="M190 90H228V90H240"/><path pathLength="1" d="M190 90H228V140H240"/><path pathLength="1" d="M317 250H356V175H366"/><path pathLength="1" d="M317 250H356V250H366"/><path pathLength="1" d="M317 250H356V335H366"/><path pathLength="1" d="M440 175H478V160H494"/><path pathLength="1" d="M440 175H478V190H494"/><path pathLength="1" d="M440 335H478V285H494"/><path pathLength="1" d="M440 335H478V385H494"/><path pathLength="1" d="M608 285H632V271H644"/><path pathLength="1" d="M608 285H632V299H644"/><path pathLength="1" d="M614 385H632V333H644"/><path pathLength="1" d="M614 385H632V359H644"/><path pathLength="1" d="M614 385H632V385H644"/><path pathLength="1" d="M614 385H632V411H644"/><path pathLength="1" d="M614 385H632V437H644"/></g><path class="rt0" d="M18 72H86V108H18L0 90Z"/><text class="rtt" x="52" y="90">매출</text><text class="n" x="122" y="90">신규 매출</text><text class="n" x="122" y="250">재등록 매출</text><text class="n d" data-g="d1" x="246" y="40">노출</text><text class="n d" data-g="d1" x="284" y="40" font-size="12">온·오프라인</text><text class="n d" data-g="d2" x="246" y="90">유입</text><text class="n d" data-g="d2" x="284" y="90" font-size="12">온·오프라인</text><text class="n a" data-g="a1" x="246" y="140">전환</text><text class="n a" data-g="a1" x="284" y="140" font-size="12">온·오프라인</text><text class="n" x="210" y="250">=</text><text class="n" x="240" y="239" font-size="14">회원님 만족</text><text class="n" x="240" y="262" font-size="14">회원님 감동</text><text class="n a d" data-g="d0" x="372" y="175">제품 관리</text><text class="n a" data-g="a0" x="500" y="160">수업</text><text class="n d" data-g="d0" x="500" y="190">기구·소도구</text><text class="n d" data-g="d0" x="372" y="250">공간, 환경 관리</text><text class="n a" data-g="a2" x="372" y="335">회원 관리</text><text class="n d" data-g="d2" x="500" y="285">기본 Attitude</text><text class="n d" data-g="d2" x="650" y="271">VOC</text><text class="n d" data-g="d2" x="650" y="299">CS Attitude</text><text class="n a" data-g="a2" x="500" y="385">회원 시기별 관리</text><text class="n a" data-g="a2" x="650" y="333">첫 방문</text><text class="n a" data-g="a2" x="650" y="359">초기 케어</text><text class="n a" data-g="a2" x="650" y="385">비활성화 케어</text><text class="n a" data-g="a2" x="650" y="411">재등록 케어</text><text class="n a" data-g="a2" x="650" y="437">휴면 케어</text></svg>
@@ -1400,7 +1406,7 @@
 
   <section class="s tr tB tA tD">
     <!-- (12/10 단 "8p에 수익관리 > 매출 이 필요해? 없애") 나무 네 장 모두 뺌. 되살리려면 이 주석을 풀기: <p class="crumb">수익관리 › <b>매출</b></p> -->
-    <h2>매출은 고객 관리에서 나온다</h2>
+    <h2>수익은 고객 관리에서 나온다</h2>   <!-- (12/13 단) 옛 '매출은' -->
     <p class="tag"><span class="tw">공격</span> + <span class="tw">수비</span></p>
     <div class="tree">
       <svg class="tsv" viewBox="0 0 755 450" aria-hidden="true"><g class="ln"><path pathLength="1" d="M86 90H104V90H116"/><path pathLength="1" d="M86 90H104V250H116"/><path pathLength="1" d="M190 90H228V40H240"/><path pathLength="1" d="M190 90H228V90H240"/><path pathLength="1" d="M190 90H228V140H240"/><path pathLength="1" d="M317 250H356V175H366"/><path pathLength="1" d="M317 250H356V250H366"/><path pathLength="1" d="M317 250H356V335H366"/><path pathLength="1" d="M440 175H478V160H494"/><path pathLength="1" d="M440 175H478V190H494"/><path pathLength="1" d="M440 335H478V285H494"/><path pathLength="1" d="M440 335H478V385H494"/><path pathLength="1" d="M608 285H632V271H644"/><path pathLength="1" d="M608 285H632V299H644"/><path pathLength="1" d="M614 385H632V333H644"/><path pathLength="1" d="M614 385H632V359H644"/><path pathLength="1" d="M614 385H632V385H644"/><path pathLength="1" d="M614 385H632V411H644"/><path pathLength="1" d="M614 385H632V437H644"/></g><g class="gf"><path pathLength="1" style="--d:1.9s" d="M317 250H356V175H366"/><path pathLength="1" style="--d:1.9s" d="M317 250H356V250H366"/><path pathLength="1" style="--d:1.9s" d="M317 250H356V335H366"/><path pathLength="1" style="--d:2.75s" d="M190 90H228V40H240"/><path pathLength="1" style="--d:2.75s" d="M190 90H228V90H240"/><path pathLength="1" style="--d:2.75s" d="M190 90H228V140H240"/><path pathLength="1" style="--d:2.8s" d="M86 90H104V250H116"/><path pathLength="1" style="--d:3.25s" d="M86 90H104V90H116"/></g><path class="rt0" d="M18 72H86V108H18L0 90Z"/><text class="rtt" x="52" y="90">매출</text><text class="n k" style="--d:3.15s" x="122" y="90">신규 매출</text><text class="n k" style="--d:2.6s" x="122" y="250">재등록 매출</text><text class="n d" style="--c:1.90s" data-g="d1" x="246" y="40">노출</text><text class="n d" style="--c:1.90s" data-g="d1" x="284" y="40" font-size="12">온·오프라인</text><text class="n d" style="--c:1.90s" data-g="d2" x="246" y="90">유입</text><text class="n d" style="--c:1.90s" data-g="d2" x="284" y="90" font-size="12">온·오프라인</text><text class="n a" style="--c:1.90s" data-g="a1" x="246" y="140">전환</text><text class="n a" style="--c:1.90s" data-g="a1" x="284" y="140" font-size="12">온·오프라인</text><text class="n k" style="--d:2.45s" x="210" y="250">=</text><text class="n k" style="--d:2.3s" x="240" y="239" font-size="14">회원님 만족</text><text class="n k" style="--d:2.35s" x="240" y="262" font-size="14">회원님 감동</text><text class="n a d" style="--c:1.75s" data-g="d0" x="372" y="175">제품 관리</text><text class="n a" style="--c:1.60s" data-g="a0" x="500" y="160">수업</text><text class="n d" style="--c:1.60s" data-g="d0" x="500" y="190">기구·소도구</text><text class="n d" style="--c:1.75s" data-g="d0" x="372" y="250">공간, 환경 관리</text><text class="n a" style="--c:1.75s" data-g="a2" x="372" y="335">회원 관리</text><text class="n d" style="--c:1.60s" data-g="d2" x="500" y="285">기본 Attitude</text><text class="n d" style="--c:1.45s" data-g="d2" x="650" y="271">VOC</text><text class="n d" style="--c:1.45s" data-g="d2" x="650" y="299">CS Attitude</text><text class="n a" style="--c:1.60s" data-g="a2" x="500" y="385">회원 시기별 관리</text><text class="n a" style="--c:1.45s" data-g="a2" x="650" y="333">첫 방문</text><text class="n a" style="--c:1.45s" data-g="a2" x="650" y="359">초기 케어</text><text class="n a" style="--c:1.45s" data-g="a2" x="650" y="385">비활성화 케어</text><text class="n a" style="--c:1.45s" data-g="a2" x="650" y="411">재등록 케어</text><text class="n a" style="--c:1.45s" data-g="a2" x="650" y="437">휴면 케어</text></svg>
@@ -1619,7 +1625,7 @@
     var fwd = i > cur;
     if (sfNow && !(sfNow.go && S[i] === sfNow.nx)) sfKill();
     hideTip(); lkStop(); jwKill(); soKill(); gfKill(); kjKill(); svKill(); spKill(); sopKill(); rcKill(); cxKill(); ksKill(); abKill(); gtKill(); zoKill(); dvKill(); tlKill();
-    var mgP = mgNow && mgNow.pb && i === cur + 1 && S[i].classList.contains("tN") ? mgNow.pb : null; mgKill(mgP); if (mgFlyEl) { mgFlyEl.remove(); mgFlyEl = null; } [].forEach.call(document.querySelectorAll(".s.rtw, .s.rtg"), function (e) { e.classList.remove("rtw", "rtg"); });   // (12/10 단) 7→8 남은 막대는 넘겨받아 '매출'로   // (fix3) zoKill: 확대 고리
+    var mgP = mgNow && mgNow.pb && i === cur + 1 && S[i].classList.contains("tN") ? mgNow.pb : null; mgKill(mgP); if (mgFlyEl) { mgFlyEl.remove(); mgFlyEl = null; } [].forEach.call(document.querySelectorAll(".s.syw, .s.syq, .s.syk"), function (e) { e.classList.remove("syw", "syq", "syk"); }); [].forEach.call(document.querySelectorAll(".s.rtw, .s.rtg"), function (e) { e.classList.remove("rtw", "rtg"); });   // (12/10 단) 7→8 남은 막대는 넘겨받아 '매출'로   // (fix3) zoKill: 확대 고리
     S.forEach(function (s) { s.classList.remove("out"); });
     if (cur >= 0) {
       var p = S[cur]; deck.setAttribute("data-dir", p.classList.contains("tr") && S[i].classList.contains("tr") ? "t" : (i > cur ? "f" : "b"));
@@ -1659,7 +1665,7 @@
       if (zks) ksOpen(p, S[i], i > cur);
     }
     cur = i; S[i].classList.add("on"); S[i].removeAttribute("aria-hidden");
-    if (mgP) mgFly(mgP, S[i]);
+    if (mgP) syFly(mgP, S[i]);   // (12/13 단) 옛 mgFly(막대 → 뿌리 '매출' 화살표) 대신 막대가 부서져 제목 '수익'으로
     if (S[i].classList.contains("sp1")) { S[i].classList.toggle("un1", !fwd); S[i].classList.remove("un2"); S[i].classList.remove("col"); lkSync(S[i]); }   // 앞에서 오면 둘 다 가림, 뒤에서 돌아오면 제품은 풀린 채
     if (!RM && S[i].classList.contains("s1") && !S[i].classList.contains("lv")) lvDirect(S[i]);   // (12/8 밤) 2장을 거치지 않고 3장에 들어오면 밑줄이 왼쪽에서 부어짐
     cwSync(S[i]);   // (fix3) 케이크 장 비용 줄 흐름을 같은 시계로
@@ -1982,7 +1988,46 @@
     at(MG + T2, function () { if (pb) m.pb = pb; });
     at(MG + T2 + 200, function () { go(gi); });   // 남은 막대가 내려앉자마자 8장(부서진 조각은 그사이 흩어짐)
   }
-  function mgFly(pb, nx) {
+  function syFly(pb, nx) {   // (12/13 단 "수익으로 잘린 바가 부서져서 흘러가고 … 녹색 수익 글자가 빠르게 흰 색으로 바뀐 뒤 고객관리 애니메이션") 내려앉은 막대를 칸으로 쪼개 제목 '수익' 글자 자리로 흘려 보냄
+    var sy = nx.querySelector("h2 .sy"); if (!sy) { pb.remove(); return; }
+    pb.getAnimations().forEach(function (q) { try { q.finish(); } catch (er) {} });   // 떨어진 자리(끝 모습)에서 잼
+    var A = pb.getBoundingClientRect(), H = A.height, ac = Math.max(4, Math.round(H / 7)), nxC = Math.max(1, Math.round(A.width / ac)), nyC = Math.max(1, Math.round(H / ac)), cw = A.width / nxC, ch = H / nyC;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.className = "dvc"; cv.setAttribute("aria-hidden", "true");
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; document.body.appendChild(cv);
+    pb.remove(); mgFlyEl = cv; nx.classList.add("syw", "syq"); nx.style.setProperty("--sa", 0);
+    function hs(i, k) { var n = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return n - Math.floor(n); }
+    var Cl = [], i, j; for (j = 0; j < nyC; j++) for (i = 0; i < nxC; i++) Cl.push({ x: A.left + i * cw, y: A.top + j * ch, i: i, j: j });
+    var T = null, t0 = performance.now(), got = 0, done = 0;
+    function aim() {   // 5장이 밀려 들어오는 움직임을 뺀 '수익' 제자리
+      var an = (nx.getAnimations ? nx.getAnimations({ subtree: true }) : []).filter(function (q) { var tm = q.effect && q.effect.getComputedTiming(); return tm && isFinite(tm.endTime); });
+      an.forEach(function (q) { q._ct = q.currentTime; q.finish(); }); var r = sy.getBoundingClientRect(); an.forEach(function (q) { q.currentTime = q._ct; q.play(); });
+      T = r; Cl.forEach(function (q, k) {
+        q.tx = r.left + r.width * (.08 + .84 * hs(k, 3)) - cw * .3; q.ty = r.top + r.height * (.25 + .5 * hs(k, 5)) - ch * .3;
+        var o = Math.abs(q.i / Math.max(1, nxC - 1) - .5) * 2;   // 가운데 칸부터 먼저 부서져 떠남
+        q.a = 60 + 380 * o + 120 * hs(k, 7) + 40 * q.j; q.D = 560 + 220 * hs(k, 9);
+        var mx = (q.x + q.tx) / 2, my = (q.y + q.ty) / 2, dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy) || 1, b = d * (.18 + .14 * hs(k, 11)) * (hs(k, 13) < .5 ? -1 : 1);
+        q.cx = mx - dy / d * b; q.cy = my + dx / d * b; });
+    }
+    function pt(q, u) { var m = 1 - u; return [m * m * q.x + 2 * m * u * q.cx + u * u * q.tx, m * m * q.y + 2 * m * u * q.cy + u * u * q.ty]; }
+    (function f(now) {
+      if (mgFlyEl !== cv || !cv.isConnected) return;
+      var e = now - t0; if (!T) aim();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); got = 0;
+      Cl.forEach(function (q, k) { var d = e - q.a;
+        if (d < 0) { g.globalAlpha = 1; g.fillStyle = e < 90 || hs(k, Math.floor(e / 60)) < .06 ? "#D9FFE3" : "#00FF47"; g.fillRect(q.x, q.y, cw - .5, ch - .5); return; }   // 떠나기 전: 막대 칸 그대로, 번쩍
+        var u = d / q.D; if (u >= 1) { got++; if (u < 1.15) { g.globalAlpha = 1 - (u - 1) / .15; g.fillStyle = "#D9FFE3"; g.fillRect(q.tx, q.ty, cw * .6, ch * .6); } return; }   // 닿으면 밝게 한 번 → 글자에 녹아듦
+        var w = Math.pow(u, 1.7), z = pt(q, w), z1 = pt(q, Math.max(0, w - .06)), k2 = 1 - .4 * w;
+        g.globalAlpha = .35; g.fillStyle = "#00FF47"; g.fillRect(z1[0], z1[1], cw * k2, ch * k2);
+        g.globalAlpha = 1; g.fillStyle = u < .1 ? "#D9FFE3" : "#00FF47"; g.fillRect(z[0], z[1], cw * k2, ch * k2); });
+      nx.style.setProperty("--sa", (got / Cl.length).toFixed(3));
+      if (got < Cl.length || e < 200) { requestAnimationFrame(f); return; }
+      if (!done) { done = 1; nx.style.setProperty("--sa", 1);
+        setTimeout(function () { if (mgFlyEl !== cv) return; nx.classList.remove("syw");   // 초록으로 0.15초 → 빠르게 흰색(0.35초)
+          setTimeout(function () { if (mgFlyEl !== cv) return; nx.classList.remove("syq"); nx.classList.add("syk"); cv.remove(); mgFlyEl = null; }, 380); }, 150); }   // 그다음 '고객 관리' 빛남
+      requestAnimationFrame(f);
+    })(t0);
+  }
+  function mgFly(pb, nx) {   // (12/13) 쓰지 않음: 옛 막대 → 뿌리 '매출' 화살표
     mgFlyEl = pb; nx.classList.add("rtw");
     var A = pb.getBoundingClientRect(); pb.getAnimations().forEach(function (q) { q.cancel(); }); pb.style.left = A.left + "px"; pb.style.top = A.top + "px";   // 떨어진 자리를 그대로 굳힘
     requestAnimationFrame(function () {
