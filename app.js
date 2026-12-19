@@ -363,18 +363,28 @@ const MAX_HITS = 30;
 const LINK = /^p\/[a-z0-9-]+\/$/;                // 프레젠테이션처럼 따로 된 페이지: 목록에서 그 페이지로 바로 가요
 export const hrefOf = (id) => { const l = state.site.docs[id]?.link; return l && LINK.test(l) ? l : `#/d/${id}`; };
 
-/* 글 순서: 기본은 가나다순, 바꾸면 최신순(최종 수정일). 고른 순서는 이 기기에 기억해요 */
+/* 직접 배치한 묶음은 목차순이 기본이에요. 가나다순 · 최신순도 계속 고를 수 있어요. */
 const ko = new Intl.Collator('ko', { numeric: true });
-let newest = false;
-try { newest = localStorage.getItem('kd_sort') === 'new'; } catch { /* 저장소를 못 쓰는 브라우저 */ }
-const edited = (d) => String(d.updated);
-export function sortIds(ids, key = newest && edited) {   // key가 있으면 그 값이 늦은 글부터, 같으면 가나다순
+const orders = { kd_sort: 'name', kd_toc_sort: 'toc' };
+try {
+  for (const key in orders) {
+    const saved = localStorage.getItem(key);
+    if (saved === 'name' || saved === 'new') orders[key] = saved;
+  }
+} catch { /* 저장소를 못 쓰는 브라우저 */ }
+const sortKey = (g) => g.manualOrder ? 'kd_toc_sort' : 'kd_sort';
+export function sortIds(ids, order = orders.kd_sort) {
+  if (order === 'toc') return ids;
   const { docs } = state.site, name = (a, b) => ko.compare(docs[a].title, docs[b].title);
-  return [...ids].sort(key ? (a, b) => key(docs[b]).localeCompare(key(docs[a])) || name(a, b) : name);
+  return [...ids].sort(order === 'new' ? (a, b) => String(docs[b].updated).localeCompare(String(docs[a].updated)) || name(a, b) : name);
 }
-function setNewest(v) {
-  newest = v;
-  try { localStorage.setItem('kd_sort', v ? 'new' : 'name'); } catch { /* 저장소를 못 쓰는 브라우저 */ }
+function groupIds(g) {
+  const { docs } = state.site;
+  return sortIds(g.docs.filter((id) => docs[id] && !docs[id].hidden), orders[sortKey(g)]);
+}
+function setOrder(key, value) {
+  orders[key] = value;
+  try { localStorage.setItem(key, value); } catch { /* 저장소를 못 쓰는 브라우저 */ }
 }
 const groupOf = (id) => state.site.groups.find((g) => g.docs.includes(id));
 function mark() {                                // 지금 보고 있는 묶음을 굵게
@@ -412,16 +422,18 @@ function showGroup(gid) {
   const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
   const g = tree.order.find((x) => x.id === gid);
   if (!g) return message('없는 묶음이에요.');
-  const ids = sortIds(g.docs.filter(seen)), children = tree.children(g);
+  const ids = groupIds(g), children = tree.children(g);
   const count = [];
   if (children.length) count.push(`하위 묶음 ${children.length}개`);
   if (ids.length || !children.length) count.push(`글 ${ids.length}개`);
   const meta = el('p', { class: 'meta' }, el('span', {}, count.join(' · ')));
   if (ids.length > 1) {
     const order = el('span', { class: 'order' });
-    for (const [label, v] of [['가나다순', false], ['최신순', true]]) {
-      const b = el('button', { type: 'button', 'aria-pressed': String(newest === v) }, label);
-      b.addEventListener('click', () => { if (newest !== v) { setNewest(v); showGroup(gid); $('.order [aria-pressed="true"]')?.focus(); } });   // 다시 그려도 누른 단추에 머물러요 (키보드)
+    const key = sortKey(g), choices = [['가나다순', 'name'], ['최신순', 'new']];
+    if (g.manualOrder) choices.unshift(['목차순', 'toc']);
+    for (const [label, v] of choices) {
+      const b = el('button', { type: 'button', 'aria-pressed': String(orders[key] === v) }, label);
+      b.addEventListener('click', () => { if (orders[key] !== v) { setOrder(key, v); showGroup(gid); $('.order [aria-pressed="true"]')?.focus(); } });   // 다시 그려도 누른 단추에 머물러요 (키보드)
       order.append(b);
     }
     meta.append(order);
@@ -461,7 +473,7 @@ function headLinks(body, id) {                   // 제목 끝 # 단추: 누르�
 
 function prevNext(id) {                          // 같은 묶음의 앞뒤 글: 묶음 화면과 같은 순서로
   const { docs } = state.site, g = groupOf(id);
-  const ids = g && !docs[id].hidden ? sortIds(g.docs.filter((x) => docs[x] && !docs[x].hidden)) : [];
+  const ids = g && !docs[id].hidden ? groupIds(g) : [];
   const i = ids.indexOf(id);
   if (i < 0 || ids.length < 2) return null;
   const side = (x, label, cls) => x && el('a', { class: cls, href: hrefOf(x) }, el('small', {}, label), el('span', {}, docs[x].title));

@@ -1,5 +1,6 @@
 // 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함, 지난 판.
 import { $, el, main, state, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, hrefOf } from './app.js';
+import { tocMoves } from './toc-drag.js';
 import { groupTree } from './groups.js';
 import { card, cardPath, shown } from './card.js';
 
@@ -727,21 +728,30 @@ async function editor(id, gid, slot) {
   };
 }
 
-/* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 숨기기 (글은 가나다순으로 저절로 놓여요) ── */
+/* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 숨기기 ── */
 
 async function tocScreen() {
+  const at = location.hash;
   message('불러오는 중…');
   const r = await read([SITE]);
+  if (location.hash !== at) return;
   const loaded = r.files[0]?.oid ?? null, work = parseSite(r.files[0]);
   let changes = 0;
   const open = new Set(work.groups.length === 1 ? [work.groups[0].id] : []);     // 글은 묶음을 펼쳤을 때만 보여요
   const touch = () => { changes++; draw(); };
+  const moves = tocMoves(work, open, touch);
+  active = moves.cancel;
+  function grip(id, title) {
+    return el('button', { type: 'button', class: 'grip', id, 'aria-label': title + ' 이동',
+      title: '끌어서 옮기기 · ⌥ + ↑ 또는 ↓', 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
+  }
   const mini = (label, fn, off) => { const b = button(label, fn, 'mini'); b.disabled = !!off; return b; };
 
   async function save(bar) {
     if (work.groups.some((g) => !g.title.trim())) return toast('묶음 이름을 적어 주세요.');
     work.groups = groupTree(work.groups).order;
-    for (const b of bar.querySelectorAll('button')) b.disabled = true;
+    bar.closest('.toc-edit').inert = true;
+    $('.pri', bar).textContent = '저장 중…';
     const ok = await run(async () => {
       const now = await read([SITE]);
       if ((now.files[0]?.oid ?? null) !== loaded && !(await ask('다른 곳에서 목차가 바뀌었어요. 내 것으로 덮어쓸까요?', '덮어쓰기'))) throw fail('skip', '저장하지 않았어요.');
@@ -749,6 +759,7 @@ async function tocScreen() {
       await commit('목차 고침', [siteFile(work), ...c.adds], c.dels, now.head);
       setSite(work);
     }, '저장했어요. 다른 사람에게는 몇 분 뒤 보여요.');
+    if (location.hash !== at) return;
     if (ok) tocScreen(); else draw();
   }
 
@@ -765,37 +776,37 @@ async function tocScreen() {
 
   function draw() {
     const tree = groupTree(work.groups);
-    const kids = [el('h1', {}, '목차')];
+    const status = el('div', { class: 'toc-status' },
+      el('span', { class: 'drag-hint' }, '손잡이를 끌어 이동'),
+      el('span', { class: 'keys' }, 'Shift 범위 선택 · ⌘ 개별 선택'),
+      el('span', { class: 'taps' }, '제목을 탭해 여러 글 선택'),
+      el('output', { 'aria-live': 'polite' }),
+      el('button', { type: 'button', class: 'mini' }, '선택 해제'),
+      el('span', { class: 'root-hint' }, '여기에 놓으면 최상위로 이동'));
+    const kids = [el('h1', {}, '목차'), status];
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
-    function move(g, other) {
-      const a = work.groups.indexOf(g), b = work.groups.indexOf(other);
-      [work.groups[a], work.groups[b]] = [other, g];
-      touch();
-    }
     for (const g of tree.order) {
-      const parent = tree.parent(g), siblings = tree.children(parent), gi = siblings.indexOf(g);
+      const parent = tree.parent(g);
       const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': '묶음 이름' });
       name.addEventListener('input', () => { g.title = name.value; changes++; drawBar(); });
       name.addEventListener('change', () => {    // 이름을 고친 뒤 옮기기 목록에도 새 경로를 보여요
+        name.previousElementSibling.setAttribute('aria-label', g.title + ' 이동');
         const titles = new Map(tree.order.map((x) => [x.id, tree.label(x)]));
         for (const o of main.querySelectorAll('.grp option')) if (titles.has(o.value)) o.textContent = titles.get(o.value);
       });
       g.docs = g.docs.filter((id) => work.docs[id]);
       const shown = open.has(g.id);
       const others = tree.order.filter((x) => x !== g);
-      const ids = g.docs.filter((id) => !work.docs[id].hidden).sort((a, b) => work.docs[a].title.localeCompare(work.docs[b].title, 'ko', { numeric: true }));
+      const ids = moves.list(g);
       const rows = !shown ? [] : ids.map((id) => {
         const d = work.docs[id];
         const to = el('select', { class: 'mini', 'aria-label': '다른 묶음으로 옮기기' }, el('option', { value: '' }, '옮기기'), ...options(others));
         to.addEventListener('change', () => {
           const t = others.find((x) => x.id === to.value);
-          if (!t) return;
-          g.docs.splice(g.docs.indexOf(id), 1);
-          t.docs.push(id);
-          open.add(t.id);
-          touch();
+          if (t) moves.send(id, t);
         });
-        return el('li', {}, el('span', {}, d.title),
+        return el('li', { 'data-doc': id }, grip('drag-doc-' + id, d.title),
+          el('button', { type: 'button', class: 'doc-title', id: 'pick-' + id }, d.title),
           ...(others.length ? [to] : []),
           mini('숨기기', () => { d.hidden = true; touch(); }));
       });
@@ -809,20 +820,15 @@ async function tocScreen() {
           el('option', { disabled: true, selected: true, value: '' }, '묶음 이동'),
           ...(parent ? [el('option', { value: '/' }, '최상위로')] : []), ...options(targets));
         to.addEventListener('change', () => {
-          if (to.value === '/') delete g.parent;
-          else if (targets.some((x) => x.id === to.value)) g.parent = to.value;
-          else return;
-          work.groups.splice(work.groups.indexOf(g), 1);
-          work.groups.push(g);
-          touch();
+          const t = targets.find((x) => x.id === to.value);
+          if (!t && to.value !== '/') return;
+          moves.into(g, t);
           document.getElementById(name.id).scrollIntoView({ block: 'nearest' });
         });
         actions.append(to);
       }
-      const group = el('div', { class: 'grp' },
-        el('div', { class: 'grow' }, name,
-          mini('↑', () => move(g, siblings[gi - 1]), !gi),
-          mini('↓', () => move(g, siblings[gi + 1]), gi === siblings.length - 1),
+      const group = el('div', { class: 'grp', 'data-group': g.id },
+        el('div', { class: 'grow' }, grip('drag-group-' + g.id, g.title), name,
           mini('지우기', () => {
             if (tree.children(g).length) return toast('하위 묶음을 먼저 옮기거나 지워 주세요.');
             if (ids.length) return toast('글이 남아 있는 묶음은 지울 수 없어요. 글을 먼저 옮겨 주세요.');
@@ -838,8 +844,10 @@ async function tocScreen() {
       }
       kids.push(group);
     }
-    kids.push(button('+ 묶음', () => addGroup()), el('div', { class: 'savebar', hidden: true }));
-    page(...kids).classList.add('toc-edit');
+    kids.push(button('+ 묶음', () => addGroup(), 'btn add-root'), el('div', { class: 'savebar', hidden: true }));
+    const section = page(...kids);
+    section.classList.add('toc-edit');
+    moves.bind(section, tree);
     drawBar();
   }
   function drawBar() {

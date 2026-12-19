@@ -35,7 +35,7 @@
 .mini:disabled { opacity: .25; cursor: default; }
 @media (hover: hover) { .mini:not(:disabled):hover { background: var(--soft); } }
 .grp { margin: 0 0 20px; }
-.toc-edit > .grp:first-of-type { margin-top: 22px; }
+
 .grp.nested { margin-left: min(calc((var(--depth) - 1) * 24px + 6px), 25%); padding-left: 16px; border-left: 1px solid var(--line); }
 .group-actions { display: flex; flex-wrap: wrap; align-items: center; margin: 2px -8px 0; }
 .group-actions .mini { padding-inline: 8px; }
@@ -54,7 +54,7 @@ select.mini { max-width: 92px; text-overflow: ellipsis; background-color: var(--
 .grow input:not(:focus) { text-overflow: ellipsis; }
 .grp ul, .rows { margin: 8px 0 0; padding: 0; list-style: none; }
 .grp li, .rows li { min-height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
-.grp li span, .rows li > :first-child { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; overflow-wrap: anywhere; }
+.grp .doc-title, .rows li > :first-child { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; overflow-wrap: anywhere; }
 .rows li > :first-child { align-self: stretch; display: flex; flex-direction: column; justify-content: center; text-decoration: none; }   /* 제목 링크가 줄 높이(48px)를 다 차지해요. 밑줄은 읽기 화면 목록처럼 가리킬 때만 */
 @media (hover: hover) { .rows li > a:first-child:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .rows small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -65,10 +65,58 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .page > h1 + h2 { margin-top: 20px; }
 .page > h2 + .note { margin-top: 4px; }
 .ed .meta { margin: 16px 0 0; }                  /* 글쓰기: 이 기기에 쓰던 글 알림 한 줄 */
-.savebar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.savebar { position: sticky; z-index: 2; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .savebar[hidden] { display: none; }
 .savebar span { flex: 1; }
 
 /* 지난 판: 줄마다 단추예요. 모양은 읽기 화면 .list의 링크와 같아요 */
 .list button { display: flex; align-items: baseline; gap: 16px; box-sizing: border-box; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.5; text-align: left; word-break: keep-all; cursor: pointer; }
 @media (hover: hover) { .list button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* 목차에서 글 여러 개 고르기와 끌어 놓기 */
+.toc-edit { --pick: #176bcc; --tint: #eaf3ff; }
+@media (prefers-color-scheme: dark) {
+  .toc-edit { --pick: #80baff; --tint: #1d344f; }
+}
+.toc-status { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 46px; margin: 0 0 18px; background: var(--bg); font-size: 14px; color: var(--dim); border-bottom: 1px solid var(--line); }
+.toc-status output { font-weight: 600; }
+.toc-status.selecting, .toc-status .mini { color: var(--pick); }
+.toc-status .mini { margin-right: -8px; }
+.toc-status .root-hint, .toc-status .taps, .toc-status:not(.selecting) :is(button, output), .toc-status.selecting > span { display: none; }
+.moving-group .toc-status > * { display: none; }
+.moving-group .toc-status .root-hint { display: block; margin: auto; }
+.moving-group .toc-status { border-radius: 8px; border-color: transparent; outline: 1px dashed var(--pick); color: var(--pick); }
+.grip { display: grid; place-content: center; flex: none; width: 34px; height: 44px; border: 0; border-radius: 8px; padding: 0; background: none; color: var(--dim); cursor: grab; touch-action: none; }
+.grip::before { content: ""; width: 12px; height: 18px; background: radial-gradient(circle, currentColor 1.4px, transparent 1.8px) 0 0 / 6px 6px; }
+.grp .doc-title { align-self: stretch; background: none; border: 0; text-align: left; font: inherit; cursor: pointer; }
+.grp li, .grip, .doc-title, .toc-status { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.grp li.selected { background: var(--tint); color: var(--pick); }
+.selected .grip { color: inherit; }
+.grp .selected select { background-color: transparent; }
+@media (hover: hover) {
+  .grip:hover { color: var(--text); background: var(--soft); }
+  .grp li:not(.selected):hover { background: var(--soft); }
+}
+@media (pointer: coarse) {
+  .toc-status .keys { display: none; }
+  .toc-status .taps { display: inline; }
+  .grip { width: 40px; }
+}
+@media (max-width: 480px) {
+  .toc-status { font-size: 12px; }
+  .grp li select.mini { width: 70px; }
+  .grp li .doc-title { font-size: 15px; }
+}
+@media (max-width: 369px) {
+  .toc-status .drag-hint { display: none; }
+  .grp li select.mini { width: 60px; padding-inline: 2px; }
+}
+.toc-edit:is(.moving-doc,.moving-group), .toc-edit:is(.moving-doc,.moving-group) * { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.in-flight { opacity: .43; }
+.toc-ghost { position: fixed; z-index: 50; pointer-events: none; max-width: min(390px, 80vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 20px; padding: 8px 14px; background: var(--text); color: var(--bg); border-radius: 9px; box-shadow: 0 3px 16px #0002; }
+.toc-edit [data-drop=inside] { border-radius: 8px; outline: 2px solid var(--pick); background: var(--tint); }
+.grow[data-drop=inside] input { border-color: transparent; background: transparent; }
+.toc-edit [data-drop]:not([data-drop=inside]) { position: relative; }
+.toc-edit [data-drop]:not([data-drop=inside])::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--pick); border-radius: 3px; pointer-events: none; }
+.toc-edit [data-drop=before]::after { top: -2px; }
+.toc-edit [data-drop=after]::after { bottom: -2px; }
