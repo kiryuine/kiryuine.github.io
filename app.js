@@ -347,8 +347,7 @@ const ko = new Intl.Collator('ko', { numeric: true });
 let newest = false;
 try { newest = localStorage.getItem('kd_sort') === 'new'; } catch { /* 저장소를 못 쓰는 브라우저 */ }
 const edited = (d) => String(d.updated);
-const born = (d) => String(d.created || (d.updated ? `${d.updated}T00:00` : ''));   // 처음 올린 때 'YYYY-MM-DDTHH:mm'. 없는 글은 최종 수정일로 대신해요
-export function sortIds(ids, key = newest && edited) {   // key가 있으면 그 값이 늦은 글부터, 같으면 가나다순. 처음 화면은 born을 줘요
+export function sortIds(ids, key = newest && edited) {   // key가 있으면 그 값이 늦은 글부터, 같으면 가나다순
   const { docs } = state.site, name = (a, b) => ko.compare(docs[a].title, docs[b].title);
   return [...ids].sort(key ? (a, b) => key(docs[b]).localeCompare(key(docs[a])) || name(a, b) : name);
 }
@@ -368,13 +367,12 @@ function mark() {                                // 지금 보고 있는 묶음�
 export function message(msg) { main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg))); }
 const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, state.site.docs[id].title), ...(date ? [el('small', {}, date)] : [])));
 
-function showHome() {                            // 처음 화면: 모든 묶음에서 최근 글 10개. 고른 순서와 상관없이 처음 올린 때가 늦은 글부터. 날짜는 묶음 화면의 최종 수정일과 헷갈려서 빼요
-  const { groups, docs } = state.site;
-  const ids = sortIds([...new Set(groups.flatMap((g) => g.docs))].filter((id) => docs[id] && !docs[id].hidden), born).slice(0, 10);
-  const page = el('section', { class: 'page' }, el('h1', {}, '최근 글'));
-  if (isAdmin()) page.append(el('p', { class: 'meta' }, el('a', { href: '#/new/' }, '글쓰기')));   // 묶음을 안 고르면 첫 묶음에 저장돼요
-  page.append(ids.length ? el('ul', { class: 'list' }, ...ids.map((id) => row(id))) : el('p', { class: 'note' }, '아직 글이 없어요.'));
-  main.replaceChildren(page);
+function showHome() {
+  main.replaceChildren();
+  if (isAdmin()) {
+    const write = el('p', { class: 'meta' }, el('a', { href: '#/new/' }, '글쓰기'));
+    main.append(el('div', { class: 'page' }, write));
+  }
   document.title = 'kiryuine';
   scrollTo(0, 0);
 }
