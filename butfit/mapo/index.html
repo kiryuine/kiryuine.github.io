@@ -23,12 +23,12 @@
   <div class="openingTitle"><span>버핏시뮬레이터</span><b>MAPO</b><span>2F</span></div>
   <form id="qualityPicker" aria-label="버핏시뮬레이터 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
+  <a href="../" class="homeReturn">‹&nbsp; 지점 목록</a><div class="launch">
   <nav class="mast" aria-label="지점 둘러보기" hidden>
     <button type="button" id="prevPlaces" aria-label="앞쪽 지점 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg></button>
     <div id="branches" tabindex="0" aria-label="지점 목록" role="group"></div>
     <button type="button" id="nextPlaces" aria-label="뒤쪽 지점 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
   </nav>
-  <a href="../" class="homeReturn">‹&nbsp; 지점 목록</a><div class="launch">
     <div class="pickers">
       <div role="radiogroup" aria-label="그래픽 사양">
         <label><input type="radio" name="preset" value="low">저사양</label>
@@ -74,20 +74,27 @@
   content:"";background:linear-gradient(0deg,rgba(3,6,7,.92),rgba(3,6,7,.4) 22%,transparent 51%,transparent 78%,rgba(3,6,7,.83)),radial-gradient(ellipse 58% 70% at 5% 75%,#030506e8,transparent)
 }
 #qualityPicker :is(.mast,#viewPicker,.homeCredit,.pickers,.pickers>div,.pickers label,#startGame,#branches,.mast button){display:flex;align-items:center}
-#qualityPicker .mast{width:min(100%,795px);align-self:center;flex:none;gap:12px;user-select:none;-webkit-user-select:none;text-shadow:0 1px 6px #000}
-#qualityPicker .mast>button{width:32px;height:42px;justify-content:center;flex:none}
-#qualityPicker .mast>button:disabled{cursor:default;opacity:.3}
-#qualityPicker .mast svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-#qualityPicker #branches{--l:transparent;--r:transparent;mask-image:linear-gradient(90deg,var(--l),#000 25px,#000 calc(100% - 25px),var(--r));overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;cursor:grab;gap:clamp(23px,2.5vw,42px);padding-inline:5px}
+#qualityPicker .mast {position:relative;width:100%;margin:0 0 clamp(16px,3.6vh,34px);user-select:none;-webkit-user-select:none}
+#qualityPicker .mast>button{position:absolute;top:0;bottom:0;width:36px;justify-content:center;opacity:.9}
+#qualityPicker #prevPlaces{right:100%}
+#qualityPicker #nextPlaces{left:100%}
+#qualityPicker .mast>button:disabled{cursor:default;opacity:.26}
+#qualityPicker .mast svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 3px #000)}
+#qualityPicker #branches{width:calc(100% + 8px);margin:0 -4px;flex:none;position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;cursor:grab;gap:14px;padding:4px;scroll-snap-type:x mandatory;scroll-padding-inline:4px}
 #qualityPicker #branches::-webkit-scrollbar{display:none}
-#qualityPicker #branches.atStart{--l:#000}
-#qualityPicker #branches.atEnd{--r:#000}
-#qualityPicker #branches button{position:relative;flex:none;height:42px;font-size:14px;white-space:nowrap;text-shadow:inherit}
-#qualityPicker #branches button:disabled{color:#ededf0;opacity:.62;pointer-events:none}
-#qualityPicker #branches button:focus-visible{outline-offset:-2px}
-#qualityPicker #branches.dragging{cursor:grabbing}
-#qualityPicker #branches button[aria-current=true]{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
-#qualityPicker .launch{align-self:flex-start;margin:auto 0 clamp(40px,9svh,112px);padding-top:32px;flex:none;width:min(100%,310px)}
+#qualityPicker #branches.dragging{cursor:grabbing;scroll-snap-type:none}
+#qualityPicker #branches button{position:relative;isolation:isolate;overflow:hidden;flex:0 0 calc((100% - 14px)/2);height:clamp(101px,14.6vh,144px);border-radius:9px;background:#161819;text-align:left;white-space:nowrap;scroll-snap-align:start;padding:0 12px 11px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px}
+#qualityPicker #branches button:disabled{opacity:1;pointer-events:none}
+#qualityPicker #branches img,#qualityPicker #branches button:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;pointer-events:none}
+#qualityPicker #branches button:before{content:"";z-index:-1;background:linear-gradient(transparent 25%,#0002 49%,rgba(2,4,6,.92));border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff32}
+#qualityPicker #branches button:disabled img{filter:grayscale(1) brightness(.65)}
+#qualityPicker #branches button[aria-current=true]{outline:1.5px solid #fff;outline-offset:2px}
+#qualityPicker #branches button[aria-current=true]:after{content:"";position:absolute;right:10px;top:10px;width:7px;height:7px;border-radius:100%;background:#7efbc0;box-shadow:0 0 0 3px #00140a66}
+#qualityPicker #branches button:focus-visible{box-shadow:inset 0 0 0 2px #fff}
+#qualityPicker #branches span{font-size:16px;letter-spacing:-.03em;font-weight:600;line-height:1.4}
+#qualityPicker #branches button:disabled span{color:#ececee;font-size:14px;font-weight:500}
+#qualityPicker #branches small{font:500 9px/1.4 system-ui;letter-spacing:.12em;color:#c3c4c6}
+#qualityPicker .launch{align-self:flex-start;margin:auto 0 clamp(40px,9svh,112px);padding-top:32px;flex:none;width:min(100%,clamp(320px,25vw,390px))}
 #qualityPicker .pickers{justify-content:space-between;white-space:nowrap;text-shadow:0 1px 5px #000}
 #qualityPicker .pickers>div{gap:16px}
 #qualityPicker .pickers label{min-height:44px;cursor:pointer;gap:6px;color:#d0d0d5;font-size:14px}
@@ -114,16 +121,17 @@
 #qualityPicker #viewPicker button[aria-pressed=true] img {outline:1px solid white;outline-offset:2px}
 @media(max-width:850px),(orientation:portrait){
   #qualityPicker{--gutter:5vw;padding-block:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
-  #qualityPicker .mast{width:100%;gap:4px}
-  #qualityPicker #branches button{font-size:13px}
+  #qualityPicker .mast>button{width:28px}
   #qualityPicker .launch{margin-bottom:6svh}
   #qualityPicker #viewPicker button{width:53px;height:34px}
   #qualityPicker .homeCredit{font-size:13px}
 }
 @media(orientation:portrait){
   #qualityPicker .panorama :is(img,video){height:min(100%,121vw);object-position:var(--focus) 38%}
-  #qualityPicker .panorama:after{background:linear-gradient(to bottom,#070a0cdf,transparent 19%,transparent min(58%,74vw),#090d0e min(100%,121vw))}
-  #qualityPicker .launch {align-self:center;margin-bottom:clamp(20px,5svh,60px)}
+  #qualityPicker .launch {align-self:center;width:min(82vw,356px);padding-top:0;margin-bottom:clamp(12px,3.6svh,40px)}
+  #qualityPicker .mast{margin-bottom:clamp(8px,2svh,18px)}
+  #qualityPicker #branches button{height:clamp(86px,12.5svh,124px)}
+  #qualityPicker .panorama:after{background:linear-gradient(to bottom,#070a0c66,transparent 12%,transparent 36%,#090d0e min(96%,118vw))}
   #qualityPicker .homeFoot{grid-template-columns:1fr;row-gap:clamp(12px,4svh,52px)}
   #qualityPicker .homeCredit{grid-column:1}
   #qualityPicker #viewPicker{grid-row:1;grid-column:1;justify-self:center;gap:12px}
@@ -131,13 +139,17 @@
   #qualityPicker #viewPicker button {width:62px;height:38px}
 }
 @media(max-width:365px),(max-height:520px) {
-  #qualityPicker .pickers>div{gap:11px}
+  #qualityPicker .pickers>div{gap:9px}
+  #qualityPicker #branches button{height:80px;padding:0 8px 8px}
+  #qualityPicker #branches button:disabled span{font-size:12px}
+  #qualityPicker #branches small{font-size:8px;letter-spacing:.08em}
+  #qualityPicker .mast{margin-bottom:6px}
   #qualityPicker .pickers label{font-size:13px}
   #qualityPicker #startGame{height:46px;margin-top:4px}
 }
 @media(orientation:landscape) and (max-height:520px) {
   #qualityPicker{--gutter:4vw;padding-block:10px}
-  #qualityPicker .launch{width:274px;margin-bottom:5svh;padding-top:15px}
+  #qualityPicker .launch{width:min(274px,45vw);margin-left:8px;margin-bottom:4svh;padding-top:10px}
   #qualityPicker .homeCredit{font-size:12px}
   #qualityPicker #viewPicker{gap:6px}
   #qualityPicker #viewPicker button{width:42px;height:29px}
@@ -458,14 +470,23 @@ function createHome(places, directory, web=false){
     if(!web)form.classList.add('standalone')
     return
   }
-  // Locked locations have no route or assets. Keep the current playable
+  // Locked locations have a thumbnail but no route. Keep the current playable
   // place while browsing their names. Only an open entry can launch.
   const list=el('branches'),prev=el('prevPlaces'),next=el('nextPlaces')
   form.querySelector('.mast').hidden=places.length<2
   for(const place of places){
     const item=document.createElement('button')
     item.type='button'
-    item.textContent=place.location
+    const cover=new Image()
+    cover.draggable=false;cover.alt='';cover.src=place.cover
+    const name=document.createElement('span')
+    name.textContent=place.location
+    item.append(cover,name)
+    if(place.locked){
+      const soon=document.createElement('small')
+      soon.textContent='COMING SOON'
+      item.append(soon)
+    }
     item.disabled=place.locked
     item.setAttribute('aria-label',title(place)+(place.locked?' · 준비 중':''))
     item.title=title(place)+(place.locked?' · 준비 중':'')
@@ -478,7 +499,7 @@ function createHome(places, directory, web=false){
   function choose(place){
     if(!place||place.locked||active===place)return
     select(place)
-    mark()
+    mark();limits()
     if(!web)history.replaceState(null,'','#'+place.id)
   }
   function limits(){
@@ -486,9 +507,15 @@ function createHome(places, directory, web=false){
     next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1
     list.classList.toggle('atStart',prev.disabled)
     list.classList.toggle('atEnd',next.disabled)
+    const current=list.querySelector('[aria-current=true]')
+    if(current){
+      const box=current.getBoundingClientRect(),rail=list.getBoundingClientRect()
+      const visible=(box.left+box.right)/2
+      el('startGame').querySelector('strong').textContent=visible<rail.left||visible>rail.right?active.location+' 시작':'시작'
+    }
   }
   function step(dir){
-    list.scrollBy({left:dir*list.clientWidth*.68,behavior:'smooth'})
+    list.scrollBy({left:dir*(list.children[1].offsetLeft-list.children[0].offsetLeft),behavior:'smooth'})
   }
   mark()
   list.children[places.indexOf(active)].scrollIntoView({inline:'nearest',block:'nearest'})
@@ -521,7 +548,6 @@ function createHome(places, directory, web=false){
   }
   function finishDrag(e){
     if(e.pointerId!==drag?.id)return
-    list.classList.remove('dragging')
     // Snap the name nearest the initial grab point under the pointer's
     // original position. Clicks on a tab use its ordinary click handler.
     if(drag.moved&&e.type==='pointerup'){
@@ -533,6 +559,7 @@ function createHome(places, directory, web=false){
       choose(places[index])
     }
     drag=null
+    list.classList.remove('dragging')
   }
   list.onpointerup=list.onpointercancel=list.onlostpointercapture=finishDrag
   list.onpointerleave=e=>{if(!drag?.moved)finishDrag(e)}
