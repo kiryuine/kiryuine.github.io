@@ -829,7 +829,10 @@ async function tocScreen() {
       }
       kids.push(group);
     }
-    kids.push(button('+ 묶음', addGroup, 'btn add-root'), el('div', { class: 'savebar', hidden: true }));
+    const add = button('+', addGroup, 'btn add-root');
+    add.title = '묶음 추가';
+    add.setAttribute('aria-label', add.title);
+    kids.push(add, el('div', { class: 'savebar', hidden: true }));
     const section = page(...kids);
     section.classList.add('toc-edit');
     moves.bind(section, tree);
