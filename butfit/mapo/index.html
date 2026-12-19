@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>버핏시뮬레이터 · 팀버핏 마포점</title>
+ <link rel="canonical" href="https://kiryuine.github.io/butfit/mapo/">
+ <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+ <meta name="description" content="휴고와 함께하는 팀버핏 마포점 3D 시뮬레이터">
+ <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+ <meta property="og:title" content="버핏시뮬레이터 · 팀버핏 마포점"><meta property="og:url" content="https://kiryuine.github.io/butfit/mapo/">
+ <meta property="og:description" content="팀버핏 마포점을 둘러보거나 휴고와 운동해 보세요.">
+ <meta property="og:image" content="https://kiryuine.github.io/butfit/mapo/hello.jpg">
+ <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="팀버핏 마포점에서 손을 흔드는 휴고">
+ <meta name="twitter:card" content="summary_large_image">
+<style>html,body{background:#0c1010;color:#fff;margin:0}body{visibility:hidden}</style>
+</head>
+<body data-mode="coach">
+<div id="boot" class="choosing">
+  <div class="openingScene" aria-hidden="true"></div>
+  <div id="spinner" role="img" aria-label="버핏시뮬레이터 불러오는 중"><div id="wing"><img alt="" src="wing-15c6e5ec0a.webp" draggable="false"></div></div>
+  <div class="openingTitle"><span>버핏시뮬레이터</span><b>MAPO</b><span>2F</span></div>
+  <form id="qualityPicker" aria-label="버핏시뮬레이터 시작 설정">
+  <div class="panorama" aria-hidden="true"></div>
+  <nav class="mast" aria-label="지점 둘러보기" hidden>
+    <button type="button" id="prevPlaces" aria-label="앞쪽 지점 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg></button>
+    <div id="branches" tabindex="0" aria-label="지점 목록" role="group"></div>
+    <button type="button" id="nextPlaces" aria-label="뒤쪽 지점 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
+  </nav>
+  <a href="../" class="homeReturn">‹&nbsp; 지점 목록</a><div class="launch">
+    <div class="pickers">
+      <div role="radiogroup" aria-label="그래픽 사양">
+        <label><input type="radio" name="preset" value="low">저사양</label>
+        <label><input type="radio" name="preset" value="high" checked>고사양</label>
+      </div>
+      <div role="radiogroup" aria-label="모드 선택">
+        <label><input type="radio" name="mode" value="tour" aria-label="TOUR · 둘러보기">TOUR</label>
+        <label><input type="radio" name="mode" value="play" checked aria-label="PLAY · 1인칭 게임">PLAY</label>
+      </div>
+    </div>
+    <button id="startGame" type="submit" aria-describedby="playMode" disabled>
+      <strong>시작</strong>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5l7 7-7 7"/></svg>
+    </button>
+    <p id="playMode" role="status" aria-atomic="true"></p>
+  </div>
+  <div class="homeFoot">
+    <div class="homeCredit">
+      <a href="https://kiryuine.github.io/" aria-label="kiryuine.github.io 새 창에서 열기" target="_blank" rel="noopener noreferrer"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg><span>kiryuine.github.io</span></a>
+    </div>
+    <div id="viewPicker" role="group" aria-label="마포점 미리보기"></div>
+  </div>
+</form>
+<style>#qualityPicker {
+  --paper: #f5f5f7;
+  --gutter: clamp(30px,6vw,124px);
+  position:fixed; inset:0; isolation:isolate; overflow:auto;
+  display:flex; flex-direction:column; margin:0;
+  padding: max(20px,3.5svh) var(--gutter) max(18px,3svh);
+  color:var(--paper); background:#080b0c;
+  font:400 15px/1.4 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  letter-spacing:-.015em; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%
+}
+#qualityPicker * {box-sizing:border-box}
+#qualityPicker[hidden],#qualityPicker [hidden]{display:none}
+#qualityPicker button {border:none;cursor:pointer;appearance:none;font:inherit;letter-spacing:inherit;color:inherit;padding:0;margin:0;background:none}
+#qualityPicker :focus-visible {outline:2px solid white;outline-offset:4px}
+#qualityPicker .panorama,#qualityPicker .panorama :is(img,video),#qualityPicker .panorama:after {position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#qualityPicker .panorama {z-index:-1;background:#090d0e}
+#qualityPicker .panorama :is(img,video){opacity:0;object-fit:cover;transition:opacity .38s;object-position:var(--focus) 32%}
+#qualityPicker .panorama .shown {opacity:1}
+#qualityPicker .panorama:after {
+  content:"";background:linear-gradient(0deg,rgba(3,6,7,.92),rgba(3,6,7,.4) 22%,transparent 51%,transparent 78%,rgba(3,6,7,.83)),radial-gradient(ellipse 58% 70% at 5% 75%,#030506e8,transparent)
+}
+#qualityPicker :is(.mast,#viewPicker,.homeCredit,.pickers,.pickers>div,.pickers label,#startGame,#branches,.mast button){display:flex;align-items:center}
+#qualityPicker .mast{width:min(100%,795px);align-self:center;flex:none;gap:12px;user-select:none;-webkit-user-select:none;text-shadow:0 1px 6px #000}
+#qualityPicker .mast>button{width:32px;height:42px;justify-content:center;flex:none}
+#qualityPicker .mast>button:disabled{cursor:default;opacity:.3}
+#qualityPicker .mast svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#qualityPicker #branches{--l:transparent;--r:transparent;mask-image:linear-gradient(90deg,var(--l),#000 25px,#000 calc(100% - 25px),var(--r));overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;cursor:grab;gap:clamp(23px,2.5vw,42px);padding-inline:5px}
+#qualityPicker #branches::-webkit-scrollbar{display:none}
+#qualityPicker #branches.atStart{--l:#000}
+#qualityPicker #branches.atEnd{--r:#000}
+#qualityPicker #branches button{position:relative;flex:none;height:42px;font-size:14px;white-space:nowrap;text-shadow:inherit}
+#qualityPicker #branches button:disabled{color:#ededf0;opacity:.62;pointer-events:none}
+#qualityPicker #branches button:focus-visible{outline-offset:-2px}
+#qualityPicker #branches.dragging{cursor:grabbing}
+#qualityPicker #branches button[aria-current=true]{font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+#qualityPicker .launch{align-self:flex-start;margin:auto 0 clamp(40px,9svh,112px);padding-top:32px;flex:none;width:min(100%,310px)}
+#qualityPicker .pickers{justify-content:space-between;white-space:nowrap;text-shadow:0 1px 5px #000}
+#qualityPicker .pickers>div{gap:16px}
+#qualityPicker .pickers label{min-height:44px;cursor:pointer;gap:6px;color:#d0d0d5;font-size:14px}
+#qualityPicker .pickers>div+div label{font-size:13px;letter-spacing:.04em}
+#qualityPicker .pickers label:hover,#qualityPicker .pickers label:has(:checked){color:#fff;font-weight:550}
+#qualityPicker .pickers input {appearance:none;cursor:pointer;margin:0;width:13px;height:13px;border-radius:50%;border:1.25px solid currentColor;display:grid;place-items:center}
+#qualityPicker .pickers input:checked:after {content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+#qualityPicker #startGame {margin-top:10px;background:var(--paper);color:#1d1d1f;height:54px;width:100%;border-radius:9px;padding:0 22px;justify-content:space-between;transition:background .15s}
+#qualityPicker #startGame:hover {background:white}
+#qualityPicker #startGame:disabled{cursor:progress}
+#qualityPicker #startGame strong{font-size:17px;font-weight:600;letter-spacing:-.035em}
+#qualityPicker #startGame svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#qualityPicker #startGame:hover svg{transform:translateX(3px)}
+#qualityPicker #playMode{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#qualityPicker .homeFoot {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:none}
+#qualityPicker .homeCredit {grid-column:2;justify-self:center;color:#e0e0e3;font-size:14px;letter-spacing:.002em}
+#qualityPicker .homeCredit a {color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;min-height:42px}
+#qualityPicker .homeCredit a:hover{color:white;text-decoration:underline;text-underline-offset:3px}
+#qualityPicker .homeCredit svg{width:23px;height:23px}
+#qualityPicker #viewPicker{grid-column:3;justify-self:end;gap:9px}
+#qualityPicker #viewPicker button{position:relative;width:clamp(54px,5.1vw,78px);height:44px}
+#qualityPicker #viewPicker img {display:block;object-fit:cover;width:100%;height:100%;border-radius:5px;opacity:.6;transition:opacity .15s}
+#qualityPicker #viewPicker button:is(:hover,[aria-pressed=true]) img {opacity:1}
+#qualityPicker #viewPicker button[aria-pressed=true] img {outline:1px solid white;outline-offset:2px}
+@media(max-width:850px),(orientation:portrait){
+  #qualityPicker{--gutter:5vw;padding-block:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+  #qualityPicker .mast{width:100%;gap:4px}
+  #qualityPicker #branches button{font-size:13px}
+  #qualityPicker .launch{margin-bottom:6svh}
+  #qualityPicker #viewPicker button{width:53px;height:34px}
+  #qualityPicker .homeCredit{font-size:13px}
+}
+@media(orientation:portrait){
+  #qualityPicker .panorama :is(img,video){height:min(100%,121vw);object-position:var(--focus) 38%}
+  #qualityPicker .panorama:after{background:linear-gradient(to bottom,#070a0cdf,transparent 19%,transparent min(58%,74vw),#090d0e min(100%,121vw))}
+  #qualityPicker .launch {align-self:center;margin-bottom:clamp(20px,5svh,60px)}
+  #qualityPicker .homeFoot{grid-template-columns:1fr;row-gap:clamp(12px,4svh,52px)}
+  #qualityPicker .homeCredit{grid-column:1}
+  #qualityPicker #viewPicker{grid-row:1;grid-column:1;justify-self:center;gap:12px}
+  #qualityPicker #viewPicker:empty {display:none}
+  #qualityPicker #viewPicker button {width:62px;height:38px}
+}
+@media(max-width:365px),(max-height:520px) {
+  #qualityPicker .pickers>div{gap:11px}
+  #qualityPicker .pickers label{font-size:13px}
+  #qualityPicker #startGame{height:46px;margin-top:4px}
+}
+@media(orientation:landscape) and (max-height:520px) {
+  #qualityPicker{--gutter:4vw;padding-block:10px}
+  #qualityPicker .launch{width:274px;margin-bottom:5svh;padding-top:15px}
+  #qualityPicker .homeCredit{font-size:12px}
+  #qualityPicker #viewPicker{gap:6px}
+  #qualityPicker #viewPicker button{width:42px;height:29px}
+}
+#qualityPicker .homeReturn {margin:0 auto;display:flex;align-items:center;color:inherit;min-height:42px;font-size:14px;text-decoration:none}
+#qualityPicker .homeReturn:hover{text-decoration:underline;text-underline-offset:5px}
+</style>
+  <a id="cancelLoad" class="hubBack" hidden>‹ 지점 선택으로</a>
+  <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+  <div id="bootLine"><span id="bootStep">마포점 2F</span><span id="percent">0%</span></div>
+</div>
+<div id="game" inert>
+<main id="stage">
+  <canvas id="view" tabindex="0" aria-label="마포점 2층 입체 공간, 드래그로 시점 회전"></canvas>
+  <div id="shade"></div><div id="cover"></div>
+  
+</main>
+<header class="ui">
+  <div class="brand"><strong>버핏그라운드</strong> <span class="divider">|</span> <span>마포점 <b>2F</b> · 팀버핏</span></div>
+  <div class="tools">
+    <button id="speaker" aria-pressed="true" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="playing" d="M15.5 8.8a5 5 0 0 1 0 6.4M18.6 5.8a9 9 0 0 1 0 12.4"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>
+    <button id="guide" aria-label="조작 설정과 사용법" title="조작 설정과 사용법  I"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v5.6M12 7.4v.3" stroke-width="2.2"/></svg></button>
+    <button id="hide" aria-label="메뉴 숨기기" title="메뉴 숨기기  H"><svg viewBox="0 0 24 24"><path d="M9.9 4.8C15 4 19 7 22 12a18 18 0 0 1-3 3.9M6 6Q3.7 7.9 2 12q5.4 10 14.1 5.6M3 3l18 18"/><path d="M9.8 9.8a3.1 3.1 0 0 0 4.4 4.4"/></svg></button>
+    <button id="full" aria-label="전체 화면" title="전체 화면  Shift + F" aria-keyshortcuts="Shift+F Alt+Enter"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+  </div>
+</header>
+<section id="rail" class="ui" aria-label="시점 조절">
+ <button id="plus" title="확대" aria-label="확대"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+ <button id="minus" title="축소" aria-label="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+ <button id="reset" title="시점 초기화  R" aria-label="시점 초기화"><svg viewBox="0 0 24 24"><path d="M3.5 4.4v6h6m-5.9-.7a8.5 8.5 0 1 1 1.25 7.1"/></svg></button>
+</section>
+
+
+<div id="caption" role="status" aria-atomic="true" hidden><b>hugo</b><span id="speech"></span></div>
+<output id="fps" hidden></output>
+<div id="options" class="ui">
+ 
+
+ <button id="look" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5"/></svg><span id="lookText">마우스로 시점 회전</span></button>
+ 
+</div>
+<aside id="map" class="ui" aria-label="현재 위치">
+ <button id="expand" title="평면도 크게 보기  M" aria-label="평면도 크기 전환"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></svg></button>
+ <canvas id="diagram" aria-label="2층 평면도에서 흰 점을 선택해 이동"></canvas>
+</aside>
+<button id="show" aria-label="메뉴 표시" title="메뉴 표시  H"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+<div id="wait" role="status">공간을 불러오는 중</div>
+<dialog>
+<button id="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+<h2>조작 설정</h2>
+<div class="coachPicker">
+  <div><strong>코치</strong><span id="coachName" aria-live="polite">기본 코치</span></div>
+  <button id="coachChoose" type="button">파일 열기</button>
+  <input type="file" id="coachFile" accept=".glb,.fbx,.zip" hidden>
+  <p id="coachStatus" role="status">GLB, FBX 또는 ZIP을 이 창으로 끌어다 놓아도 돼요. 파일은 현재 창에서만 사용합니다.</p>
+</div>
+<div class="tuning">
+ <label for="sense">마우스 감도</label><div class="slider"><input id="sense" type="range" min="30" max="220" step="5" value="100"><output id="sensitivity" for="sense">100%</output></div>
+ <label for="volume">음량</label><div class="slider"><input id="volume" type="range" min="0" max="100" step="1" value="72"><output id="volumeRead" for="volume">72%</output></div>
+ <label for="lookSpeed">시점 반응</label><select id="lookSpeed"><option value="direct">즉각적</option><option value="soft">부드럽게</option></select>
+ <label for="sprintMode">달리기</label><select id="sprintMode"><option value="toggle">Shift로 전환</option><option value="hold">Shift 누르는 동안</option></select>
+ <label for="crouchMode">앉기</label><select id="crouchMode"><option value="toggle">Ctrl로 전환</option><option value="hold">Ctrl 누르는 동안</option></select>
+</div>
+<div class="flags"><label><input id="invert" type="checkbox"> 상하 반전</label><label><input id="stepSound" type="checkbox" checked> 소리</label><label><input id="sway" type="checkbox"> 보행 흔들림</label><label><input id="steady" checked type="checkbox"> 시야각 고정</label></div>
+<div class="quality">그래픽<select id="quality" aria-label="그래픽 품질"><option value="2">화질 우선 · 최대 4K</option><option value="native">네이티브 · 최대 4K</option><option value="1620">1620p · 최대 4K</option><option value="1">균형</option><option value="0">성능 우선</option></select><button id="togglefps">FPS 표시</button></div>
+<p class="resolutionNote" id="resolutionNote"></p>
+<dl>
+<dt class="tourOnly">자유 비행</dt><dd>W A S D 또는 방향키로 이동 · Space 상승 · Ctrl 하강<br>Shift를 누르면 빠르게 이동합니다. 기구는 작동하지 않습니다.</dd>
+<dt class="playOnly">걷기</dt><dd>W A S D 또는 방향키 · Shift 달리기 · Ctrl 앉기<br>Space 점프 · 장애물 넘기<br>하이록스의 낮은 구획은 걸어서 통과</dd>
+<dt>소리</dt><dd>처음 클릭하거나 키를 누르면 공간 음향이 시작됩니다.<br>오른쪽 위 스피커로 소리를 켜고 끕니다.</dd>
+<dt>화면</dt><dd>F 손전등 · Shift + F 전체 화면 전환<br>P 프레임 수와 해상도 확인 · 내부 → 출력</dd>
+<dt>시점</dt><dd>드래그로 회전 · 스크롤로 확대·축소<br>데스크톱 Chrome에서 클릭 또는 L로 마우스 고정<br>Esc 또는 L로 해제</dd>
+<dt class="playOnly">운동 로봇</dt><dd>로봇 한 대가 운동과 휴식을 번갈아 하며 구역 사이를 걸어서 이동해요.<br>가까이서 로봇을 바라보고 왼쪽 클릭</dd>
+<dt class="playOnly">기구</dt><dd>왼쪽 클릭으로 치기 · 러닝머신 위에서 계기판을 향해 W · Shift로 속도 전환</dd>
+<dt>자세히 보기</dt><dd>E 또는 우클릭을 누르는 동안 확대와 느린 이동</dd>
+
+<dt>공간</dt><dd>1~8 구역 바로가기 · 9 거울 앞 · M 미니맵 확대</dd>
+</dl>
+<div class="short"><b>H</b>메뉴 <b>M</b>지도 <b>R</b>초기화 <b>F</b>손전등</div>
+<h3>재현 범위</h3>
+<p>마포점 설계도와 운영 중 촬영한 사진을 대조한 3D 모델입니다. 사진에 보이지 않는 기구 간격과 세부 마감, 공용부 안쪽은 추정했습니다. 창밖 거리는 채광을 위해 구성했고 포스터와 모니터 화면은 예시입니다. 기본 코치의 운동복은 실제 유니폼과 다를 수 있습니다.</p>
+<p id="artistCredit" hidden><a href="https://sketchfab.com/3d-models/female-running-3bcfb752c569404996a0a7b022774b3b" target="_blank" rel="noopener">Female Running · Dev_izy4345</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기와 동작 조정</p>
+<a class="hubBack" id="backToHub" hidden>‹ 지점 선택으로</a><form method="dialog"><button>돌아가기</button></form>
+</dialog>
+</div>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{visibility:visible;overflow:hidden;user-select:none;font:500 14px TB,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.024em;--green:#82f0a6;--glass:rgba(16,21,23,.69);--line:#ffffff20;--edge:clamp(18px,2.55vw,54px);}
+#stage,#view,#shade,#cover{position:fixed;inset:0;width:100%;height:100%}#stage{background:radial-gradient(ellipse at center,#334144,#1f2a2c 56%,#101618)}#view{display:block;touch-action:none;cursor:grab;outline:none}#view:active{cursor:grabbing}
+#shade{pointer-events:none;background:linear-gradient(#070a0cad,transparent 20%);transition:opacity .32s}#cover{pointer-events:none;opacity:0;background:#0b0f10;transition:opacity .23s}
+button{border:0;appearance:none;color:inherit;background:none;cursor:pointer;margin:0;padding:0;font:inherit;letter-spacing:inherit}button:focus-visible{outline:2px solid var(--green);outline-offset:4px}button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.75;flex-shrink:0}button:disabled{opacity:.32;cursor:default}
+header,.brand,.tools,#rail,#options,.tools button,#rail button,#close,#show,#expand{display:flex;align-items:center}
+.ui{transition:opacity .22s}header{position:fixed;inset:clamp(18px,3.8vh,42px) var(--edge) auto;justify-content:space-between;pointer-events:none}
+.brand{font-size:clamp(14px,1.23vw,18px);gap:.62em;white-space:nowrap;font-weight:580;letter-spacing:-.035em;text-shadow:0 1px 7px #050809ab}
+.brand strong{font-weight:800}.brand b{font-weight:670;color:var(--green)}.brand .divider{opacity:.55;font-size:.9em;font-weight:420}
+.tools,#rail,#options button,#show,#map{pointer-events:auto;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 4px 20px #07141717}
+
+.tools,#rail{gap:1px;justify-content:center;border-radius:28px;padding:4px}
+.tools button,#rail button,#show,#close,#expand{justify-content:center;height:36px;width:36px;border-radius:50%;transition:background .2s}
+.tools button:hover,#rail button:hover,#options button:hover,#close:hover,#expand:hover,#show:hover{background:#ffffff22}
+#options button[aria-pressed=true]{background:#f8faf9;color:#141a18}
+#rail{position:fixed;top:50%;right:var(--edge);transform:translateY(-50%);flex-direction:column}
+#rail button svg{width:18px;height:18px}
+#options{position:fixed;top:calc(clamp(18px,3.8vh,42px) + 62px);left:50%;transform:translateX(-50%);gap:7px}
+#options button{border-radius:18px;font-size:13px;padding:8px 14px}
+#map{position:fixed;left:var(--edge);bottom:clamp(23px,4.2vh,54px);border-radius:17px;width:clamp(109px,9vw,152px);transition:opacity .22s,width .28s;z-index:2}
+#map.large{width:min(32vw,43vh,339px)}#diagram{width:100%;aspect-ratio:23/29;cursor:grab;display:block}
+#expand{position:absolute;top:3px;left:3px;width:28px;height:28px;color:white}#expand svg{width:16px;height:16px}
+
+#show{display:none;position:fixed;right:var(--edge);top:28px;opacity:.36}#show:hover{opacity:1}
+body.clean :is(.ui,#shade){opacity:0;visibility:hidden;pointer-events:none}
+body.clean #show{display:flex}
+#wait{position:fixed;pointer-events:none;left:50%;top:49%;transform:translate(-50%,-50%);font-size:14px;padding:12px 22px;border-radius:24px;background:#101a1be0;box-shadow:0 3px 45px #0003}
+[hidden]{display:none!important}
+dialog{background:#16201fed;color:white;border:1px solid var(--line);padding:30px 32px 24px;border-radius:24px;width:min(490px,92vw);backdrop-filter:blur(24px);letter-spacing:-.02em}
+dialog::backdrop{background:#07100c8c}dialog h2{margin:0 0 8px;font-size:23px}dialog h3{font-size:15px;margin:22px 0 7px}dialog p,dialog dd{color:#d2dbd6;line-height:1.62;margin:0;word-break:keep-all}dl{display:grid;grid-template-columns:90px 1fr;margin:20px 0;row-gap:10px;align-items:baseline}dt{font-weight:680;color:var(--green)}.short{border-block:1px solid var(--line);padding:16px 0;font-size:13px}.short b{font-size:12px;margin:0 6px 0 15px;padding:3px 5px;background:#ffffff17;border-radius:4px}.short b:first-child{margin-left:0}#close{position:absolute;right:14px;top:14px}dialog form button{margin-top:25px;padding:12px;width:100%;border-radius:13px;background:var(--green);color:#121916;font-weight:720}
+@media(max-width:1070px){.brand{font-size:14px}}
+@media(max-width:780px){.tools button,#rail button{width:31px;height:31px}.tools svg{width:17px}#rail{right:12px}}
+@media(max-width:580px){header{top:14px}#options{top:126px}#map.large{width:64vw}}
+@media(max-height:660px){#map{width:95px}#options{top:73px}header{top:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html,body{width:100%;height:100%}
+#fps{position:fixed;top:calc(clamp(18px,3.8vh,42px) + 59px);right:var(--edge);background:#070d10a6;color:var(--green);font:600 12px TB;letter-spacing:.04em;border-radius:6px;padding:7px 11px;pointer-events:none}
+.quality{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:640}.quality select,.quality button{font:500 13px TB;border-radius:7px;border:1px solid var(--line);background:#ffffff10;color:#fff;padding:7px 9px}.quality select{margin-left:auto}
+@media(max-width:700px){header{top:14px}#options{top:120px}}
+body[data-mode=coach] #rail{transition:opacity .24s,visibility .24s}
+body.moving[data-mode=coach] #rail{pointer-events:none;opacity:0;visibility:hidden}
+
+#options #look{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#look svg{width:15px;height:15px}
+body[data-mode=coach]:not(.looking) #view:not(:active){cursor:pointer}
+body.captured #view{cursor:none}
+body.looking .ui,body.looking .ui *{pointer-events:none!important}
+body.looking #options #look{color:#c6ffdc;background:#10241fd9;border-color:#8cffbd66}
+body.looking #look svg{color:var(--green)}
+body.looking #options #look{display:none}
+body.looking #rail{opacity:0}
+body.looking.clean #show{display:none}
+
+@media(max-width:700px){body[data-mode=coach] #options{top:120px;left:auto;right:var(--edge);transform:none}body.looking[data-mode=coach] #options{right:50%;transform:translateX(50%)}#fps{top:165px}}
+
+dialog{max-height:92vh;overscroll-behavior:contain;scrollbar-color:#50625c transparent;scrollbar-width:thin}
+.tuning,.flags,.quality,.slider{display:flex;align-items:center;gap:12px}
+.tuning{display:grid;grid-template-columns:104px 1fr;margin:24px 0 13px}
+.tuning select,.quality select,.quality button{border:1px solid #ffffff1c;background:#ffffff0a;color:#f6faf9;border-radius:9px;font:500 13px TB;padding:7px 10px;min-width:0}
+.tuning select{justify-self:end}.slider>input{width:100%;min-width:96px}
+.tuning output{min-width:42px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--green)}
+dialog input{accent-color:var(--green);cursor:pointer}
+.flags{gap:19px;flex-wrap:wrap}.flags label{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.flags input{width:15px;height:15px;margin:0}
+.quality{border-bottom:1px solid var(--line);padding:14px 0 15px;margin:0}
+dl{grid-template-columns:94px 1fr;row-gap:9px;font-size:13px}
+body.focus #rail{opacity:0;pointer-events:none;visibility:hidden}
+
+body.looking header,body.looking #options{opacity:.16;transition:opacity .5s 1.2s}
+body.looking #options{opacity:.25}
+body.looking.clean header,body.looking.clean #options{opacity:0}
+
+#options{top:clamp(20px,4.15vh,45px)}
+#fps{top:calc(clamp(18px,3.8vh,42px) + 56px)}
+
+body.looking #options{opacity:.14}
+@media(max-width:660px){#options{top:69px}}
+.coachPicker{border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px;margin:16px 0;padding:14px 0}
+.coachPicker strong{color:var(--green);margin-right:15px}
+#coachName{display:inline-block;max-width:75%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;vertical-align:bottom}
+#coachChoose{border-radius:9px;padding:8px 12px;font-weight:650;background:#f6fff320;font-size:13px}
+#coachChoose:hover{background:#f6fff336}
+#coachStatus,#artistCredit{grid-column:1/-1;font-size:13px;color:#adbebb}
+#artistCredit{margin-top:8px}
+#artistCredit a{color:var(--green)}
+
+@media(min-width:661px) and (max-width:920px){body #options{top:82px}}
+
+body.dragOnly #look{opacity:1;cursor:default;pointer-events:none}
+body.dragOnly[data-mode=coach] #view:not(:active){cursor:grab}
+#speaker[aria-pressed=true] .muted,#speaker[aria-pressed=false] .playing{display:none}
+#speaker[aria-pressed=false]{color:#b7c3bd}
+#boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#070d0d;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
+#boot.done{opacity:0;pointer-events:none}
+.openingScene,.openingScene::before,.openingScene::after{content:"";position:absolute;inset:0;pointer-events:none}
+.openingScene,#qualityPicker.standalone:has(input[value=tour]:checked) .panorama{background:#111715 url("wide-6276fa32be.webp") center/cover no-repeat}
+#qualityPicker.standalone:has(input[value=tour]:checked) .panorama img{display:none}
+.openingScene{z-index:-1;animation:enterRoom 14s ease-out both}
+.openingScene::before{background:radial-gradient(ellipse at 59% 48%,#0714116a 0,#070f10b5 38%,#050b0bec 92%),linear-gradient(0deg,#050a0ae6 0%,#050b0db0 38%,#0b141365 79%,#05090988 100%);backdrop-filter:blur(3px) saturate(.81)}
+.openingScene::after{background:radial-gradient(ellipse 30% 39% at 55% 43%,#ffffe214,transparent),linear-gradient(119deg,transparent 43%,#fff3c008,transparent 54%)}
+@keyframes enterRoom{from{transform:scale(1.022)}to{transform:scale(1.14)}}
+#spinner{position:relative;overflow:hidden;width:clamp(190px,min(26vw,36vh),292px);aspect-ratio:400/238;filter:drop-shadow(0 9px 15px #0005)}
+#wing{position:absolute;inset:0;animation:turnRows 3.6s steps(10,end) infinite;will-change:transform}
+#wing img{display:block;width:1000%;height:1000%;max-width:none;animation:turnCols .36s steps(10,end) infinite;will-change:transform}
+@keyframes turnRows{to{transform:translateY(-1000%)}}
+@keyframes turnCols{to{transform:translateX(-100%)}}
+.openingTitle{font:600 11px TB,system-ui;display:flex;gap:11px;align-items:center;letter-spacing:.22em;color:#f5f9f8;text-shadow:0 1px 3px #0008}
+.openingTitle b{font:inherit;display:flex;gap:11px;align-items:center}
+.openingTitle b::before{content:'';width:1px;height:9px;background:#e5fff57a}
+.openingTitle span:last-child{color:#b4e3cf}
+#caption:not([hidden]){position:fixed;z-index:4;bottom:max(6vh,24px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(36em,65vw);display:flex;align-items:baseline;gap:.76em;pointer-events:none;font:400 clamp(16px,1.44vw,26px)/1.45 TB,system-ui;letter-spacing:-.025em;text-shadow:0 1px 2px #000,0 0 3px #000b,0 2px 7px #0009;word-break:keep-all;text-wrap:balance}
+#caption b{font-weight:400;color:#8bf2b3;font-size:.88em;letter-spacing:.015em}
+@media(max-width:680px){#caption:not([hidden]){bottom:122px;max-width:94vw;font-size:15px}}
+@media(max-height:410px){#caption:not([hidden]){left:auto;right:12px;transform:none;bottom:12px;max-width:calc(100vw - 150px)}}
+body:not(.tour) :is(.tourOnly,.tourOnly+dd),body.tour :is(.coachPicker,.playOnly,.playOnly+dd,label[for=sprintMode],#sprintMode,label[for=crouchMode],#crouchMode,label:has(#sway),label:has(#steady)){display:none}
+#fps{font-variant-numeric:tabular-nums;max-width:calc(100vw - 2 * var(--edge))}
+dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-height:1.55;word-break:keep-all}
+#meter,#bootLine{width:min(314px,70vw)}
+#meter{height:2px;margin-top:clamp(24px,5.5vh,62px);background:#eafff82e;border-radius:8px}
+#meter div{background:linear-gradient(90deg,#6ef8ad,#c2ffdd);height:100%;transform-origin:left;transform:scaleX(0);transition:transform .15s ease-out;box-shadow:0 0 10px #7dfca954;border-radius:8px}
+#bootLine{margin-top:14px;display:flex;justify-content:space-between;color:#d5dddb;font:500 13px TB,system-ui}
+#percent{font:500 13px ui-monospace,monospace;color:#d3ffe1}
+@media(prefers-reduced-motion:reduce){#wing,#wing img,.openingScene{animation:none}#boot,#meter div{transition:none}}
+@media(max-height:440px){#spinner{width:156px}}
+@media(max-width:430px){.tools button{width:31px}.brand{font-size:14px}}
+
+
+@media(max-width:920px) and (min-width:701px){#options{top:77px}}
+@media(max-width:460px){.brand{display:block;line-height:1.38}.brand strong{display:block}.brand .divider{display:none}.brand span{font-size:12px}}
+@media(max-width:342px){.tools button{width:27px}.brand{font-size:13px}}
+
+.openingTitle span:first-child{font:700 15px system-ui,sans-serif;letter-spacing:-.035em}
+#boot.choosing>:not(#qualityPicker){display:none}
+.hubBack{display:inline-block;cursor:pointer;font-size:14px;text-decoration:none;color:var(--green);padding:10px 0}
+.hubBack[hidden]{display:none}
+.hubBack:hover{text-decoration:underline}
+#cancelLoad{position:absolute;top:18px;left:4vw;color:#e0eeeb}
+
+@font-face{font-family:TB;src:url("tb-9599f12fd4.woff2") format("woff2");font-weight:100 950;font-display:swap}</style>
+   <script>// The same menu drives the directory and a standalone branch file.
+// The directory only knows cover images and sibling filenames.
+function createHome(places, directory, web=false){
+  const el=id=>document.getElementById(id)
+  const form=el('qualityPicker'),pictures=form.querySelector('.panorama'),thumbs=el('viewPicker')
+  // Pass launch settings once. Keep them on this entry for reload, but
+  // never put them in the link people copy from a running game.
+  const params=new URLSearchParams(location.search)
+  if(web){
+    const launch=!directory&&location.hash.match(/^#(low|high)-(tour|play)$/)
+    const state=launch?{quality:launch[1],mode:launch[2]}:history.state?.butfit
+    const path=location.pathname.replace(/index\.html$/,'')
+    if(!directory&&state&&!params.size){
+      params.set('quality',state.quality)
+      params.set('mode',state.mode)
+    }
+    if(launch||path!==location.pathname)history.replaceState({butfit:state},'',path+location.search+(launch?'':location.hash))
+  }
+  // Existing 1.57.0 bookmarks used play=high|low and hugo=on|off.
+  const legacy=!params.has('quality')&&!params.has('mode')
+  const preset=params.get(legacy?'play':'quality')
+  const hugo=params.get('hugo')
+  const requested=legacy?(hugo==='on'?'play':hugo==='off'?'tour':null):params.get('mode')
+  const auto=!directory&&['high','low'].includes(preset)&&['tour','play'].includes(requested)
+  const title=p=>p.space+' '+p.location
+  let active,slide=0,film
+  function playback(){
+    if(!film)return
+    if(form.hidden||document.hidden||slide!==0)film.pause()
+    else film.play().catch(()=>{}) // The first frame stays visible if autoplay is blocked.
+  }
+  function show(index){
+    slide=index
+    playback()
+    for(let i=0;i<pictures.children.length;i++){
+      pictures.children[i].classList.toggle('shown',i===slide)
+      thumbs.children[i]?.setAttribute('aria-pressed',String(i===slide))
+    }
+  }
+  function image([alt,src,position]){
+    const img=new Image()
+    img.draggable=false;img.alt=alt;img.src=src;img.style.setProperty('--focus',position)
+    return img
+  }
+  function mode(){
+    const tour=form.elements.mode.value==='tour'
+    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':'코치가 되어 휴고와 함께 공간을 경험하세요.'
+    if(active.views.length>1||!directory)show(tour?1:0)
+  }
+  function select(place){
+    film?.pause()
+    film=null
+    active=place
+    form.setAttribute('aria-label',title(place)+' 시작 설정')
+    el('startGame').setAttribute('aria-label',title(place)+' 시작')
+    pictures.replaceChildren()
+    thumbs.replaceChildren()
+    thumbs.setAttribute('aria-label',place.location+' 미리보기')
+    place.views.forEach((view,i)=>{
+      const still=image(view)
+      if(!i&&place.motion){
+        // The thumbnail also supplies a still during decode or autoplay denial.
+        film=document.createElement('video')
+        film.muted=film.defaultMuted=film.loop=film.playsInline=true
+        film.disablePictureInPicture=true
+        film.preload='none'
+        film.style.setProperty('--focus',view[2])
+        film.poster=still.src
+        film.src=place.motion
+        pictures.append(film)
+      }else pictures.append(still)
+      if(place.views.length===1)return
+      const button=document.createElement('button')
+      button.type='button';button.title=view[0];button.setAttribute('aria-label',view[0])
+      button.append(image(view))
+      button.onclick=()=>show(i)
+      thumbs.append(button)
+    })
+    show(0);mode()
+  }
+  if(auto){
+    form.elements.preset.value=preset
+    form.elements.mode.value=requested
+    form.hidden=true
+    document.getElementById('boot').classList.remove('choosing')
+  }else{
+    form.reset()
+    select(places.find(p=>!p.locked&&p.id===location.hash.slice(1))||places.find(p=>!p.locked))
+    document.addEventListener('visibilitychange',playback)
+    window.addEventListener('pagehide',()=>film?.pause())
+    for(const input of form.elements.mode)input.onchange=mode
+  }
+  if(!directory){
+    // Reuse the loading backdrop for a camera-only launch.
+    if(!web)form.classList.add('standalone')
+    return
+  }
+  // Locked locations have no route or assets. Keep the current playable
+  // place while browsing their names. Only an open entry can launch.
+  const list=el('branches'),prev=el('prevPlaces'),next=el('nextPlaces')
+  form.querySelector('.mast').hidden=places.length<2
+  for(const place of places){
+    const item=document.createElement('button')
+    item.type='button'
+    item.textContent=place.location
+    item.disabled=place.locked
+    item.setAttribute('aria-label',title(place)+(place.locked?' · 준비 중':''))
+    item.title=title(place)+(place.locked?' · 준비 중':'')
+    if(!place.locked)item.onclick=()=>choose(place)
+    list.append(item)
+  }
+  function mark(){
+    places.forEach((place,i)=>list.children[i].setAttribute('aria-current',String(place===active)))
+  }
+  function choose(place){
+    if(!place||place.locked||active===place)return
+    select(place)
+    mark()
+    if(!web)history.replaceState(null,'','#'+place.id)
+  }
+  function limits(){
+    prev.disabled=list.scrollLeft<=1
+    next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1
+    list.classList.toggle('atStart',prev.disabled)
+    list.classList.toggle('atEnd',next.disabled)
+  }
+  function step(dir){
+    list.scrollBy({left:dir*list.clientWidth*.68,behavior:'smooth'})
+  }
+  mark()
+  list.children[places.indexOf(active)].scrollIntoView({inline:'nearest',block:'nearest'})
+  limits()
+  list.onscroll=limits
+  window.addEventListener('resize',limits)
+  prev.onclick=()=>step(-1)
+  next.onclick=()=>step(1)
+  list.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+    e.preventDefault()
+    if(e.key==='Home'||e.key==='End')list.scrollLeft=e.key==='Home'?0:list.scrollWidth
+    else step(e.key==='ArrowLeft'?-1:1)
+  }
+  let drag
+  list.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    drag={x:e.clientX,left:list.scrollLeft,id:e.pointerId,moved:false}
+  }
+  list.onpointermove=e=>{
+    if(e.pointerId!==drag?.id)return
+    const dx=e.clientX-drag.x
+    if(!drag.moved){
+      if(Math.abs(dx)<5)return
+      list.setPointerCapture(e.pointerId)
+      list.classList.add('dragging')
+      drag.moved=true
+    }
+    list.scrollLeft=drag.left-dx
+  }
+  function finishDrag(e){
+    if(e.pointerId!==drag?.id)return
+    list.classList.remove('dragging')
+    // Snap the name nearest the initial grab point under the pointer's
+    // original position. Clicks on a tab use its ordinary click handler.
+    if(drag.moved&&e.type==='pointerup'){
+      let nearest=Infinity,index=0
+      Array.from(list.children).forEach((button,i)=>{
+        const box=button.getBoundingClientRect(),dist=Math.abs(drag.x-box.left-box.width/2)
+        if(dist<nearest){nearest=dist;index=i}
+      })
+      choose(places[index])
+    }
+    drag=null
+  }
+  list.onpointerup=list.onpointercancel=list.onlostpointercapture=finishDrag
+  list.onpointerleave=e=>{if(!drag?.moved)finishDrag(e)}
+  form.onsubmit=event=>{
+    event.preventDefault()
+    film?.pause()
+    const target=new URL(active.page,location.href)
+    if(web){
+      target.hash=form.elements.preset.value+'-'+form.elements.mode.value
+      location.assign(target.href)
+      return
+    }
+    target.searchParams.set('quality',form.elements.preset.value)
+    target.searchParams.set('mode',form.elements.mode.value)
+    target.searchParams.set('from','hub')
+    location.assign(target.href)
+  }
+  el('startGame').disabled=false
+  addEventListener('pageshow',()=>{form.reset();mode()})
+}
+
+createHome([{"id":"mapo","location":"마포점","space":"팀버핏","motion":"hugo-bbc00f4c0a.mp4","views":[["휴고","R-cfa6ebb83f.webp","64%"],["팀버핏 스튜디오","wide-6276fa32be.webp","50%"],["하이록스 존","hyrox-ec4ee7d1e1.webp","57%"]]}],false,true)
+   // HTTP only. Start after the menu, without downloading the offline archive.
+// The renderer accepts both packed offline data and native buffer views.
+function loadBranch(files,engine){
+ const el=id=>document.getElementById(id),form=el('qualityPicker')
+ form.dataset.web='true'
+ for(const link of document.querySelectorAll('.hubBack')){
+   link.href='../'
+   link.hidden=false
+ }
+ const submit=el('startGame')
+ submit.disabled=false
+ const meter=el('meter')
+ let loading=false
+ async function launch(){
+   if(loading)return
+   loading=true
+   const quality=form.elements.preset.value,mode=form.elements.mode.value
+   history.replaceState({butfit:{quality,mode}},'',location.pathname+location.hash)
+   form.querySelector('video')?.pause()
+   form.hidden=true
+   el('boot').classList.remove('choosing')
+   const tasks=files.filter(f=>['all',quality,mode].includes(f.when))
+   const total=tasks.reduce((sum,f)=>sum+f.size,0)
+   let received=0
+   const stop=new AbortController()
+   const urls=[]
+   function progress(){
+     const n=Math.floor(received*29/total)
+     meter.setAttribute('aria-valuenow',n)
+     meter.firstElementChild.style.transform='scaleX('+n/100+')'
+     el('percent').textContent=n+'%'
+     el('bootStep').textContent='마포점 내려받는 중  '+Math.floor(received/1e6)+' / '+Math.ceil(total/1e6)+' MB'
+   }
+   progress()
+   function player(){
+     return new Promise((resolve,reject)=>{
+       const script=document.createElement('script')
+       script.onload=resolve
+       script.onerror=()=>reject(Error('Player unavailable'))
+       script.src=engine
+       document.head.append(script)
+     })
+   }
+   try{
+     await Promise.all(tasks.map(async ({kind,key,src,size})=>{
+       const response=await fetch(src,{signal:stop.signal})
+       if(!response.ok)throw Error('Unavailable '+src)
+       const bytes=await response.arrayBuffer()
+       if(bytes.byteLength!==size)throw Error('Incomplete '+src)
+       if(kind==='monitors')window.monitors=new Uint8Array(bytes)
+       else{
+         const group=window[kind]??={}
+         if(kind==='assets'){
+           const url=URL.createObjectURL(new Blob([bytes],{type:response.headers.get('Content-Type')||''}))
+           group[key]=url
+           urls.push(url)
+         }else group[key]=new Uint8Array(bytes)
+       }
+       received+=size
+       progress()
+     }))
+     el('bootStep').textContent='실행 준비 중'
+     // Release texture URLs once the renderer has decoded them.
+     const observer=new MutationObserver(()=>{
+       if(+meter.getAttribute('aria-valuenow')>=42){
+         observer.disconnect()
+         urls.forEach(url=>URL.revokeObjectURL(url))
+       }
+     })
+     observer.observe(meter,{attributes:true,attributeFilter:['aria-valuenow']})
+     await player()
+   }catch(e){
+     stop.abort()
+     urls.forEach(url=>URL.revokeObjectURL(url))
+     el('bootStep').textContent='다운로드가 중단됐어요.'
+     const retry=document.createElement('button')
+     retry.type='button'
+     retry.className='hubBack'
+     retry.textContent='다시 시도'
+     retry.onclick=()=>location.reload()
+     el('percent').replaceChildren(retry)
+   }
+ }
+ form.onsubmit=e=>{e.preventDefault();launch()}
+ if(form.hidden)launch()
+}
+
+   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-5a0dfcca31.js")
+   </script></body></html>
+<!--
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
