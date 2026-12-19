@@ -231,7 +231,6 @@ export function tocMoves(work, open, touch) {
   }
   return {
     list, bind, cancel: () => cancelDrag?.(),
-    into: (g, parent) => moveGroup(g, parent),
     send: (id, g) => moveDocs(picked(id), g)
   };
 }

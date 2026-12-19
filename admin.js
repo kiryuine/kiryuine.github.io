@@ -763,9 +763,8 @@ async function tocScreen() {
     if (ok) tocScreen(); else draw();
   }
 
-  function addGroup(parent) {
+  function addGroup() {
     const g = { id: newId('g'), title: '새 묶음', docs: [] };
-    if (parent) g.parent = parent.id;
     work.groups.push(g);
     touch();
     const input = document.getElementById('name-' + g.id);
@@ -812,21 +811,7 @@ async function tocScreen() {
       });
       const fold = mini(`글 ${ids.length}개`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
       fold.setAttribute('aria-expanded', shown);
-      const actions = el('div', { class: 'group-actions' }, fold, mini('+ 하위 묶음', () => addGroup(g)));
-      // 자기 자신과 그 아래 묶음은 새 상위 묶음으로 선택할 수 없어요.
-      const targets = others.filter((x) => x !== parent && !tree.path(x).includes(g));
-      if (parent || targets.length) {
-        const to = el('select', { class: 'mini', 'aria-label': '상위 묶음 변경' },
-          el('option', { disabled: true, selected: true, value: '' }, '묶음 이동'),
-          ...(parent ? [el('option', { value: '/' }, '최상위로')] : []), ...options(targets));
-        to.addEventListener('change', () => {
-          const t = targets.find((x) => x.id === to.value);
-          if (!t && to.value !== '/') return;
-          moves.into(g, t);
-          document.getElementById(name.id).scrollIntoView({ block: 'nearest' });
-        });
-        actions.append(to);
-      }
+      const actions = el('div', { class: 'group-actions' }, fold);
       const group = el('div', { class: 'grp', 'data-group': g.id },
         el('div', { class: 'grow' }, grip('drag-group-' + g.id, g.title), name,
           mini('지우기', () => {
@@ -844,7 +829,7 @@ async function tocScreen() {
       }
       kids.push(group);
     }
-    kids.push(button('+ 묶음', () => addGroup(), 'btn add-root'), el('div', { class: 'savebar', hidden: true }));
+    kids.push(button('+ 묶음', addGroup, 'btn add-root'), el('div', { class: 'savebar', hidden: true }));
     const section = page(...kids);
     section.classList.add('toc-edit');
     moves.bind(section, tree);
