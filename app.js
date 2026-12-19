@@ -252,6 +252,8 @@ const menu = $('#menu');
 const rest = document.querySelectorAll('main, footer');
 const isOpen = () => root.classList.contains('menu-open');
 let clearFind = () => {};
+// 직접 펼친 묶음만 새로고침 전까지 기억해요. 현재 위치에 따라 열린 묶음은 따로 처리해요.
+const opened = new Set();
 const expandMenu = new WeakMap();
 const setOpen = (open) => {
   root.classList.toggle('menu-open', open);
@@ -306,21 +308,22 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   const { groups, docs } = state.site, admin = isAdmin();
   const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
   const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
-  const collapsed = new Set();
   function branch(g) {
     const link = el('a', { href: `#/g/${g.id}` }, g.title);
     const children = tree.children(g);
     if (!children.length) return el('li', {}, link);
-    const sub = el('ul', { hidden: collapsed.has(g.id) }, ...children.map(branch));
-    const toggle = act('', () => expand(sub.hidden), {
+    const sub = el('ul', { hidden: true }, ...children.map(branch));
+    const toggle = act('', () => {
+      if (sub.hidden) opened.add(g.id); else opened.delete(g.id);
+      expand(sub.hidden);
+    }, {
       class: 'branch-toggle', 'aria-label': `${g.title} 하위 묶음`, 'aria-expanded': !sub.hidden
     });
     function expand(open) {
       sub.hidden = !open;
-      if (open) collapsed.delete(g.id); else collapsed.add(g.id);
       toggle.setAttribute('aria-expanded', open);
     }
-    expandMenu.set(sub, expand);
+    expandMenu.set(sub, (current) => expand(current || opened.has(g.id)));
     return el('li', {}, el('div', { class: 'branch' }, link, toggle), sub);
   }
   const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: '글 찾기', 'aria-label': '글 찾기' });
@@ -391,11 +394,11 @@ function mark() {                                // 지금 보고 있는 묶음�
   const [, kind, id] = location.hash.split('/');
   const gid = kind === 'g' ? id : kind === 'd' ? groupOf(id)?.id : null;
   for (const a of menu.querySelectorAll('li a')) {
-    if (a.getAttribute('href') !== `#/g/${gid}`) { a.removeAttribute('aria-current'); continue; }
-    a.setAttribute('aria-current', 'page');
-    for (let sub = a.closest('ul'); sub; sub = sub.parentElement.closest('ul')) {
-      if (sub.hidden) expandMenu.get(sub)?.(true);
-    }
+    if (gid && a.getAttribute('href') === `#/g/${gid}`) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  for (const sub of menu.querySelectorAll('li > ul')) {
+    expandMenu.get(sub)?.(!!sub.querySelector('a[aria-current]'));
   }
 }
 
