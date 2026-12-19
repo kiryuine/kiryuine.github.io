@@ -117,44 +117,82 @@ export function tocMoves(work, open, touch) {
       const control = new AbortController(), opts = { signal: control.signal };
       let ids, ghost, frame, last = e, drop;
       const blocked = (g) => tree.path(g).includes(source);
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const lineSelector = '.grow, [data-doc]';
+      const key = (el) => el.querySelector('.grip').id;
+      let slots, startScroll, origin, lifted;
+      function lift() {
+        // 이동 중인 줄의 화면 위치가 아니라 처음 배치를 기준으로 판정해 경계에서 떨리지 않게 해요.
+        const lines = [...page.querySelectorAll(lineSelector)];
+        for (const line of lines) for (const animation of line.getAnimations()) animation.cancel();
+        startScroll = scrollY;
+        lifted = row || handle.closest('.grow');
+        origin = lifted.getBoundingClientRect();
+        const moving = new Set(ids);
+        slots = lines.map((el) => {
+          const group = groupOf(el), id = el.dataset.doc, rect = el.getBoundingClientRect();
+          return { el, group, id, rect, held: row ? moving.has(id) : blocked(group) };
+        });
+        slots.forEach((s, i) => {
+          s.size = (slots[i+1]?.rect.top ?? s.rect.bottom + 20) - s.rect.top;
+          if (s.held) s.el.classList.add('in-flight');
+        });
+        page.classList.add('reordering');
+        ghost = document.createElement('div');
+        ghost.className = 'toc-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        const title = document.createElement('span');
+        title.textContent = row ? work.docs[row.dataset.doc].title : source.title;
+        const count = document.createElement('small');
+        count.textContent = row ? (ids.length > 1 ? String(ids.length) : '') : `글 ${list(source).length}개`;
+        ghost.append(title, count);
+        ghost.style.width = origin.width + 'px';
+        ghost.style.height = origin.height + 'px';
+        page.append(ghost);
+      }
       function targetAt(x, y) {
         const hit = document.elementFromPoint(x, y);
-        if (!hit || !page.contains(hit)) return;
-        if (!row && status.contains(hit)) return { el: status, zone: 'inside', apply: () => moveGroup(source) };
-        // 묶음 사이의 여백에 놓을 때도 가까운 경계로 맞춰요.
-        let boxGroup = hit.closest('.grp');
-        if (hit === page && !row) {
-          let distance = 22;
-          for (const el of page.querySelectorAll('.grp')) {
-            if (blocked(groupOf(el))) continue;
-            const rect = el.getBoundingClientRect();
-            const gap = Math.min(Math.abs(y - rect.top), Math.abs(y - rect.bottom));
-            if (gap < distance) { distance = gap; boxGroup = el; }
-          }
+        if (!hit || !page.contains(hit) || hit.closest('.toc-status,.savebar')) return;
+        const pos = y + scrollY - startScroll;
+        if (pos < slots[0].rect.top) return;
+        let i = slots.findIndex((s) => pos >= s.rect.top && pos <= s.rect.bottom);
+        if (i < 0) {
+          // 줄 사이의 여백에서 가장 가까운 경계를 골라요.
+          let distance = 21;
+          slots.forEach((s, index) => {
+            if (s.held) return;
+            const gap = Math.min(Math.abs(pos-s.rect.top), Math.abs(pos-s.rect.bottom));
+            if (gap < distance) { i = index; distance = gap; }
+          });
         }
-        if (!boxGroup) return;
-        const g = groupOf(boxGroup);
-        const title = g.title.trim() || '새 묶음';
-        const header = boxGroup.querySelector('.grow');
-        const item = hit.closest('[data-doc]');
+        if (i < 0 || slots[i].held) return;
+        const { group: g, id, rect, el } = slots[i];
+        const fraction = (pos - rect.top) / rect.height;
+        const after = fraction > (rect.top > origin.top ? .42 : .58);
+        const zone = after ? 'after' : 'before';
         if (row) {
-          if (!item) return { el: header, zone: 'inside', label: title + ' 안으로', apply: () => moveDocs(ids, g) };
-          const ref = item.dataset.doc;
-          if (ids.includes(ref)) return;
-          const box = item.getBoundingClientRect(), after = y > box.top + box.height / 2;
-          return { el: item, zone: after ? 'after' : 'before', label: work.docs[ref].title + (after ? ' 뒤' : ' 앞'),
-            apply: () => moveDocs(ids, g, ref, after) };
+          if (!id) return { el, zone: 'inside', apply: () => moveDocs(ids, g) };
+          return { el, zone, index: i + Number(after), apply: () => moveDocs(ids, g, id, after) };
         }
-        if (blocked(g)) return;
-        const box = header.getBoundingClientRect();
-        const bottom = boxGroup.getBoundingClientRect().bottom;
-        if ((y >= box.top + box.height * .25 && y <= box.bottom - box.height * .25) ||
-            (y > box.bottom && y < bottom - 12)) {
-          return { el: header, zone: 'inside', label: title + ' 안으로', apply: () => moveGroup(source, g) };
+        // 손잡이를 따라 세로로 끌면 순서 변경, 이름 가운데로 끌면 하위 묶음으로 이동해요.
+        if (id || (x > rect.left + 40 && fraction >= .25 && fraction <= .75)) {
+          return { el: el.closest('.grp').querySelector('.grow'), zone: 'inside', apply: () => moveGroup(source, g) };
         }
-        const after = y > box.top + box.height / 2;
-        return { el: y > box.bottom ? boxGroup : header, zone: after ? 'after' : 'before', label: title + (after ? ' 뒤' : ' 앞'),
-          apply: () => moveGroup(source, tree.parent(g), g, after) };
+        let index = i;
+        if (after) {
+          index++;
+          while (index < slots.length && tree.path(slots[index].group).includes(g)) index++;
+        }
+        return { el, zone, index, apply: () => moveGroup(source, tree.parent(g), g, after) };
+      }
+      function makeRoom(index) {
+        const space = slots.reduce((n, s) => n + (s.held ? s.size : 0), 0);
+        let offset = 0;
+        slots.forEach((s, i) => {
+          if (i === index) offset += space;
+          if (s.held) offset -= s.size;
+          else s.el.style.transform = index != null && offset ? `translateY(${offset}px)` : '';
+        });
       }
       function preview() {
         const x = last.clientX, y = last.clientY;
@@ -162,36 +200,57 @@ export function tocMoves(work, open, touch) {
         if (drop?.el !== next?.el || drop?.zone !== next?.zone) {
           if (drop) delete drop.el.dataset.drop;
           if (next) next.el.dataset.drop = next.zone;
+          ghost.classList.toggle('nesting', next?.zone === 'inside');
+          makeRoom(next?.index);
         }
         drop = next;
-        const what = row ? (ids.length > 1 ? `글 ${ids.length}개` : work.docs[ids[0]].title) : source.title;
-        const label = drop?.label ? what + ' → ' + drop.label : what;
-        if (ghost.textContent !== label) ghost.textContent = label;
-        ghost.style.left = Math.max(6, Math.min(x + 14, innerWidth - ghost.offsetWidth - 6)) + 'px';
-        ghost.style.top = (y < 58 ? y + 16 : y - ghost.offsetHeight - 12) + 'px';
+        const left = Math.max(6, Math.min(innerWidth - origin.width - 6, origin.left + x - e.clientX));
+        const top = origin.top + y - e.clientY - (touchTap ? 24 : 4);
+        ghost.style.transform = `translate3d(${left}px,${top}px,0)`;
       }
       function scroll() {
         const y = last.clientY;
         const bar = page.querySelector('.savebar');
         const bottom = bar.hidden ? innerHeight : Math.min(innerHeight, bar.getBoundingClientRect().top);
         const delta = y < 66 ? -Math.min(18, (66 - y) / 3) : y > bottom - 52 ? Math.min(18, (y - bottom + 52) / 3) : 0;
-        if (delta && (drop?.el !== status || y < 24)) {
+        if (delta) {
           const old = scrollY;
           window.scrollBy(0, delta);
           if (scrollY !== old) preview();
         }
         frame = requestAnimationFrame(scroll);
       }
-      function stop() {
+      function stop(commit = false) {
         control.abort();
         cancelDrag = null;
         cancelAnimationFrame(frame);
         if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
         if (!ghost) return;
+        const positions = new Map();
+        if (!reduced) {
+          const floating = ghost.getBoundingClientRect();
+          for (const s of slots) positions.set(key(s.el), s.held ? floating : s.el.getBoundingClientRect());
+        }
         if (drop) delete drop.el.dataset.drop;
         ghost.remove();
-        page.classList.remove('moving-group', 'moving-doc');
-        for (const el of page.querySelectorAll('.in-flight')) el.classList.remove('in-flight');
+        page.classList.remove('reordering');
+        for (const s of slots) {
+          s.el.classList.remove('in-flight');
+          s.el.style.transform = '';
+        }
+        if (commit === true) drop?.apply();
+        if (reduced || !section.isConnected) return;
+        // 새로 그린 목록도 손을 놓기 직전의 위치에서 이어서 움직여요.
+        for (const line of section.querySelectorAll(lineSelector)) {
+          const from = positions.get(key(line));
+          if (!from) continue;
+          const to = line.getBoundingClientRect();
+          const dx = from.left - to.left, dy = from.top - to.top;
+          if (Math.abs(dx) + Math.abs(dy) < 1) continue;
+          const stacked = key(line) !== key(lifted) && from === positions.get(key(lifted));
+          line.animate([{ transform: `translate(${dx}px,${dy}px)`, opacity: stacked ? 0 : 1 }, { transform: 'none', opacity: 1 }],
+            { duration: 260, easing: 'cubic-bezier(.2,.84,.26,1.04)' });
+        }
       }
       cancelDrag = stop;
       handle.setPointerCapture(e.pointerId);
@@ -204,14 +263,8 @@ export function tocMoves(work, open, touch) {
           if (row) {
             if (!selected.has(row.dataset.doc)) select(row.dataset.doc, e);
             ids = picked(row.dataset.doc);
-            for (const el of rows()) if (ids.includes(el.dataset.doc)) el.classList.add('in-flight');
-          } else {
-            for (const el of page.querySelectorAll('.grp')) if (blocked(groupOf(el))) el.classList.add('in-flight');
           }
-          page.classList.add(row ? 'moving-doc' : 'moving-group');
-          ghost = document.createElement('div');
-          ghost.className = 'toc-ghost';
-          page.append(ghost);
+          lift();
           frame = requestAnimationFrame(scroll);
         }
         preview();
@@ -219,8 +272,7 @@ export function tocMoves(work, open, touch) {
       handle.addEventListener('pointerup', (ev) => {
         if (ev.pointerId !== e.pointerId) return;
         if (ghost) { last = ev; preview(); }
-        stop();
-        drop?.apply();
+        stop(true);
       }, opts);
       handle.addEventListener('lostpointercapture', stop, opts);
       handle.addEventListener('pointercancel', stop, opts);
