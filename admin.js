@@ -1,5 +1,6 @@
 // 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함, 지난 판.
 import { $, el, main, state, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, hrefOf } from './app.js';
+import { groupTree } from './groups.js';
 import { card, cardPath, shown } from './card.js';
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
@@ -735,11 +736,11 @@ async function tocScreen() {
   let changes = 0;
   const open = new Set(work.groups.length === 1 ? [work.groups[0].id] : []);     // 글은 묶음을 펼쳤을 때만 보여요
   const touch = () => { changes++; draw(); };
-  const move = (arr, i, d) => { [arr[i], arr[i + d]] = [arr[i + d], arr[i]]; };
   const mini = (label, fn, off) => { const b = button(label, fn, 'mini'); b.disabled = !!off; return b; };
 
   async function save(bar) {
     if (work.groups.some((g) => !g.title.trim())) return toast('묶음 이름을 적어 주세요.');
+    work.groups = groupTree(work.groups).order;
     for (const b of bar.querySelectorAll('button')) b.disabled = true;
     const ok = await run(async () => {
       const now = await read([SITE]);
@@ -751,39 +752,93 @@ async function tocScreen() {
     if (ok) tocScreen(); else draw();
   }
 
+  function addGroup(parent) {
+    const g = { id: newId('g'), title: '새 묶음', docs: [] };
+    if (parent) g.parent = parent.id;
+    work.groups.push(g);
+    touch();
+    const input = document.getElementById('name-' + g.id);
+    input.focus();
+    input.select();
+    input.scrollIntoView({ block: 'nearest' });
+  }
+
   function draw() {
+    const tree = groupTree(work.groups);
     const kids = [el('h1', {}, '목차')];
-    work.groups.forEach((g, gi) => {
-      const name = el('input', { type: 'text', value: g.title, maxLength: 40, 'aria-label': '묶음 이름' });
+    const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
+    function move(g, other) {
+      const a = work.groups.indexOf(g), b = work.groups.indexOf(other);
+      [work.groups[a], work.groups[b]] = [other, g];
+      touch();
+    }
+    for (const g of tree.order) {
+      const parent = tree.parent(g), siblings = tree.children(parent), gi = siblings.indexOf(g);
+      const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': '묶음 이름' });
       name.addEventListener('input', () => { g.title = name.value; changes++; drawBar(); });
+      name.addEventListener('change', () => {    // 이름을 고친 뒤 옮기기 목록에도 새 경로를 보여요
+        const titles = new Map(tree.order.map((x) => [x.id, tree.label(x)]));
+        for (const o of main.querySelectorAll('.grp option')) if (titles.has(o.value)) o.textContent = titles.get(o.value);
+      });
       g.docs = g.docs.filter((id) => work.docs[id]);
       const shown = open.has(g.id);
-      const others = work.groups.filter((x) => x !== g);
-      const ids = g.docs.filter((id) => !work.docs[id].hidden).sort((a, b) => work.docs[a].title.localeCompare(work.docs[b].title, 'ko', { numeric: true }));   // 숨긴 글은 보관함에만 보여요
+      const others = tree.order.filter((x) => x !== g);
+      const ids = g.docs.filter((id) => !work.docs[id].hidden).sort((a, b) => work.docs[a].title.localeCompare(work.docs[b].title, 'ko', { numeric: true }));
       const rows = !shown ? [] : ids.map((id) => {
         const d = work.docs[id];
-        const to = el('select', { class: 'mini', 'aria-label': '다른 묶음으로 옮기기' }, el('option', { value: '' }, '옮기기'), ...others.map((x) => el('option', { value: x.id }, x.title || '이름 없는 묶음')));
-        to.addEventListener('change', () => { const t = work.groups.find((x) => x.id === to.value); if (!t) return; g.docs.splice(g.docs.indexOf(id), 1); t.docs.push(id); touch(); });
+        const to = el('select', { class: 'mini', 'aria-label': '다른 묶음으로 옮기기' }, el('option', { value: '' }, '옮기기'), ...options(others));
+        to.addEventListener('change', () => {
+          const t = others.find((x) => x.id === to.value);
+          if (!t) return;
+          g.docs.splice(g.docs.indexOf(id), 1);
+          t.docs.push(id);
+          open.add(t.id);
+          touch();
+        });
         return el('li', {}, el('span', {}, d.title),
           ...(others.length ? [to] : []),
           mini('숨기기', () => { d.hidden = true; touch(); }));
       });
-      const fold = mini(`글 ${ids.length}개 · ${shown ? '접기' : '펼치기'}`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
+      const fold = mini(`글 ${ids.length}개`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
       fold.setAttribute('aria-expanded', shown);
-      kids.push(el('div', { class: 'grp' },
+      const actions = el('div', { class: 'group-actions' }, fold, mini('+ 하위 묶음', () => addGroup(g)));
+      // 자기 자신과 그 아래 묶음은 새 상위 묶음으로 선택할 수 없어요.
+      const targets = others.filter((x) => x !== parent && !tree.path(x).includes(g));
+      if (parent || targets.length) {
+        const to = el('select', { class: 'mini', 'aria-label': '상위 묶음 변경' },
+          el('option', { disabled: true, selected: true, value: '' }, '묶음 이동'),
+          ...(parent ? [el('option', { value: '/' }, '최상위로')] : []), ...options(targets));
+        to.addEventListener('change', () => {
+          if (to.value === '/') delete g.parent;
+          else if (targets.some((x) => x.id === to.value)) g.parent = to.value;
+          else return;
+          work.groups.splice(work.groups.indexOf(g), 1);
+          work.groups.push(g);
+          touch();
+          document.getElementById(name.id).scrollIntoView({ block: 'nearest' });
+        });
+        actions.append(to);
+      }
+      const group = el('div', { class: 'grp' },
         el('div', { class: 'grow' }, name,
-          mini('↑', () => { move(work.groups, gi, -1); touch(); }, !gi),
-          mini('↓', () => { move(work.groups, gi, 1); touch(); }, gi === work.groups.length - 1),
+          mini('↑', () => move(g, siblings[gi - 1]), !gi),
+          mini('↓', () => move(g, siblings[gi + 1]), gi === siblings.length - 1),
           mini('지우기', () => {
+            if (tree.children(g).length) return toast('하위 묶음을 먼저 옮기거나 지워 주세요.');
             if (ids.length) return toast('글이 남아 있는 묶음은 지울 수 없어요. 글을 먼저 옮겨 주세요.');
             if (g.docs.length && !others.length) return toast('보관함에 이 묶음의 글이 있어요. 마지막 묶음은 지울 수 없어요.');
-            others[0]?.docs.push(...g.docs);     // 보관함의 글은 다른 묶음으로 옮겨 둬요. 다시 보이게 하면 거기에 나와요
-            work.groups.splice(gi, 1); touch();
+            (parent || others[0])?.docs.push(...g.docs);
+            work.groups.splice(work.groups.indexOf(g), 1);
+            touch();
           })),
-        fold, ...(rows.length ? [el('ul', {}, ...rows)] : [])));
-    });
-    kids.push(button('+ 묶음', () => { work.groups.push({ id: newId('g'), title: '새 묶음', docs: [] }); touch(); const i = main.querySelectorAll('.grow input'); i[i.length - 1].select(); }),
-      el('div', { class: 'savebar', hidden: true }));
+        actions, ...(rows.length ? [el('ul', {}, ...rows)] : []));
+      if (parent) {
+        group.classList.add('nested');
+        group.style.setProperty('--depth', tree.path(parent).length);
+      }
+      kids.push(group);
+    }
+    kids.push(button('+ 묶음', () => addGroup()), el('div', { class: 'savebar', hidden: true }));
     page(...kids).classList.add('toc-edit');
     drawBar();
   }

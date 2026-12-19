@@ -35,13 +35,26 @@
 .mini:disabled { opacity: .25; cursor: default; }
 @media (hover: hover) { .mini:not(:disabled):hover { background: var(--soft); } }
 .grp { margin: 0 0 20px; }
-.grp > .mini { margin-left: -10px; }
+.toc-edit > .grp:first-of-type { margin-top: 22px; }
+.grp.nested { margin-left: min(calc((var(--depth) - 1) * 24px + 6px), 25%); padding-left: 16px; border-left: 1px solid var(--line); }
+.group-actions { display: flex; flex-wrap: wrap; align-items: center; margin: 2px -8px 0; }
+.group-actions .mini { padding-inline: 8px; }
+.group-actions button[aria-expanded]:not(:disabled)::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 3px 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.group-actions button[aria-expanded=true]::after { transform: translateY(3px) rotate(225deg); }
+.group-actions select.mini { margin-left: auto; }
+@media (max-width: 520px) {
+  .grp.nested { margin-left: min(calc((var(--depth) - 1) * 14px + 3px), 14%); padding-left: 10px; }
+  .grp .mini { padding-inline: 6px; }
+  .grow input[type=text] { padding-inline: 7px; margin-right: 0; }
+  .group-actions { margin-inline: -6px; }
+}
 select.mini { max-width: 92px; text-overflow: ellipsis; background-color: var(--bg); }   /* 펼친 목록도 어두운 화면을 따라가게 */
 .grow, .grp li, .rows li { display: flex; align-items: center; gap: 2px; }
-.grow input { flex: 1; min-width: 0; margin-right: 6px; font-weight: 600; }
+.grow input { flex: 1; min-width: 0; margin-right: 6px; font-weight: 600; scroll-margin-block: 16px 100px; }
+.grow input:not(:focus) { text-overflow: ellipsis; }
 .grp ul, .rows { margin: 8px 0 0; padding: 0; list-style: none; }
 .grp li, .rows li { min-height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
-.grp li span, .rows li > :first-child { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; }
+.grp li span, .rows li > :first-child { flex: 1; min-width: 0; padding: 8px 0; color: inherit; word-break: keep-all; overflow-wrap: anywhere; }
 .rows li > :first-child { align-self: stretch; display: flex; flex-direction: column; justify-content: center; text-decoration: none; }   /* 제목 링크가 줄 높이(48px)를 다 차지해요. 밑줄은 읽기 화면 목록처럼 가리킬 때만 */
 @media (hover: hover) { .rows li > a:first-child:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .rows small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }

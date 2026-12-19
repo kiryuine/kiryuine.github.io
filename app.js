@@ -1,5 +1,7 @@
 // 읽기 화면 · 메뉴 · 길 찾기. 글쓰기와 관리(admin.js)는 필요할 때만 불러와요.
 
+import { groupTree } from './groups.js';
+
 export const $ = (s, root = document) => root.querySelector(s);
 export const main = $('main');
 export const state = { site: { groups: [], docs: {} }, admin: null };
@@ -250,6 +252,7 @@ const menu = $('#menu');
 const rest = document.querySelectorAll('main, footer');
 const isOpen = () => root.classList.contains('menu-open');
 let clearFind = () => {};
+const expandMenu = new WeakMap();
 const setOpen = (open) => {
   root.classList.toggle('menu-open', open);
   btn.setAttribute('aria-expanded', open);
@@ -260,7 +263,7 @@ const setOpen = (open) => {
 };
 btn.addEventListener('click', () => setOpen(!isOpen()));
 $('.backdrop').addEventListener('click', () => setOpen(false));
-menu.addEventListener('click', (e) => { if (e.target.closest('a, button')) setOpen(false); });
+menu.addEventListener('click', (e) => { if (e.target.closest('a, .tools button')) setOpen(false); });
 document.addEventListener('keydown', (e) => {
   if (!isOpen()) return;
   if (e.key === 'Escape') { setOpen(false); btn.focus(); return; }
@@ -302,16 +305,34 @@ function snip([s, low], w) {                     // 본문에서 찾은 낱말 �
 export function drawMenu() {                    // 메뉴에는 묶음만. 글은 묶음 화면에서 고르거나 찾기로 바로 가요
   const { groups, docs } = state.site, admin = isAdmin();
   const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
+  const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
+  const collapsed = new Set();
+  function branch(g) {
+    const link = el('a', { href: `#/g/${g.id}` }, g.title);
+    const children = tree.children(g);
+    if (!children.length) return el('li', {}, link);
+    const sub = el('ul', { hidden: collapsed.has(g.id) }, ...children.map(branch));
+    const toggle = act('', () => expand(sub.hidden), {
+      class: 'branch-toggle', 'aria-label': `${g.title} 하위 묶음`, 'aria-expanded': !sub.hidden
+    });
+    function expand(open) {
+      sub.hidden = !open;
+      if (open) collapsed.delete(g.id); else collapsed.add(g.id);
+      toggle.setAttribute('aria-expanded', open);
+    }
+    expandMenu.set(sub, expand);
+    return el('li', {}, el('div', { class: 'branch' }, link, toggle), sub);
+  }
   const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: '글 찾기', 'aria-label': '글 찾기' });
   const list = el('ul');
   const draw = () => {
     const words = fold(find.value).split(/\s+/).filter(Boolean);
     if (!words.length) {
-      list.replaceChildren(...groups.filter((g) => admin || g.docs.some(seen)).map((g) => el('li', {}, el('a', { href: `#/g/${g.id}` }, g.title))));
+      list.replaceChildren(...tree.children().map(branch));
       return mark();
     }
     const where = new Map(), titled = [], inBody = new Map();   // 제목에 낱말이 다 있는 글이 먼저, 본문에서 찾은 글은 그다음
-    for (const g of groups) for (const id of g.docs) if (seen(id)) where.set(id, g.title);
+    for (const g of groups) for (const id of g.docs) if (seen(id)) where.set(id, tree.label(g));
     for (const id of where.keys()) {
       const t = fold(docs[id].title), w = words.find((x) => !t.includes(x)), b = bodies.get(id);   // w: 제목에 없는 첫 낱말
       if (!w) titled.push(id);
@@ -359,7 +380,13 @@ const groupOf = (id) => state.site.groups.find((g) => g.docs.includes(id));
 function mark() {                                // 지금 보고 있는 묶음을 굵게
   const [, kind, id] = location.hash.split('/');
   const gid = kind === 'g' ? id : kind === 'd' ? groupOf(id)?.id : null;
-  for (const a of menu.querySelectorAll('li a')) { if (a.getAttribute('href') === `#/g/${gid}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  for (const a of menu.querySelectorAll('li a')) {
+    if (a.getAttribute('href') !== `#/g/${gid}`) { a.removeAttribute('aria-current'); continue; }
+    a.setAttribute('aria-current', 'page');
+    for (let sub = a.closest('ul'); sub; sub = sub.parentElement.closest('ul')) {
+      if (sub.hidden) expandMenu.get(sub)?.(true);
+    }
+  }
 }
 
 /* ── 화면 ── */
@@ -373,12 +400,23 @@ function showHome() {
   scrollTo(0, 0);
 }
 
+function crumbs(path) {
+  if (!path.length) return [];
+  const links = path.map((g) => el('a', { class: 'crumb', href: `#/g/${g.id}` }, g.title));
+  return [el('nav', { class: 'crumbs', 'aria-label': '상위 묶음' }, ...links)];
+}
+
 function showGroup(gid) {
   const { groups, docs } = state.site, admin = isAdmin();
-  const g = groups.find((x) => x.id === gid);
-  const ids = g ? sortIds(g.docs.filter((id) => docs[id] && !docs[id].hidden)) : [];   // 숨긴 글은 보관함에만 보여요
-  if (!g || (!ids.length && !admin)) return message('없는 묶음이에요.');
-  const meta = el('p', { class: 'meta' }, el('span', {}, `글 ${ids.length}개`));
+  const seen = (id) => docs[id] && !docs[id].hidden;
+  const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
+  const g = tree.order.find((x) => x.id === gid);
+  if (!g) return message('없는 묶음이에요.');
+  const ids = sortIds(g.docs.filter(seen)), children = tree.children(g);
+  const count = [];
+  if (children.length) count.push(`하위 묶음 ${children.length}개`);
+  if (ids.length || !children.length) count.push(`글 ${ids.length}개`);
+  const meta = el('p', { class: 'meta' }, el('span', {}, count.join(' · ')));
   if (ids.length > 1) {
     const order = el('span', { class: 'order' });
     for (const [label, v] of [['가나다순', false], ['최신순', true]]) {
@@ -389,8 +427,10 @@ function showGroup(gid) {
     meta.append(order);
   }
   if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, '글쓰기'));
-  const rows = ids.map((id) => row(id, docs[id].updated));
-  main.replaceChildren(el('section', { class: 'page' }, el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
+  const rows = children.map((child) => el('li', {}, el('a', { class: 'subgroup', href: `#/g/${child.id}` },
+    el('span', {}, child.title), el('small', {}, '하위 묶음'))));
+  rows.push(...ids.map((id) => row(id, docs[id].updated)));
+  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
 }
@@ -445,8 +485,8 @@ async function showDoc(id, anchor, seq) {
     meta.append(el('a', { href: `#/e/${id}` }, '편집'), ...(d.link ? [] : [el('a', { href: `#/h/${id}` }, '지난 판')]), hide);   // 지난 판: 본문이 있는 글만
   }
   const g = groupOf(id);
-  const crumb = d.hidden ? el('a', { class: 'crumb', href: '#/box' }, '보관함') : g && el('a', { class: 'crumb', href: `#/g/${g.id}` }, g.title);
-  const page = el('article', { class: 'page' }, ...(crumb ? [crumb] : []), el('h1', {}, d.title), meta);
+  const trail = d.hidden ? [el('a', { class: 'crumb', href: '#/box' }, '보관함')] : crumbs(groupTree(state.site.groups).path(g));
+  const page = el('article', { class: 'page' }, ...trail, el('h1', {}, d.title), meta);
   const toc = outline(body, `#/d/${id}`);
   if (toc) page.append(toc);
   headLinks(body, id);                           // 목차를 만든 뒤에 붙여야 목차 글자에 #이 섞이지 않아요

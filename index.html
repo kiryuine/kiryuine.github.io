@@ -46,6 +46,14 @@
   .menu .find { box-sizing: border-box; width: 100%; margin: 0 0 16px; border-color: transparent; background: var(--soft); }
   .menu li a { display: block; padding: 10px 0; font-size: 16px; line-height: 1.4; word-break: keep-all; }
   .menu li a[aria-current] { font-weight: 600; }
+  .menu li a { overflow-wrap: anywhere; }
+  .menu li ul { margin-left: 4px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .menu ul ul ul ul ul ul { margin-left: 0; padding-left: 3px; }
+  .branch { display: flex; align-items: center; }
+  .branch a { flex: 1; min-width: 0; }
+  .branch-toggle { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--dim); cursor: pointer; }
+  .branch-toggle::before, .subgroup small::after { content: ""; display: inline-block; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+  .branch-toggle[aria-expanded=true]::before { transform: translateY(-2px) rotate(45deg); }
   .menu li a small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--dim); }
   .menu li a small.snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }   /* 본문에서 찾은 줄: 두 줄까지 */
   .menu mark { background: none; color: var(--text); font-weight: 600; }
@@ -69,7 +77,12 @@
   .meta button:disabled { opacity: .4; cursor: default; }
   .crumb { display: inline-block; position: relative; margin-top: 12px; font-size: 14px; color: var(--dim); text-decoration: none; }
   .crumb::after { content: ""; position: absolute; inset: -16px -8px -8px; }   /* 누르는 자리 40px 넘게. 아래 제목 글자에는 닿지 않아요 */
-  .crumb + h1 { margin-top: 4px; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 24px; }
+  .crumbs .crumb { overflow-wrap: anywhere; }
+  .crumbs .crumb + .crumb::before { content: "›"; position: absolute; left: -15px; }
+  .crumb + h1, .crumbs + h1 { margin-top: 4px; }
+  .subgroup span { font-weight: 600; overflow-wrap: anywhere; }
+  .subgroup small::after { margin: 0 3px 1px 8px; }
   .list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
   .list a { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; font-size: 16px; line-height: 1.5; word-break: keep-all; }
   .list span { flex: 1; min-width: 0; }
