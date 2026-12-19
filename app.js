@@ -369,10 +369,6 @@ const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', 
 
 function showHome() {
   main.replaceChildren();
-  if (isAdmin()) {
-    const write = el('p', { class: 'meta' }, el('a', { href: '#/new/' }, '글쓰기'));
-    main.append(el('div', { class: 'page' }, write));
-  }
   document.title = 'kiryuine';
   scrollTo(0, 0);
 }
