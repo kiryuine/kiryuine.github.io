@@ -3,16 +3,23 @@
   {
    "id": "g1",
    "title": "TEAMBUTFIT",
+   "docs": []
+  },
+  {
+   "id": "gmxusvh9h",
+   "title": "팀버핏 표준운영절차",
    "docs": [
-    "uniform",
-    "music",
+    "equipment",
     "supplies",
-    "voc",
-    "vm",
-    "repair",
+    "music",
+    "uniform",
     "room",
-    "equipment"
-   ]
+    "repair",
+    "vm",
+    "voc"
+   ],
+   "parent": "g1",
+   "manualOrder": true
   },
   {
    "id": "gmxkoocb3",
@@ -20,11 +27,6 @@
    "docs": [
     "sop"
    ]
-  },
-  {
-   "id": "gmxusvh9h",
-   "title": "팀버핏 표준운영절차",
-   "docs": []
   }
  ],
  "docs": {
