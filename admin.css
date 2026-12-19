@@ -40,7 +40,7 @@
 .group-actions { display: flex; flex-wrap: wrap; align-items: center; margin: 2px -8px 0; }
 .group-actions .mini { padding-inline: 8px; }
 .group-actions button[aria-expanded]:not(:disabled)::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 3px 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
-.group-actions button[aria-expanded=true]::after { transform: translateY(3px) rotate(225deg); }
+.group-actions button[aria-expanded=true]:not(:disabled)::after { transform: translateY(3px) rotate(225deg); }
 .group-actions select.mini { margin-left: auto; }
 @media (max-width: 520px) {
   .grp.nested { margin-left: min(calc((var(--depth) - 1) * 14px + 3px), 14%); padding-left: 10px; }
