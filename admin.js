@@ -777,7 +777,6 @@ async function tocScreen() {
     const tree = groupTree(work.groups);
     const status = el('div', { class: 'toc-status' },
       el('span', { class: 'drag-hint' }, '손잡이를 끌어 이동'),
-      el('span', { class: 'keys' }, 'Shift 범위 선택 · ⌘ 개별 선택'),
       el('span', { class: 'taps' }, '제목을 탭해 여러 글 선택'),
       el('output', { 'aria-live': 'polite' }),
       el('button', { type: 'button', class: 'mini' }, '선택 해제'),
@@ -786,10 +785,11 @@ async function tocScreen() {
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {
       const parent = tree.parent(g);
+      const handle = grip('drag-group-' + g.id, g.title);
       const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': '묶음 이름' });
       name.addEventListener('input', () => { g.title = name.value; changes++; drawBar(); });
       name.addEventListener('change', () => {    // 이름을 고친 뒤 옮기기 목록에도 새 경로를 보여요
-        name.previousElementSibling.setAttribute('aria-label', g.title + ' 이동');
+        handle.setAttribute('aria-label', g.title + ' 이동');
         const titles = new Map(tree.order.map((x) => [x.id, tree.label(x)]));
         for (const o of main.querySelectorAll('.grp option')) if (titles.has(o.value)) o.textContent = titles.get(o.value);
       });
@@ -811,9 +811,9 @@ async function tocScreen() {
       });
       const fold = mini(`글 ${ids.length}개`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
       fold.setAttribute('aria-expanded', shown);
-      const actions = el('div', { class: 'group-actions' }, fold);
+      const field = el('div', { class: 'group-actions' }, name, fold);
       const group = el('div', { class: 'grp', 'data-group': g.id },
-        el('div', { class: 'grow' }, grip('drag-group-' + g.id, g.title), name,
+        el('div', { class: 'grow' }, handle, field,
           mini('지우기', () => {
             if (tree.children(g).length) return toast('하위 묶음을 먼저 옮기거나 지워 주세요.');
             if (ids.length) return toast('글이 남아 있는 묶음은 지울 수 없어요. 글을 먼저 옮겨 주세요.');
@@ -822,7 +822,7 @@ async function tocScreen() {
             work.groups.splice(work.groups.indexOf(g), 1);
             touch();
           })),
-        actions, ...(rows.length ? [el('ul', {}, ...rows)] : []));
+        ...(rows.length ? [el('ul', {}, ...rows)] : []));
       if (parent) {
         group.classList.add('nested');
         group.style.setProperty('--depth', tree.path(parent).length);

@@ -37,19 +37,19 @@
 .grp { margin: 0 0 20px; }
 
 .grp.nested { margin-left: min(calc((var(--depth) - 1) * 24px + 6px), 25%); padding-left: 16px; border-left: 1px solid var(--line); }
-.group-actions { display: flex; flex-wrap: wrap; align-items: center; margin: 2px -8px 0; }
-.group-actions .mini { padding-inline: 8px; }
+.group-actions { display: flex; flex: 1; min-width: 0; align-items: center; border: 1px solid var(--line); border-radius: 10px; margin-right: 6px; }
+.group-actions input[type=text] { min-width: 0; flex: 1; border: 0; background: transparent; font-weight: 600; scroll-margin-block: 16px 100px; }
+.group-actions .mini { padding-inline: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .group-actions button[aria-expanded]:not(:disabled)::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 3px 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .group-actions button[aria-expanded=true]:not(:disabled)::after { transform: translateY(3px) rotate(225deg); }
 @media (max-width: 520px) {
   .grp.nested { margin-left: min(calc((var(--depth) - 1) * 14px + 3px), 14%); padding-left: 10px; }
   .grp .mini { padding-inline: 6px; }
-  .grow input[type=text] { padding-inline: 7px; margin-right: 0; }
-  .group-actions { margin-inline: -6px; }
+  .grow input[type=text] { padding-inline: 7px 2px; }
+  .group-actions { margin-right: 0; }
 }
 select.mini { max-width: 92px; text-overflow: ellipsis; background-color: var(--bg); }   /* 펼친 목록도 어두운 화면을 따라가게 */
 .grow, .grp li, .rows li { display: flex; align-items: center; gap: 2px; }
-.grow input { flex: 1; min-width: 0; margin-right: 6px; font-weight: 600; scroll-margin-block: 16px 100px; }
 .grow input:not(:focus) { text-overflow: ellipsis; }
 .grp ul, .rows { margin: 8px 0 0; padding: 0; list-style: none; }
 .grp li, .rows li { min-height: 48px; border-bottom: 1px solid var(--line); font-size: 16px; }
@@ -97,7 +97,6 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
   .grp li:not(.selected):hover { background: var(--soft); }
 }
 @media (pointer: coarse) {
-  .toc-status .keys { display: none; }
   .toc-status .taps { display: inline; }
   .grip { width: 40px; }
 }
@@ -114,7 +113,7 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .in-flight { opacity: .43; }
 .toc-ghost { position: fixed; z-index: 50; pointer-events: none; max-width: min(390px, 80vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 20px; padding: 8px 14px; background: var(--text); color: var(--bg); border-radius: 9px; box-shadow: 0 3px 16px #0002; }
 .toc-edit [data-drop=inside] { border-radius: 8px; outline: 2px solid var(--pick); background: var(--tint); }
-.grow[data-drop=inside] input { border-color: transparent; background: transparent; }
+.grow[data-drop=inside] .group-actions { border-color: transparent; }
 .toc-edit [data-drop]:not([data-drop=inside]) { position: relative; }
 .toc-edit [data-drop]:not([data-drop=inside])::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--pick); border-radius: 3px; pointer-events: none; }
 .toc-edit [data-drop=before]::after { top: -2px; }
