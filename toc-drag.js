@@ -86,7 +86,7 @@ export function tocMoves(work, open, touch) {
     if (!current.has(anchor)) anchor = null;
     paint();
     const status = page.querySelector('.toc-status');
-    status.querySelector('button').addEventListener('click', clear);
+    status.querySelector('.mini').addEventListener('click', clear);
     let suppress = false, touchTap = false;
     page.addEventListener('click', (e) => {
       const row = e.target.closest('[data-doc]');
@@ -120,8 +120,7 @@ export function tocMoves(work, open, touch) {
       function targetAt(x, y) {
         const hit = document.elementFromPoint(x, y);
         if (!hit || !page.contains(hit)) return;
-        const root = hit.closest('.toc-status,.add-root');
-        if (root && !row) return { el: root, zone: 'inside', label: '최상위 맨 아래', apply: () => moveGroup(source) };
+        if (!row && status.contains(hit)) return { el: status, zone: 'inside', apply: () => moveGroup(source) };
         // 묶음 사이의 여백에 놓을 때도 가까운 경계로 맞춰요.
         let boxGroup = hit.closest('.grp');
         if (hit === page && !row) {
@@ -166,7 +165,7 @@ export function tocMoves(work, open, touch) {
         }
         drop = next;
         const what = row ? (ids.length > 1 ? `글 ${ids.length}개` : work.docs[ids[0]].title) : source.title;
-        const label = drop ? what + ' → ' + drop.label : what;
+        const label = drop?.label ? what + ' → ' + drop.label : what;
         if (ghost.textContent !== label) ghost.textContent = label;
         ghost.style.left = Math.max(6, Math.min(x + 14, innerWidth - ghost.offsetWidth - 6)) + 'px';
         ghost.style.top = (y < 58 ? y + 16 : y - ghost.offsetHeight - 12) + 'px';

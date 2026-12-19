@@ -775,13 +775,14 @@ async function tocScreen() {
 
   function draw() {
     const tree = groupTree(work.groups);
+    const add = button('+', addGroup, 'add-root');
+    add.title = '묶음 추가';
+    add.setAttribute('aria-label', add.title);
     const status = el('div', { class: 'toc-status' },
-      el('span', { class: 'drag-hint' }, '손잡이를 끌어 이동'),
-      el('span', { class: 'taps' }, '제목을 탭해 여러 글 선택'),
+      el('h1', {}, '목차'),
       el('output', { 'aria-live': 'polite' }),
-      el('button', { type: 'button', class: 'mini' }, '선택 해제'),
-      el('span', { class: 'root-hint' }, '여기에 놓으면 최상위로 이동'));
-    const kids = [el('h1', {}, '목차'), status];
+      el('button', { type: 'button', class: 'mini' }, '선택 해제'), add);
+    const kids = [status];
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {
       const parent = tree.parent(g);
@@ -829,10 +830,7 @@ async function tocScreen() {
       }
       kids.push(group);
     }
-    const add = button('+', addGroup, 'btn add-root');
-    add.title = '묶음 추가';
-    add.setAttribute('aria-label', add.title);
-    kids.push(add, el('div', { class: 'savebar', hidden: true }));
+    kids.push(el('div', { class: 'savebar', hidden: true }));
     const section = page(...kids);
     section.classList.add('toc-edit');
     moves.bind(section, tree);
