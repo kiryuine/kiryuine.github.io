@@ -2,14 +2,14 @@
  "groups": [
   {
    "id": "g1",
-   "title": "Teambutfit",
+   "title": "팀버핏",
    "docs": [
     "dmxvbauak"
    ]
   },
   {
    "id": "gmxkoocb3",
-   "title": "Presentation",
+   "title": "프레젠테이션",
    "docs": [
     "sop"
    ],
@@ -17,7 +17,7 @@
   },
   {
    "id": "gmxusvh9h",
-   "title": "Teambutfit SOP",
+   "title": "팀버핏 SOP",
    "docs": [
     "equipment",
     "supplies",
@@ -33,9 +33,14 @@
   },
   {
    "id": "gmxvar70h",
-   "title": "Discarded",
+   "title": "폐기",
    "docs": [],
    "parent": "g1"
+  },
+  {
+   "id": "gmxvtstdg",
+   "title": "버핏그라운드 시뮬레이터",
+   "docs": []
   }
  ],
  "docs": {
