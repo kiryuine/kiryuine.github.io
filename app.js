@@ -536,7 +536,8 @@ function showGroup(gid) {
   }
   if (admin) controls.append(el('a', { href: `#/new/${g.id}` }, 'Write here'));
   if (controls.childElementCount) meta.append(controls);
-  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, list.childElementCount ? list : el('p', { class: 'note' }, 'No posts yet.')));
+  const heading = admin ? state.admin.categoryHeading(g) : el('h1', {}, g.title);
+  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), heading, meta, list.childElementCount ? list : el('p', { class: 'note' }, 'No posts yet.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
 }

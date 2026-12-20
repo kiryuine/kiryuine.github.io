@@ -1094,6 +1094,66 @@ async function savePublic({ id, gid, title, html, base }, root, fromPrivate = nu
 
 /* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 비공개 전환 ── */
 
+export function categoryHeading(group) {
+  const name = button(group.title, edit, 'category-name');
+  name.title = 'Rename category';
+  const heading = el('h1', { class: 'category-heading' }, name);
+
+  function edit() {
+    if (!on()) return route();
+    const input = el('input', { type: 'text', value: group.title, maxLength: 40,
+      'aria-label': 'Category name', enterKeyHint: 'done', autocomplete: 'off' });
+    const icon = (label, path, fn) => {
+      const b = withIcon(button('', fn, 'post-icon'), path);
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      return b;
+    };
+    const cancel = () => {
+      heading.removeEventListener('keydown', keys);
+      heading.replaceChildren(name);
+      name.focus();
+    };
+    async function save() {
+      if (heading.inert) return;
+      const title = input.value.trim();
+      if (!title) { input.focus(); return toast('Enter a category name.'); }
+      if (title === group.title) return cancel();
+      heading.inert = true;
+      const ok = await run(async () => {
+        // Merge only this name into the latest menu, preserving moves and new posts.
+        const r = await read([SITE]);
+        const site = parseSite(r.files[0]);
+        const current = site.groups.find(g => g.id === group.id);
+        if (!current || (current.title !== group.title && current.title !== title)) {
+          throw fail('stale', 'This category changed elsewhere. Reload before renaming it.');
+        }
+        if (current.title !== title) {
+          current.title = title;
+          await commit('Rename category', [siteFile(site)], [], r.head);
+        }
+        if (on()) setSite(site);
+      }, 'Category renamed.');
+      heading.inert = false;
+      if (!heading.isConnected) return;
+      if (!ok) return input.focus();
+      await route();
+      $('.category-name', main)?.focus({ preventScroll: true });
+    }
+    heading.replaceChildren(input, icon('Cancel', 'M6 6l12 12M18 6 6 18', cancel),
+      icon('Save', 'M4 12l5 5L20 6', save));
+    heading.addEventListener('keydown', keys);
+    function keys(e) {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape') { e.preventDefault(); cancel(); }
+      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); save(); }
+    }
+    input.focus();
+    input.select();
+  }
+  return heading;
+}
+
 async function tocScreen() {
   const at = location.hash;
   if (active) await leave();
