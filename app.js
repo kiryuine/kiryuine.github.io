@@ -197,7 +197,25 @@ export function outline(body, base) {            // base 가 있으면 주소도
     if (h.tagName === 'H2' || !top.lastElementChild) { top.append(li); sub = null; }
     else { if (!sub) { sub = el('ol'); top.lastElementChild.append(sub); } sub.append(li); }
   }
-  return el('nav', { class: 'toc', 'aria-label': 'Contents' }, el('p', {}, 'Contents'), top);
+  const nav = el('nav', { class: 'toc', 'aria-label': 'Contents' });
+  if (titled.length < 5 || body.contentEditable === 'true') {
+    nav.append(el('p', {}, 'Contents'), top);
+    return nav;
+  }
+  // Keep the text searchable and the disclosure keyboard-accessible with native details.
+  const compact = matchMedia('screen and (max-width: 600px)');
+  let small = compact.matches;
+  const details = el('details', { open: !small }, el('summary', {}, 'Contents'), top);
+  nav.classList.add('foldable');
+  nav.append(details);
+  const resize = new ResizeObserver(() => {
+    if (!nav.isConnected) return resize.disconnect();
+    if (small === compact.matches) return;
+    small = compact.matches;
+    details.open = !small;
+  });
+  resize.observe(nav);
+  return nav;
 }
 
 /* ── 알림: 토스트 하나, 막는 팝업 하나 ── */
@@ -286,7 +304,7 @@ let findAgain = () => {}, fetching = 0;         // fetching: 본문을 받는 �
 export function setBody(id, s) { tried.add(id); bodies.set(id, pair(s)); }   // 이 탭에서 저장 · 되돌린 본문: 배포되기 전에도 바로 찾아져요
 async function loadBodies() {                    // 묶음에 있고 숨기지 않은 글만. 프레젠테이션은 본문 파일이 없어요
   const { groups, docs } = state.site;
-  const ids = [...new Set(groups.flatMap((g) => g.docs))].filter((id) => docs[id] && !docs[id].hidden && !docs[id].link && !tried.has(id));
+  const ids = [...new Set(groups.flatMap((g) => g.docs))].filter((id) => docs[id] && !docs[id].hidden && !docs[id].link && !docs[id].locked && !tried.has(id));
   if (!ids.length) return;
   for (const id of ids) tried.add(id);
   fetching++;
@@ -382,10 +400,10 @@ export function drawMenu() {
     for (const id of where.keys()) {
       const t = fold(docs[id].title), w = words.find((x) => !t.includes(x)), b = bodies.get(id);   // w: 제목에 없는 첫 낱말
       if (!w) titled.push(id);
-      else if (b && words.every((x) => t.includes(x) || b[1].includes(x))) inBody.set(id, w);
+      else if (!docs[id].locked && b && words.every((x) => t.includes(x) || b[1].includes(x))) inBody.set(id, w);
     }
     const ids = [...sortIds(titled), ...sortIds([...inBody.keys()])];
-    list.replaceChildren(...ids.slice(0, MAX_HITS).map((id, i) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title,
+    list.replaceChildren(...ids.slice(0, MAX_HITS).map((id, i) => el('li', {}, el('a', { href: hrefOf(id) }, postTitle(docs[id]),
       i < titled.length ? el('small', {}, where.get(id)) : snip(bodies.get(id), inBody.get(id))))));
     if (!ids.length) list.append(el('li', { class: 'none' }, fetching ? 'Searching…' : 'No posts found.'));
     else if (ids.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${ids.length - MAX_HITS} more. Refine your search.`));
@@ -407,7 +425,7 @@ export function drawMenu() {
     withIcon(act('Log out', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
   );
   else tools.append(el('a', { href: '#/login' }, 'Log in'));
-  menu.replaceChildren(find, list, tools);
+  menu.replaceChildren(find, list, tools, $('#visits'));
   draw();
 }
 const MAX_HITS = 30;
@@ -456,7 +474,7 @@ function mark() {                                // 현재 카테고리를 표�
 /* ── 화면 ── */
 
 export function message(msg) { main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg))); }
-const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, state.site.docs[id].title), ...(date ? [el('small', {}, date)] : [])));
+const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, postTitle(state.site.docs[id]), ...(date ? [el('small', {}, date)] : [])));
 
 function problem(msg, retry = false) {
   document.title = `${msg} · kiryuine`;
@@ -497,23 +515,28 @@ function showGroup(gid) {
   const count = [];
   if (children.length) count.push(`${children.length} ${children.length === 1 ? 'subcategory' : 'subcategories'}`);
   count.push(postCount(counts.get(g)));
-  const meta = el('p', { class: 'meta' }, el('span', {}, count.join(' · ')));
+  const meta = el('div', { class: 'meta group-meta' }, el('span', {}, count.join(' · ')));
+  const controls = el('div', { class: 'group-controls' });
+  const subgroups = children.map((child) => el('li', {}, el('a', { class: 'subgroup', href: `#/g/${child.id}` },
+    el('span', {}, child.title), el('small', {}, postCount(counts.get(child))))));
+  const list = el('ul', { class: 'list' });
+  const showRows = posts => list.replaceChildren(...subgroups, ...posts.map(id => row(id, written(docs[id]))));
+  showRows(ids);
   if (ids.length > 1) {
-    const order = el('span', { class: 'order' });
     const key = sortKey(g), choices = [['A–Z', 'name'], ['Newest', 'new']];
     if (g.manualOrder) choices.unshift(['Menu order', 'toc']);
-    for (const [label, v] of choices) {
-      const b = el('button', { type: 'button', 'aria-pressed': String(orders[key] === v) }, label);
-      b.addEventListener('click', () => { if (orders[key] !== v) { setOrder(key, v); showGroup(gid); $('.order [aria-pressed="true"]')?.focus(); } });   // 다시 그려도 누른 단추에 머물러요 (키보드)
-      order.append(b);
-    }
-    meta.append(order);
+    const order = el('select', { 'aria-label': 'Sort posts' },
+      ...choices.map(([label, value]) => el('option', { value }, label)));
+    order.value = orders[key];
+    order.addEventListener('change', () => {
+      setOrder(key, order.value);
+      showRows(groupIds(g));
+    });
+    controls.append(el('span', { class: 'order' }, order));
   }
-  if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, 'Write'));
-  const rows = children.map((child) => el('li', {}, el('a', { class: 'subgroup', href: `#/g/${child.id}` },
-    el('span', {}, child.title), el('small', {}, postCount(counts.get(child))))));
-  rows.push(...ids.map((id) => row(id, written(docs[id]))));
-  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, 'No posts yet.')));
+  if (admin) controls.append(el('a', { href: `#/new/${g.id}` }, 'Write here'));
+  if (controls.childElementCount) meta.append(controls);
+  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, list.childElementCount ? list : el('p', { class: 'note' }, 'No posts yet.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
 }
@@ -547,7 +570,7 @@ function prevNext(id) {                          // 같은 묶음의 앞뒤 글:
   const ids = g && !docs[id].hidden ? groupIds(g) : [];
   const i = ids.indexOf(id);
   if (i < 0 || ids.length < 2) return null;
-  const side = (x, label, cls) => x && el('a', { class: cls, href: hrefOf(x) }, el('small', {}, label), el('span', {}, docs[x].title));
+  const side = (x, label, cls) => x && el('a', { class: cls, href: hrefOf(x) }, el('small', {}, label), postTitle(docs[x]));
   return el('nav', { class: 'pn', 'aria-label': 'Post navigation' }, ...[side(ids[i - 1], 'Previous', 'prev'), side(ids[i + 1], 'Next', 'next')].filter(Boolean));
 }
 
@@ -566,7 +589,9 @@ function postMeta(id, d) {
     privatize.disabled = true;
     try { await state.admin.makePrivate(id); } finally { privatize.disabled = false; }
   });
-  meta.append(postOptions(el('a', { href: `#/e/${id}` }, 'Edit'), el('a', { href: `#/h/${id}` }, 'History'), privatize));
+  const extra = d.locked ? act('Change password', () => state.admin.changePassword(id))
+    : el('a', { href: `#/h/${id}` }, 'History');
+  meta.append(postOptions(el('a', { href: `#/${d.locked ? 'pe' : 'e'}/${id}` }, 'Edit'), extra, privatize));
   return meta;
 }
 
@@ -590,34 +615,97 @@ document.addEventListener('keydown', e => {
   if (more) { more.open = false; $('summary', more).focus(); }
 });
 
+// Passwords and unlocked bodies stay out of URLs, search indexes and browser storage.
+export const vaultURL = 'https://kiryuine-private.kiryuine.workers.dev/';
+const lockPath = 'M6 10h12a1 1 0 0 1 1 1v9H5v-9a1 1 0 0 1 1-1ZM8 10V7a4 4 0 1 1 8 0v3M12 14v2';
+function postTitle(d) {
+  const label = el('span', {}, d.title);
+  if (d.locked) label.prepend(withIcon(el('span', { class: 'lock-icon', role: 'img', 'aria-label': 'Password protected' }), lockPath));
+  return label;
+}
+
+function passwordForm(id, onOpen) {
+  const password = el('input', { type: 'password', autocomplete: 'off', maxLength: 256, required: true,
+    'aria-label': 'Post password', placeholder: 'Post password' });
+  const submit = el('button', { type: 'submit', class: 'btn pri' }, 'Unlock');
+  const error = el('p', { role: 'alert', hidden: true });
+  const form = el('form', { class: 'unlock', autocomplete: 'off' }, password, submit, error);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled || !password.value.trim()) return;
+    error.hidden = true;
+    submit.disabled = true;
+    submit.textContent = 'Opening…';
+    try {
+      const request = fetch(vaultURL + 'unlock', {
+        method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, password: password.value })
+      });
+      password.value = '';
+      const response = await request;
+      if (response.ok) {
+        const result = await response.json();
+        if (typeof result.html !== 'string') throw new Error();
+        if (form.isConnected) onOpen(result.html);
+        return;
+      }
+      error.textContent = response.status === 429 ? 'Too many attempts. Try again in one minute.'
+        : response.status === 403 ? 'Incorrect password or post no longer available.' : 'Unable to open this post. Try again.';
+    } catch { error.textContent = 'Unable to open this post. Try again.'; }
+    finally { submit.disabled = false; submit.textContent = 'Unlock'; }
+    error.hidden = false;
+    password.focus();
+  });
+  return form;
+}
+
 async function showDoc(id, anchor, seq) {
   const d = ID.test(id) && state.site.docs[id];
   if (!d || (d.hidden && !isAdmin())) return problem('Post not found.');
   if (hrefOf(id) !== `#/d/${id}`) return location.replace(hrefOf(id));
-  const html = await getDoc(id);
-  if (seq !== routeSeq) return;                  // 늦게 온 답이 다른 화면을 덮지 않게
-  if (html == null) return problem('Unable to load this post.', true);
-  const body = el('div', { class: 'body', lang: 'ko' });
-  body.append(clean(html));
-  state.admin?.patchImages(body);
-  const meta = postMeta(id, d);
   const g = groupOf(id);
   const trail = d.hidden ? [el('a', { class: 'crumb', href: '#/box' }, 'Archive')] : crumbs(groupTree(state.site.groups).path(g));
-  const page = el('article', { class: 'page' }, ...trail, el('h1', {}, d.title), meta);
-  const toc = outline(body, `#/d/${id}`);
-  if (toc) {
-    body.classList.add('numbered');
-    page.append(toc);
-    headLinks(body, id);
+  const page = el('article', { class: 'page' }, ...trail, el('h1', {}, postTitle(d)), postMeta(id, d));
+  function display(html) {
+    if (seq !== routeSeq) return;
+    if (html == null) return problem('Unable to load this post.', true);
+    const body = el('div', { class: 'body', lang: 'ko' });
+    body.append(clean(html, { draft: !!d.locked }));
+    if (!d.locked) state.admin?.patchImages(body);
+    const toc = outline(body, `#/d/${id}`);
+    if (toc) {
+      body.classList.add('numbered');
+      page.append(toc);
+      headLinks(body, id);
+    }
+    page.append(body.childNodes.length ? body : el('p', { class: 'note' }, 'No content yet.'));
+    const pn = prevNext(id);
+    if (pn) page.append(pn);
+    main.replaceChildren(page);
+    document.title = `${d.title} · kiryuine`;
+    const target = anchor && document.getElementById(anchor);
+    if (target) target.scrollIntoView(); else scrollTo(0, 0);
   }
-  page.append(body.childNodes.length ? body : el('p', { class: 'note' }, 'No content yet.'));
-  const pn = prevNext(id);
-  if (pn) page.append(pn);
+  if (!d.locked) return display(await getDoc(id));
+  page.classList.add('protected-post');
+  if (isAdmin()) {
+    page.classList.add('admin-view');
+    return display(await state.admin.readLocked(id));
+  }
+  const form = passwordForm(id, html => { form.remove(); display(html); });
+  page.append(form);
   main.replaceChildren(page);
   document.title = `${d.title} · kiryuine`;
-  const target = anchor && document.getElementById(anchor);
-  if (target) target.scrollIntoView(); else scrollTo(0, 0);
+  scrollTo(0, 0);
 }
+
+// A page restored from the back-forward cache must ask the reader again.
+addEventListener('pagehide', () => {
+  if ($('.protected-post', main)) main.replaceChildren();
+});
+addEventListener('pageshow', event => {
+  if (event.persisted && !main.childNodes.length && location.hash.startsWith('#/d/')) route();
+});
 
 let routeSeq = 0;
 const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'private', 'pe', 'h']);

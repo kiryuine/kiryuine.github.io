@@ -4,12 +4,11 @@ import { groupTree } from './groups.js';
 import { card, cardPath, shown } from './card.js';
 
 const release = new URL(import.meta.url).search;
-const { $, el, main, state, withIcon, postOptions, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh } = await import('./app.js' + release);
+const { $, el, main, state, withIcon, postOptions, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, vaultURL } = await import('./app.js' + release);
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
 const pending = new Map(); // Unsaved edits to private posts live in this tab only.
-const PRIVATE = 'https://kiryuine-private.kiryuine.workers.dev/';
 const SITE = 'data/site.json';
 const SERVER = (document.querySelector('meta[name=kd-server]')?.content || '').replace(/\/$/, '');   // 로그인 서버 (Cloudflare)
 const docPath = (id) => `data/docs/${id}.html`;
@@ -34,10 +33,12 @@ export const on = () => { const a = auth(); return !!a?.t && a.e > Date.now(); }
 function checkSession() {
   if (on()) return;
   pending.clear();
-  if (!/^#\/(private|pe|box|new|e|toc|h)(\/|$)/.test(location.hash)) return;
+  const locked = $('.protected-post.admin-view', main);
+  if (!locked && !/^#\/(private|pe|box|new|e|toc|h)(\/|$)/.test(location.hash)) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.dispatchEvent(new Event('cancel', { cancelable: true }));
   main.replaceChildren();
   document.title = 'kiryuine';
+  if (locked) return route();
   location.replace('#/login');
 }
 addEventListener('storage', e => {
@@ -148,14 +149,14 @@ async function cards(r, before, after, texts = {}) {   // r: 이번 저장이 �
   const ids = [...new Set([...Object.keys(before.docs), ...Object.keys(after.docs)])];
   const hit = ids.filter((id) => id in texts || shown(before, id) !== shown(after, id) || before.docs[id]?.title !== after.docs[id]?.title);   // 지운 글도 제목이 없어져서 여기 들어와요
   const put = hit.filter((id) => shown(after, id)), drop = hit.filter((id) => !shown(after, id));
-  const need = [...put.filter((id) => !(id in texts)).map(docPath), ...drop.filter(id => before.docs[id]).map(cardPath)].filter((p) => !r.got.has(p));
+  const need = [...put.filter((id) => !after.docs[id].locked && !(id in texts)).map(docPath), ...drop.filter(id => before.docs[id]).map(cardPath)].filter((p) => !r.got.has(p));
   if (need.length) {                             // 미리 읽지 않은 것만 더 읽어요. 그새 저장소가 바뀌었으면 다시 저장하게 해요
     const more = await read(need);
     if (more.head !== r.head) throw fail('stale', '그새 저장소가 바뀌었어요. 한 번 더 저장해 주세요.');
     more.got.forEach((f, p) => r.got.set(p, f));
   }
   return {
-    adds: put.map((id) => ({ path: cardPath(id), text: card(location.origin, id, after.docs[id].title, texts[id] ?? r.got.get(docPath(id))?.text ?? '') })),
+    adds: put.map((id) => ({ path: cardPath(id), text: card(location.origin, id, after.docs[id].title, after.docs[id].locked ? '' : texts[id] ?? r.got.get(docPath(id))?.text ?? '') })),
     dels: drop.filter((id) => r.got.get(cardPath(id))).map(cardPath),   // 숨기거나 지운 글: 카드가 있을 때만. 없는 파일을 지우려 하면 GitHub가 커밋을 통째로 거절해요
   };
 }
@@ -174,7 +175,7 @@ async function vault(action, fields = {}) {
   const session = token();
   let res;
   try {
-    res = await fetch(PRIVATE, {
+    res = await fetch(vaultURL, {
       method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error',
       headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, ...fields })
@@ -184,13 +185,57 @@ async function vault(action, fields = {}) {
   if (res.status === 401) { forget(); checkSession(); throw fail('auth', '다시 로그인해 주세요.'); }
   if (res.status === 404) throw fail('gone', '글을 찾을 수 없어요.');
   if (res.status === 409) throw fail('stale', '다른 곳에서 변경된 글이에요. 새로고침한 뒤 확인해 주세요.');
-  if (res.status === 413) throw fail('big', '사진을 포함한 비공개 글은 8MB까지 저장할 수 있어요.');
+  if (res.status === 413) throw fail('big', '비공개 글과 잠금 글은 사진을 포함해 8MB까지 저장할 수 있어요.');
   if (!res.ok) throw fail('private', '비공개 저장소가 응답하지 않아요. 다시 시도해 주세요.');
   return res.json();
 }
 
 const ref = ({ id, version }) => ({ id, version });
 const privatePath = id => `#/private/${id}`;
+
+export async function readLocked(id) {
+  const post = await vault('get', { id });
+  return post.locked && !post.archived ? post.html : null;
+}
+
+export function changePassword(id) {
+  if (pending.has(id)) return toast('Save or discard your edits before changing the password.');
+  const at = location.hash;
+  return run(async () => {
+    const post = await vault('get', { id });
+    if (!post.locked || location.hash !== at) return;
+    const choice = await publicationDialog();
+    if (!choice || location.hash !== at) return;
+    await vault('protect', { ...ref(post), password: choice.password });
+    toast('Post password changed.');
+  });
+}
+
+async function withdrawLocked(id) {
+  const at = location.hash;
+  if (!await ask('Stop password access and remove the title from the public list?', 'Make private', 'Cancel') || location.hash !== at) return;
+  const ok = await run(async () => {
+    const post = await vault('get', { id });
+    if (post.locked) await vault('unprotect', ref(post));
+    // Revoke first. If a public update fails, the old URL still cannot open the body.
+    try {
+      const r = await read([SITE, cardPath(id)]);
+      const site = parseSite(r.files[0]);
+      if (site.docs[id]?.locked) {
+        delete site.docs[id];
+        for (const g of site.groups) g.docs = g.docs.filter(k => k !== id);
+        await commit('Unlist locked post', [siteFile(site)], r.files[1] ? [cardPath(id)] : [], r.head);
+      }
+      setSite(site);
+    } catch (e) {
+      throw fail(e.code, '본문은 비공개로 바뀌었어요. 공개 목록에서 제목을 지우려면 Make private을 다시 눌러 주세요.');
+    }
+  }, 'Moved to Private.');
+  if (ok && location.hash === at) {
+    if (at === privatePath(id)) route();
+    else location.replace(privatePath(id));
+  }
+}
 
 // Keep images with the private copy. Only remove generated files exclusive to this post.
 async function privateCopy(html, site, id, head) {
@@ -210,7 +255,7 @@ async function privateCopy(html, site, id, head) {
     if (/^img\/[0-9a-f]{16}\.(jpg|png|gif)$/.test(src)) images.add(src);
   }
   if (images.size) {
-    const others = Object.keys(site.docs).filter(k => k !== id && !site.docs[k].link);
+    const others = Object.keys(site.docs).filter(k => k !== id && !site.docs[k].link && !site.docs[k].locked);
     for (let i = 0; i < others.length && images.size; i += 20) {
       const r = await read(others.slice(i, i + 20).map(docPath));
       if (r.head !== head) throw fail('stale', '그새 글이 바뀌었어요. 다시 시도해 주세요.');
@@ -221,13 +266,17 @@ async function privateCopy(html, site, id, head) {
 }
 
 export async function makePrivate(id) {
+  if (state.site.docs[id]?.locked) {
+    if (pending.has(id)) return toast('Save or discard your edits before making this post private.');
+    return withdrawLocked(id);
+  }
   const at = location.hash;
   if (!(await ask('Remove this post from the public site? Earlier versions remain in GitHub history, caches and any saved copies. Shared images stay public.', 'Make private', 'Cancel')) || location.hash !== at) return;
   let copy;
   const ok = await run(async () => {
     const r = await read([SITE, docPath(id), cardPath(id)]);
     const site = parseSite(r.files[0]), d = site.docs[id];
-    if (!d || d.link || !r.files[1]) throw fail('gone', '공개 글을 찾을 수 없어요.');
+    if (!d || d.link || d.locked || !r.files[1]) throw fail('gone', '공개 글을 찾을 수 없어요.');
     const gid = site.groups.find(g => g.docs.includes(id))?.id;
     const { html, images } = await privateCopy(r.files[1].text, site, id, r.head);
     copy = await vault('create', { title: d.title, html, created: d.created || d.updated, gid, original: id });
@@ -285,11 +334,15 @@ export async function show(kind, id, sub) {
   if (!on()) { location.replace('#/login'); return; }
   document.title = 'kiryuine';
   scrollTo(0, 0);
+  if (state.site.docs[id]?.locked && (kind === 'e' || kind === 'h')) {
+    return location.replace(`#/${kind === 'e' ? 'pe' : 'd'}/${id}`);
+  }
   if (kind === 'pe' || (kind === 'private' && id)) {
     message('Loading…');
     const post = await vault('get', { id });
     if (!on() || location.hash !== at) return;
     if (kind === 'pe' && !post.archived) return editor(id, post.gid, null, post);
+    if (post.locked && state.site.docs[id]?.locked) return location.replace('#/d/' + id);
     return privatePost(post);
   }
   if (kind === 'new') return editor(null, id, sub);
@@ -662,6 +715,16 @@ async function editor(id, gid, slot, privatePost = null) {
   const tool = ([label, fn, k]) => { const b = el('button', { type: 'button', class: 'tool' }, label); if (k) b.dataset.k = k; b.addEventListener('mousedown', (e) => e.preventDefault()); b.addEventListener('click', fn); return b; };
   const toolRow = el('div', { class: 'tools', role: 'toolbar', 'aria-label': '서식' }, ...tools.map(tool));
   const ctxRow = el('div', { class: 'tools ctx', hidden: true });
+  const updateEdges = row => {
+    row.classList.toggle('scroll-left', row.scrollLeft > 1);
+    row.classList.toggle('scroll-right', row.scrollWidth - row.clientWidth - row.scrollLeft > 1);
+  };
+  const toolResize = new ResizeObserver(entries => entries.forEach(entry => updateEdges(entry.target)));
+  const toolScroll = e => updateEdges(e.currentTarget);
+  for (const row of [toolRow, ctxRow]) {
+    toolResize.observe(row);
+    row.addEventListener('scroll', toolScroll, { passive: true });
+  }
   function sync() {                              // 지금 자리에 맞춰 단추 켜기, 표 · 사진 단추 보이기
     if (!inEd(curImg)) curImg = null;            // 되돌리기 등으로 빠진 사진
     const n = here();
@@ -669,8 +732,14 @@ async function editor(id, gid, slot, privatePost = null) {
     const st = { p: blockTag === 'p', h2: blockTag === 'h2', h3: blockTag === 'h3', b: !!n && document.queryCommandState('bold'), dim: !!n && isDim(), a: !!n?.closest('a'), ul: !!n?.closest('ul'), ol: !!n?.closest('ol'), q: !!n?.closest('blockquote') };
     for (const b of toolRow.children) if (b.dataset.k) b.setAttribute('aria-pressed', !!(n && st[b.dataset.k]));
     const ctx = curImg ? ctxImg : n?.closest('td,th') ? ctxTable : null;
-    if (ctxRow.dataset.for !== (ctx ? ctx[0][0] : '')) { ctxRow.dataset.for = ctx ? ctx[0][0] : ''; ctxRow.replaceChildren(...(ctx || []).map(tool)); }
-    ctxRow.hidden = !ctx;
+    const kind = ctx ? ctx[0][0] : '';
+    if (ctxRow.dataset.for !== kind) {
+      ctxRow.dataset.for = kind;
+      ctxRow.replaceChildren(...(ctx || []).map(tool));
+      ctxRow.hidden = !ctx;
+      ctxRow.scrollLeft = 0;
+      if (ctx) updateEdges(ctxRow);
+    }
   }
   const onSel = () => { const s = getSelection(); if (s.rangeCount && inEd(s.anchorNode)) { saved = s.getRangeAt(0).cloneRange(); if (curImg && !s.isCollapsed) selectImg(null); sync(); } };
   document.addEventListener('selectionchange', onSel);
@@ -783,7 +852,7 @@ async function editor(id, gid, slot, privatePost = null) {
   });
 
   /* 저장 */
-  const saveBtn = button(privatePost ? '비공개 저장' : id ? '저장' : '공개 발행', () => save(), 'btn pri');
+  const saveBtn = button(privatePost?.locked ? '잠금 글 저장' : privatePost ? '비공개 저장' : id ? '저장' : '발행 설정', () => save(), 'btn pri');
   const privateBtn = id ? null : button('비공개 저장', () => save(true));
   async function save(asPrivate = false) {
     if (busy) return;
@@ -791,20 +860,24 @@ async function editor(id, gid, slot, privatePost = null) {
     if (!title) { err.hidden = false; titleBox.focus(); return toast('제목을 적어 주세요.'); }
     busy = true; editorPage.inert = true;
     const pressed = asPrivate ? privateBtn : saveBtn, label = pressed.textContent;
-    pressed.textContent = '저장 중…';
+    const saving = () => { pressed.textContent = '저장 중…'; };
+    if (id || asPrivate) saving();
     try {
       let next, notice;
-      if (privatePost || asPrivate) {
+      if (privatePost?.locked) {
+        notice = await editLocked({ id, version: base, title, html });
+        next = '#/d/' + id;
+      } else if (privatePost || asPrivate) {
         const result = privatePost
           ? await vault('edit', { id, version: base, title, html })
           : await vault('create', { title, html, gid, created: stamp() });
         next = privatePath(result.id);
         notice = '비공개로 저장했어요.';
       } else {
-        const result = await savePublic({ id, gid, title, html, base }, bar);
+        const result = await savePublic({ id, gid, title, html, base }, bar, null, saving);
         if (!result) return;
         next = `#/d/${result.id}`;
-        notice = `${id ? '저장했어요' : '공개했어요'}. 다른 사람에게는 몇 분 뒤 보여요.`;
+        notice = result.notice || `${id ? '저장했어요' : '공개했어요'}. 다른 사람에게는 몇 분 뒤 보여요.`;
       }
       dirty = false; clearTimeout(timer);
       if (privatePost) pending.delete(id); else await drafts.del(key);
@@ -822,7 +895,7 @@ async function editor(id, gid, slot, privatePost = null) {
 
   /* 화면 */
   const bar = el('div', { class: 'bar' },
-    el('div', { class: 'bar1' }, el('a', { class: 'link', href: privatePost ? privatePath(id) : id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[privateBtn, saveBtn].filter(Boolean)),
+    el('div', { class: 'bar1' }, el('a', { class: 'link', href: privatePost && !privatePost.locked ? privatePath(id) : id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[privateBtn, saveBtn].filter(Boolean)),
     toolRow, ctxRow);
   const note = others ? [el('p', { class: 'meta' }, el('span', {}, `이 기기에 쓰던 글이 ${others}개 있어요.`), el('a', { href: '#/box/drafts' }, '보기'))] : [];
   const editorPage = el('div', { class: 'ed', lang: 'ko' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file));
@@ -839,6 +912,8 @@ async function editor(id, gid, slot, privatePost = null) {
 
   active = async () => {
     removeEventListener('resize', fitTitle);
+    toolResize.disconnect();
+    for (const row of [toolRow, ctxRow]) row.removeEventListener('scroll', toolScroll);
     document.removeEventListener('selectionchange', onSel);
     document.removeEventListener('visibilitychange', onHide);
     removeEventListener('pagehide', keep);
@@ -848,46 +923,126 @@ async function editor(id, gid, slot, privatePost = null) {
   };
 }
 
-function chooseGroup(groups, gid, republish) {
-  const tree = groupTree(groups);
-  return new Promise((resolve) => {
-    const select = el('select', { 'aria-label': '저장할 카테고리' },
-      el('option', { value: '', disabled: true }, '카테고리 선택'),
-      ...tree.order.map((g) => el('option', { value: g.id }, tree.label(g))));
-    select.value = groups.some((g) => g.id === gid) ? gid : '';
-    const ok = button('공개 발행', () => dialog.close(select.value), 'btn pri');
-    ok.disabled = !select.value;
-    select.addEventListener('change', () => { ok.disabled = !select.value; });
+// With no category list, the same password fields change an existing lock.
+function publicationDialog(groups, gid, republish) {
+  const changing = !groups;
+  return new Promise(resolve => {
+    const dialog = el('dialog', { class: 'destination', lang: 'ko', 'aria-label': changing ? '글 비밀번호 변경' : '발행 설정' });
+    const field = (label, input) => el('label', { class: 'field' }, label, input);
+    const category = el('select', { 'aria-label': '저장할 카테고리' });
+    const visibility = el('select', { 'aria-label': '공개 범위' },
+      el('option', { value: 'public' }, '전체 공개'), el('option', { value: 'locked' }, '잠금 · 비밀번호 필요'));
+    if (groups) {
+      const tree = groupTree(groups);
+      category.append(el('option', { value: '', disabled: true }, '카테고리 선택'),
+        ...tree.order.map(g => el('option', { value: g.id }, tree.label(g))));
+      category.value = groups.some(g => g.id === gid) ? gid : '';
+      dialog.append(field('저장할 카테고리', category), field('공개 범위', visibility));
+    }
+    const secret = () => el('input', { type: 'password', autocomplete: 'new-password', maxLength: 256 });
+    const password = secret(), repeat = secret();
+    const warning = el('p', { class: 'hint' }, '본문과 사진이 공개 GitHub 저장소에 올라갑니다. 다시 비공개로 바꿔도 공개 기록은 남아요.');
+    const error = el('p', { class: 'mismatch', role: 'alert', hidden: true }, '비밀번호가 일치하지 않아요.');
+    const access = el('div', {},
+      el('p', { class: 'hint' }, changing ? '저장하면 이전 비밀번호는 사용할 수 없어요.' : '제목은 공개되고, 본문과 사진은 비밀번호를 입력해야 볼 수 있어요.'),
+      field(changing ? '새 글 비밀번호' : '글 비밀번호', password), field('비밀번호 확인', repeat), error);
+    const locked = () => changing || visibility.value === 'locked';
+    let choice = null;
+    const ok = button('', () => {
+      if (ok.disabled) return;
+      choice = { destination: groups?.find(g => g.id === category.value), password: locked() ? password.value : null };
+      dialog.close();
+    }, 'btn pri');
+    const update = () => {
+      const protect = locked();
+      warning.hidden = protect || !republish;
+      access.hidden = !protect;
+      if (!protect) password.value = repeat.value = '';
+      const match = password.value === repeat.value;
+      error.hidden = !protect || !repeat.value || match || (document.activeElement === repeat && password.value.startsWith(repeat.value));
+      ok.disabled = (!changing && !category.value) || (protect && (!password.value.trim() || !match));
+      ok.textContent = changing ? '변경' : protect ? '잠금 발행' : '공개 발행';
+    };
     const cancel = () => dialog.close();
-    const dialog = el('dialog', { class: 'destination', 'aria-label': '저장할 카테고리' },
-      el('label', { class: 'field' }, '저장할 카테고리', select),
-      el('div', { class: 'row' }, button('취소', cancel), ok));
-    if (republish) dialog.prepend(el('p', {}, '본문과 사진이 공개 GitHub 저장소에 올라갑니다. 다시 비공개로 바꿔도 공개 기록은 남아요.'));
+    dialog.append(warning, access, el('div', { class: 'row' }, button('취소', cancel), ok));
+    dialog.addEventListener('input', update);
+    dialog.addEventListener('change', update);
+    repeat.addEventListener('blur', update);
+    dialog.addEventListener('cancel', cancel);
     dialog.addEventListener('close', () => {
       removeEventListener('hashchange', cancel);
+      password.value = repeat.value = '';
       dialog.remove();
-      resolve(groups.find((g) => g.id === dialog.returnValue));
+      resolve(choice);
     }, { once: true });
     addEventListener('hashchange', cancel);
+    update();
     document.body.append(dialog);
     dialog.showModal();
   });
 }
 
-// Public writes run only for an existing public post or an explicit publish.
-async function savePublic({ id, gid, title, html, base }, root, fromPrivate = null) {
+// Only metadata and a title-only preview card can cross into the public repository.
+async function writeLockedMetadata(site, head, id) {
+  const preview = { path: cardPath(id), text: card(location.origin, id, site.docs[id].title, '') };
+  await commit('Update locked post listing', [siteFile(site), preview], [], head);
+  setSite(site);
+}
+
+async function publishLocked(site, head, { title, html, at, fromPrivate, destination, password }) {
+  const saved = fromPrivate ? ref(fromPrivate) : await vault('create', { title, html, created: at, gid: destination.id });
+  const { id } = saved;
+  if (site.docs[id]) throw fail('stale', '이 글이 이미 목록에 있어요. 새로고침 후 확인해 주세요.');
+  let lock;
+  try { lock = await vault('protect', { ...saved, password }); }
+  catch (e) {
+    if (fromPrivate) throw e;
+    throw fail(e.code, '본문은 저장했지만 잠금 설정을 확인하지 못했어요. Private에서 확인해 주세요.');
+  }
+  site.docs[id] = { title, created: fromPrivate?.created || at, updated: at.slice(0, 10), locked: true, hidden: false };
+  destination.docs.push(id);
+  try {
+    await writeLockedMetadata(site, head, id);
+  } catch (e) {
+    // Fail closed even if GitHub accepted the commit but its response was lost.
+    try { await vault('unprotect', lock); }
+    catch { throw fail(e.code, '잠금 상태를 확인하지 못했어요. 글 목록과 Private에서 확인해 주세요.'); }
+    throw fail(e.code, '제목을 목록에 올리지 못해 본문을 Private에 저장했어요.');
+  }
+  pending.delete(id);
+  return { id, notice: '잠금 글로 발행했어요. 목록에는 몇 분 뒤에 보여요.' };
+}
+
+async function editLocked({ id, version, title, html }) {
+  const r = await read([SITE]);
+  const site = parseSite(r.files[0]), meta = site.docs[id];
+  if (!meta?.locked) throw fail('stale', '잠금 상태가 바뀌었어요. 새로고침한 뒤 확인해 주세요.');
+  await vault('edit', { id, version, title, html });
+  if (meta.title !== title || meta.updated !== today()) {
+    meta.title = title;
+    meta.updated = today();
+    try { await writeLockedMetadata(site, r.head, id); }
+    catch { return '잠금 글은 저장했지만 목록에 반영하지 못했어요. 다시 편집해 저장해 주세요.'; }
+  }
+  return '잠금 글을 저장했어요.';
+}
+
+// Send content to GitHub only after an explicit public publish or public edit.
+async function savePublic({ id, gid, title, html, base }, root, fromPrivate = null, onConfirm = () => {}) {
   const docId = id || fromPrivate?.original || newId('d');
   const r = await read(id ? [SITE, docPath(id), cardPath(id)] : [SITE]);
   const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
   if (!root.isConnected) return;
-  if (id && (!old || old.hidden || !r.files[1])) throw fail('gone', '공개 상태가 바뀌었어요. 새로고침한 뒤 확인해 주세요.');
+  if (id && (!old || old.hidden || old.locked || !r.files[1])) throw fail('gone', '공개 상태가 바뀌었어요. 새로고침한 뒤 확인해 주세요.');
   if (id && base && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
   if (!id && old) throw fail('stale', '같은 주소의 글이 이미 공개되어 있어요. 공개 글을 확인해 주세요.');
   if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
   if (!id) {
-    const destination = await chooseGroup(site.groups, gid, !!fromPrivate);
-    if (!destination || !root.isConnected) return;
-    destination.docs.push(docId);
+    const choice = await publicationDialog(site.groups, gid, !!fromPrivate);
+    if (!choice || !root.isConnected || !on()) return;
+    onConfirm();
+    if (choice.password) return publishLocked(site, r.head, { title, html, at, fromPrivate, ...choice });
+    choice.destination.docs.push(docId);
   }
   const frag = clean(html, { draft: true }), adds = [];
   for (const img of frag.querySelectorAll('img')) {       // 새 사진은 내용에서 이름을 지어 글과 한 번에 올려요
@@ -1060,11 +1215,11 @@ async function tocScreen() {
   draw();
 }
 
-/* ── Public / Private / Archived ── */
+/* ── Published (public or locked) / Private / Archived ── */
 
 export function postTabs(current) {
   return el('nav', { class: 'post-tabs', 'aria-label': 'Post status' },
-    ...[['all', 'Public'], ['private', 'Private'], ['box', 'Archived']].map(([key, name]) =>
+    ...[['all', 'Published'], ['private', 'Private'], ['box', 'Archived']].map(([key, name]) =>
       el('a', { href: '#/' + key, ...(key === current ? { 'aria-current': 'page' } : {}) }, name)));
 }
 
@@ -1078,7 +1233,7 @@ function privatePost(post) {
   if (toc) body.classList.add('numbered');
   const actions = el('div', { class: 'meta post-meta private-actions' }, el('time', { dateTime: created }, created.replace('T', ' ')));
   const article = el('article', { class: 'page' },
-    el('a', { class: 'crumb', href: archived ? '#/box' : '#/private' }, archived ? 'Archived' : 'Private'),
+    el('a', { class: 'crumb', href: archived ? '#/box' : '#/private' }, archived ? 'Archived' : post.locked ? 'Locked · Unlisted' : 'Private'),
     el('h1', {}, title), actions,
     ...(post.original && state.site.docs[post.original] ? [el('p', { class: 'note' }, 'A public copy of this post still exists.')] : []),
     ...[toc].filter(Boolean),
@@ -1094,7 +1249,11 @@ function privatePost(post) {
     toast(notice);
     if (location.hash === next) route(); else location.replace(next);
   };
-  if (archived) {
+  if (post.locked) {
+    actions.append(action('Make private', () => withdrawLocked(id)));
+  } else if (state.site.docs[id]?.locked) {
+    actions.append(action('Remove public title', () => withdrawLocked(id)));
+  } else if (archived) {
     actions.append(postOptions(
       action('Restore', () => update('restore', privatePath(id), 'Restored to Private.')),
       action('Delete forever', async () => {
@@ -1126,8 +1285,8 @@ async function box(kind, focus) {
   const { posts } = await vault('list');
   const mine = archived ? (await unsent()).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)) : [];
   if (location.hash !== at || !on()) return;
-  const rows = posts.filter(d => !!d.archived === archived).map(d =>
-    el('li', {}, el('a', { href: privatePath(d.id) }, el('span', {}, d.title), el('small', {}, d.created.replace('T', ' ')))));
+  const rows = posts.filter(d => !!d.archived === archived && !(d.locked && state.site.docs[d.id]?.locked)).map(d =>
+    el('li', {}, el('a', { href: privatePath(d.id) }, el('span', {}, d.title), el('small', {}, d.locked ? 'Locked · Unlisted' : d.created.replace('T', ' ')))));
   const drafted = mine.map(([k, d]) => el('li', {}, el('a', { href: `#/new/${d.gid || ''}/${k}` }, d.title || 'Untitled', el('small', {}, when(d.t))),
     el('a', { class: 'mini', href: `#/new/${d.gid || ''}/${k}` }, 'Resume'),
     button('Discard', async () => {
@@ -1198,7 +1357,7 @@ async function pastScreen(id) {
     const ok = await run(async () => {
       const r = await read([SITE, docPath(id), cardPath(id)]);
       const before = parseSite(r.files[0]), site = structuredClone(before);
-      if (!site.docs[id]) throw fail('gone', '없는 글이에요.');
+      if (!site.docs[id] || site.docs[id].locked) throw fail('gone', '공개 글을 찾을 수 없어요.');
       if (r.files[1]?.text === html) throw fail('same', '지금 판과 같아요.');
       site.docs[id].updated = today();           // 제목 · 숨김 · 묶음은 그대로 두고 날짜만 바꿔요
       const c = await cards(r, before, site, { [id]: html });

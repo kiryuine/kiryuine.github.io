@@ -7,16 +7,24 @@
 .sp { flex: 1; }
 .bar .tools { display: flex; gap: 2px; box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }   /* .bar 안만: 메뉴의 .tools는 그대로 */
 .bar .tools::-webkit-scrollbar { display: none; }
+.bar .tools { scroll-padding-inline: 28px; }
+.bar .tools.scroll-left { --left-fade: 24px; }
+.bar .tools.scroll-right { --right-fade: 24px; }
+.bar .tools:is(.scroll-left, .scroll-right) {
+  --edges: linear-gradient(to right, transparent, black var(--left-fade, 0px), black calc(100% - var(--right-fade, 0px)), transparent);
+  -webkit-mask-image: var(--edges);
+  mask-image: var(--edges);
+}
 .bar .tools.ctx { padding-top: 0; }
 .bar .tools[hidden] { display: none; }
 .tool { flex: none; min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: var(--detail-size); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tool[aria-pressed="true"] { background: var(--soft); font-weight: 600; }
+.tool[aria-pressed="true"] { background: var(--soft); font-weight: var(--heading-weight); }
 .ctx .tool { color: var(--dim); }
 @media (hover: hover) { .tool:hover { background: var(--soft); } }
 @media (hover: hover) and (pointer: fine) { .bar .tools { flex-wrap: wrap; } .editing .toast { top: auto; bottom: 24px; } }   /* 마우스: 밀어 볼 수 없으니 단추줄을 접어 다 보여요. 높아진 줄을 가리지 않게 알림은 아래로 */
 
-.ed .title { display: block; box-sizing: border-box; width: 100%; min-height: 0; margin: 16px 0 8px; padding: 0; border: 0; border-radius: 0; outline: 0; font: inherit; font-size: var(--title-size); line-height: 1.4; font-weight: 600; color: inherit; background: transparent; word-break: keep-all; overflow-wrap: anywhere; field-sizing: content; resize: none; overflow: hidden; }
-.ed .title::placeholder { color: var(--dim); font-weight: 400; opacity: 1; }
+.ed .title { display: block; box-sizing: border-box; width: 100%; min-height: 0; margin: 16px 0 8px; padding: 0; border: 0; border-radius: 0; outline: 0; font: inherit; font-size: var(--title-size); line-height: 1.4; font-weight: var(--heading-weight); color: inherit; background: transparent; word-break: keep-all; overflow-wrap: anywhere; field-sizing: content; resize: none; overflow: hidden; }
+.ed .title::placeholder { color: var(--dim); font-weight: var(--copy-weight); opacity: 1; }
 .err { margin: 0 0 8px; font-size: var(--detail-size); color: var(--warn); }
 .ed .toc { margin-top: 16px; }
 .ed .body { min-height: 50vh; margin-top: 20px; outline: 0; }
@@ -62,13 +70,16 @@ select.mini { max-width: 92px; text-overflow: ellipsis; background-color: var(--
 a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* 보관함: 숨긴 글 · 쓰던 글 두 갈래일 때의 작은 제목 */
-.page > h2 { margin: 40px 0 0; font-size: var(--copy-size); line-height: 1.5; font-weight: 600; }
+.page > h2 { margin: 40px 0 0; font-size: var(--copy-size); line-height: 1.5; font-weight: var(--heading-weight); }
 .page > h1 + h2 { margin-top: 20px; }
 .page > h2 + .note { margin-top: 4px; }
 .ed .meta { margin: 16px 0 0; }                  /* 글쓰기: 이 기기에 쓰던 글 알림 한 줄 */
 .savebar { justify-content: flex-end; position: sticky; z-index: 2; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: var(--detail-size); color: var(--dim); }
 .savebar[hidden] { display: none; }
-.destination .field { grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; }
+.destination .field { grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; }
+.destination .field input { margin: 0; min-width: 0; }
+.destination .hint, .destination .mismatch { font-size: var(--detail-size); color: var(--dim); margin-bottom: 16px; }
+.destination .mismatch { margin-top: -8px; color: var(--warn); }
 .destination select { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: var(--copy-size); color: var(--text); background: var(--bg); text-overflow: ellipsis; }
 
 /* 지난 판: 줄마다 단추예요. 모양은 읽기 화면 .list의 링크와 같아요 */
@@ -82,7 +93,7 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .toc-status { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 10px 0; margin-bottom: 12px; background: var(--bg); font-size: var(--detail-size); }
 .toc-status h1 { margin: 0 auto 0 0; }
-.toc-status output { font-weight: 600; }
+.toc-status output { font-weight: var(--heading-weight); }
 .toc-status output, .toc-status .mini { color: var(--pick); }
 .toc-status:not(.selecting) :is(.mini, output), .toc-status.selecting .add-root { display: none; }
 .grip { display: grid; place-content: center; flex: none; width: 34px; height: 44px; border: 0; border-radius: 8px; padding: 0; background: none; color: var(--dim); cursor: grab; touch-action: none; }
