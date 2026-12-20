@@ -3,9 +3,7 @@
   {
    "id": "gmxvtxlgf",
    "title": "버핏서울",
-   "docs": [
-    "dmxvugzq1"
-   ]
+   "docs": []
   },
   {
    "id": "gmxvtyd2z",
@@ -54,7 +52,10 @@
   {
    "id": "gmxvuiff7",
    "title": "AI 이야기",
-   "docs": []
+   "docs": [
+    "dmxvugzq1"
+   ],
+   "manualOrder": true
   }
  ],
  "docs": {
