@@ -156,6 +156,7 @@ export function tocMoves(work, open, touch) {
       // 부모의 마지막 자식 뒤에 들어갈 빈자리를 계산해요. 이동할 묶음의 높이는 한 번만 빼요.
       function outdent(toRoot) {
         const ref = toRoot ? null : parent;
+        const destination = ref ? tree.parent(ref) : undefined;
         const base = ref ? slots.find((s) => s.group === ref) : slots[0];
         let index = slots.length;
         if (ref) {
@@ -163,9 +164,9 @@ export function tocMoves(work, open, touch) {
           while (index < slots.length && tree.path(slots[index].group).includes(ref)) index++;
         }
         const last = slots[index - 1];
-        return { el: base.el, zone: 'out', index, root: toRoot,
+        return { el: base.el, zone: 'out', index, root: toRoot, parent: destination,
           left: base.rect.left, top: last.rect.top + last.size - heldSize,
-          apply: () => moveGroup(source, ref ? tree.parent(ref) : undefined, ref, true) };
+          apply: () => moveGroup(source, destination, ref, true) };
       }
 
       function targetAt(x, y) {
@@ -207,14 +208,15 @@ export function tocMoves(work, open, touch) {
         }
         // 손잡이를 따라 세로로 끌면 순서 변경, 이름 가운데로 끌면 하위 묶음으로 이동해요.
         if (id || (x > rect.left + 40 && fraction >= .25 && fraction <= .75)) {
-          return { el: el.closest('.grp').querySelector('.grow'), zone: 'inside', apply: () => moveGroup(source, g) };
+          return { el: el.closest('.grp').querySelector('.grow'), zone: 'inside', parent: g, apply: () => moveGroup(source, g) };
         }
         let index = i;
         if (after) {
           index++;
           while (index < slots.length && tree.path(slots[index].group).includes(g)) index++;
         }
-        return { el, zone, index, apply: () => moveGroup(source, tree.parent(g), g, after) };
+        const destination = tree.parent(g);
+        return { el, zone, index, parent: destination, apply: () => moveGroup(source, destination, g, after) };
       }
       function makeRoom(index) {
         let offset = 0;
@@ -226,7 +228,7 @@ export function tocMoves(work, open, touch) {
       }
       function resetPreview(s) {
         s.motion?.cancel();
-        s.el.classList.remove('out-preview', 'out-head');
+        s.el.classList.remove('out-preview', 'out-head', 'out-root');
         s.el.style.marginRight = '';
         s.el.style.transform = '';
       }
@@ -243,7 +245,10 @@ export function tocMoves(work, open, touch) {
           resetPreview(s);
           if (!out) continue;
           s.el.classList.add('out-preview');
-          if (s.el === lifted) s.el.classList.add('out-head');
+          if (s.el === lifted) {
+            s.el.classList.add('out-head');
+            if (!next.parent) s.el.classList.add('out-root');
+          }
           s.el.style.marginRight = dx + 'px';
           const end = `translate(${dx}px,${dy}px)`;
           s.el.style.transform = end;
@@ -260,6 +265,7 @@ export function tocMoves(work, open, touch) {
         const left = Math.max(6, Math.min(innerWidth - origin.width - 6, origin.left + x - e.clientX));
         const top = origin.top + y - e.clientY - (touchTap ? 24 : 4);
         ghost.style.transform = `translate3d(${left}px,${top}px,0)`;
+        if (!row) ghost.classList.toggle('nested', !!(next ? next.parent : parent));
         if (drop?.el !== next?.el || drop?.zone !== next?.zone || drop?.root !== next?.root) {
           if (drop) delete drop.el.dataset.drop;
           if (next) next.el.dataset.drop = next.zone;

@@ -87,6 +87,12 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .toc-status:not(.selecting) :is(.mini, output), .toc-status.selecting .add-root { display: none; }
 .grip { display: grid; place-content: center; flex: none; width: 34px; height: 44px; border: 0; border-radius: 8px; padding: 0; background: none; color: var(--dim); cursor: grab; touch-action: none; }
 .grip::before { content: ""; width: 12px; height: 18px; background: radial-gradient(circle, currentColor 1.4px, transparent 1.8px) 0 0 / 6px 6px; }
+.grow > .grip { position: relative; }
+.grp.nested > .grow > .grip::after, .toc-ghost::after {
+  content: ""; position: absolute; pointer-events: none; left: calc(50% - 20px); top: calc(50% - 8px);
+  width: 7px; height: 8px; border: solid var(--dim); border-width: 0 0 1px 1px; opacity: .65;
+}
+.grp.nested > .grow.out-root > .grip::after { opacity: 0; }
 .grp .doc-title { align-self: stretch; background: none; border: 0; text-align: left; font: inherit; cursor: pointer; }
 .grp li, .grip, .doc-title, .toc-status { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .grp li.selected { background: var(--tint); color: var(--pick); }
@@ -112,6 +118,9 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .reordering .in-flight { opacity: 0; }
 .toc-ghost { position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none; display: flex; align-items: center; box-sizing: border-box; gap: 12px; padding: 0 16px 0 12px; border-radius: 12px; background: var(--bg); color: var(--text); font-size: var(--copy-size); box-shadow: 0 9px 28px #0002, 0 2px 6px #0001, 0 0 0 1px var(--line); will-change: transform; }
 .toc-ghost::before { content: ""; flex: none; width: 12px; height: 18px; color: var(--dim); background: radial-gradient(circle, currentColor 1.4px, transparent 1.8px) 0 0 / 6px 6px; }
+.toc-ghost::after { left: 8px; opacity: 0; }
+.toc-ghost.nested { padding-left: 24px; }
+.toc-ghost.nested::after { opacity: .65; }
 .toc-ghost span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .toc-ghost small { color: var(--dim); }
 .toc-ghost.nesting { translate: 0 -36px; scale: .88; }
@@ -120,7 +129,8 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
   .reordering :is(.grow, [data-doc]) { transition: transform 220ms cubic-bezier(.2,.82,.25,1.05); }
   .reordering .group-actions { transition: background-color .14s, border-color .14s, transform .18s; }
   .reordering .grow[data-drop=inside] .group-actions { transform: scale(.98); }
-  .toc-ghost { scale: 1.015; transition: scale .16s ease-out, translate .16s ease-out, opacity .12s ease-out; animation: lift .16s ease-out; }
+  .toc-ghost { scale: 1.015; transition: scale .16s ease-out, translate .16s ease-out, opacity .12s ease-out, padding-left .14s ease-out; animation: lift .16s ease-out; }
+  .grow > .grip::after, .toc-ghost::after { transition: opacity .14s ease-out; }
   @keyframes lift { from { scale: 1; } }
 }
 /* 한 단계 꺼낼 때 놓게 될 실제 줄과 자식들을 함께 보여요. */
