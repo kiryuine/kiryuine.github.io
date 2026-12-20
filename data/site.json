@@ -3,7 +3,9 @@
   {
    "id": "g1",
    "title": "팀버핏",
-   "docs": []
+   "docs": [
+    "dmxvbauak"
+   ]
   },
   {
    "id": "gmxusvh9h",
@@ -91,6 +93,12 @@
    "updated": "2026-12-13",
    "hidden": false,
    "link": "p/sop/"
+  },
+  "dmxvbauak": {
+   "title": "버핏그라운드 시뮬레이션 제작",
+   "created": "2026-12-20T12:54",
+   "updated": "2026-12-20",
+   "hidden": false
   }
  }
 }
