@@ -643,7 +643,8 @@ function alignFloors(){
  const room=list.parentNode.getBoundingClientRect().top-top-19
  floorList.style.maxHeight=Math.max(28,room)+'px'
  floorList.style.gridAutoRows=Math.min(38,Math.max(26,Math.floor((room-3*(rows.length-1))/rows.length)))+'px'
- floorList.scrollTop=floorList.scrollHeight
+ const available=floorList.querySelector('button:enabled')
+ if(available)floorList.scrollTop=available.offsetTop-(floorList.clientHeight-available.offsetHeight)/2
 }
 anchor.onclick=()=>{
  if(frame)return
