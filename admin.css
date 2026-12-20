@@ -20,7 +20,7 @@
 .err { margin: 0 0 8px; font-size: 14px; color: var(--warn); }
 .ed .toc { margin-top: 16px; }
 .ed .body { min-height: 50vh; margin-top: 20px; outline: 0; }
-.ed .body.empty::before { content: attr(data-ph); position: absolute; color: var(--ph); pointer-events: none; }
+.ed .body.empty:not(:focus)::before { content: attr(data-ph); position: absolute; color: var(--ph); pointer-events: none; }
 .ed .body img { cursor: pointer; }
 .ed .body img.sel { outline: 2px solid var(--text); outline-offset: 2px; }
 .ed .body figcaption { cursor: pointer; -webkit-user-select: none; user-select: none; }   /* 사진 설명은 눌러서 설명 창으로만 고쳐요 */
@@ -38,14 +38,14 @@
 .add-root { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 24px; line-height: 1; color: var(--text); cursor: pointer; }
 @media (hover: hover) { .add-root:hover { color: var(--pick); } }
 
-.grp.nested { margin-left: min(calc((var(--depth) - 1) * 24px + 6px), 25%); padding-left: 16px; border-left: 1px solid var(--line); }
+.grp.nested { margin-left: min(calc(var(--depth) * 26px), 28%); }
 .group-actions { display: flex; flex: 1; min-width: 0; align-items: center; border: 1px solid var(--line); border-radius: 10px; margin-right: 6px; }
 .group-actions input[type=text] { min-width: 0; flex: 1; border: 0; background: transparent; font-weight: 600; scroll-margin-block: 16px 100px; }
 .group-actions .mini { padding-inline: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .group-actions button[aria-expanded]:not(:disabled)::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 3px 3px 7px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
 .group-actions button[aria-expanded=true]:not(:disabled)::after { transform: translateY(3px) rotate(225deg); }
 @media (max-width: 520px) {
-  .grp.nested { margin-left: min(calc((var(--depth) - 1) * 14px + 3px), 14%); padding-left: 10px; }
+  .grp.nested { margin-left: min(calc(var(--depth) * 18px), 22%); }
   .grp .mini { padding-inline: 6px; }
   .grow input[type=text] { padding-inline: 7px 2px; }
   .group-actions { margin-right: 0; }
@@ -120,8 +120,17 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
   .reordering :is(.grow, [data-doc]) { transition: transform 220ms cubic-bezier(.2,.82,.25,1.05); }
   .reordering .group-actions { transition: background-color .14s, border-color .14s, transform .18s; }
   .reordering .grow[data-drop=inside] .group-actions { transform: scale(.98); }
-  .toc-ghost { scale: 1.015; transition: scale .16s ease-out, translate .16s ease-out; animation: lift .16s ease-out; }
+  .toc-ghost { scale: 1.015; transition: scale .16s ease-out, translate .16s ease-out, opacity .12s ease-out; animation: lift .16s ease-out; }
   @keyframes lift { from { scale: 1; } }
 }
-.outdent-guide { position: fixed; top: 0; left: 0; height: 2px; border-radius: 2px; background: var(--pick); pointer-events: none; z-index: 4; }
+/* 한 단계 꺼낼 때 놓게 될 실제 줄과 자식들을 함께 보여요. */
+.reordering .out-preview { position: relative; pointer-events: none; opacity: 1; }
+.reordering .out-preview .group-actions { background: var(--tint); border-color: transparent; }
+.out-preview.out-head::before { content: ""; position: absolute; inset: -10px 0 auto; height: 2px; border-radius: 2px; background: var(--pick); }
+.toc-ghost.docked { opacity: 0; scale: .96; }
+@media (prefers-reduced-motion: no-preference) {
+  .reordering .out-preview { transition: none; }
+  .out-preview.out-head::before { animation: reveal-slot .18s ease-out; transform-origin: left; }
+  @keyframes reveal-slot { from { opacity: 0; scale: .65 1; } }
+}
 .toc-edit .savebar { margin-top: 56px; }

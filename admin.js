@@ -51,7 +51,7 @@ export async function logout() {
   if (was === '#/') route();
 }
 
-async function gql(query, variables) {
+async function gql(query, variables, optional = []) {
   let r;
   try {
     r = await fetch(SERVER + '/graphql', { method: 'POST', headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, variables }) });
@@ -60,10 +60,12 @@ async function gql(query, variables) {
   if (r.status === 503) throw fail('token', 'GitHub 출입증이 끝났어요. 로그인 서버에 새 출입증을 넣어야 해요.');
   const j = await r.json().catch(() => null);
   if (!r.ok || !j) throw fail('http', `GitHub가 답하지 않았어요(${r.status}). 잠시 뒤 다시 해 주세요.`);
-  const type = j.errors?.[0]?.type;
+  // GitHub는 없는 미리보기 카드를 null과 NOT_FOUND로 함께 돌려줘요.
+  const errors = j.errors?.filter(e => !(e.type === 'NOT_FOUND' && optional.includes(e.path?.join('.'))));
+  const type = errors?.[0]?.type;
   if (type === 'STALE_DATA') throw fail('stale', '그새 저장소가 바뀌었어요. 한 번 더 저장해 주세요.');
   if (type === 'FORBIDDEN') throw fail('forbidden', '저장할 권한이 없어요. GitHub 출입증에 이 저장소의 Contents 읽기·쓰기 권한이 있는지 확인해 주세요.');
-  if (j.errors?.length) throw fail('gql', `GitHub가 거절했어요: ${j.errors[0].message}`);
+  if (errors?.length) throw fail('gql', `GitHub가 거절했어요: ${errors[0].message}`);
   return j.data;
 }
 
@@ -71,7 +73,8 @@ async function read(paths) {                    // 머리 커밋과 그 커밋�
   const vars = { o: REPO.owner, n: REPO.name, b: `refs/heads/${REPO.branch}` };
   paths.forEach((p, i) => { vars['p' + i] = p; });
   const q = `query($o:String!,$n:String!,$b:String!${paths.map((_, i) => `,$p${i}:String!`).join('')}){repository(owner:$o,name:$n){ref(qualifiedName:$b){target{... on Commit{oid ${paths.map((_, i) => `f${i}:file(path:$p${i}){oid object{... on Blob{text isTruncated}}}`).join(' ')}}}}}}`;
-  const t = (await gql(q, vars)).repository?.ref?.target;
+  const optional = paths.flatMap((path, i) => path.startsWith('d/') ? ['repository.ref.target.f' + i] : []);
+  const t = (await gql(q, vars, optional)).repository?.ref?.target;
   if (!t) throw fail('repo', '저장소를 읽지 못했어요.');
   const files = paths.map((_, i) => {
     const f = t['f' + i];
@@ -130,7 +133,7 @@ async function cards(r, before, after, texts = {}) {   // r: 이번 저장이 �
   const ids = [...new Set([...Object.keys(before.docs), ...Object.keys(after.docs)])];
   const hit = ids.filter((id) => id in texts || shown(before, id) !== shown(after, id) || before.docs[id]?.title !== after.docs[id]?.title);   // 지운 글도 제목이 없어져서 여기 들어와요
   const put = hit.filter((id) => shown(after, id)), drop = hit.filter((id) => !shown(after, id));
-  const need = [...put.filter((id) => !(id in texts)).map(docPath), ...drop.map(cardPath)].filter((p) => !r.got.has(p));
+  const need = [...put.filter((id) => !(id in texts)).map(docPath), ...drop.filter(id => before.docs[id]).map(cardPath)].filter((p) => !r.got.has(p));
   if (need.length) {                             // 미리 읽지 않은 것만 더 읽어요. 그새 저장소가 바뀌었으면 다시 저장하게 해요
     const more = await read(need);
     if (more.head !== r.head) throw fail('stale', '그새 저장소가 바뀌었어요. 한 번 더 저장해 주세요.');
@@ -575,7 +578,9 @@ async function editor(id, gid, slot) {
     const s = snapshot();
     try { await (id || s.title || s.html ? drafts.set(key, s) : drafts.del(key)); } catch { if (!warned) { warned = true; toast(`이 기기에 임시 보관하지 못했어요. ${id ? '저장을' : '올리기를'} 눌러 주세요.`); } }
   };
-  const redraw = () => { ed.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img,table,li,hr,blockquote')); tocBox.replaceChildren(...[outline(ed)].filter(Boolean)); };
+  const placeholder = () => ed.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img,table,li,hr,blockquote'));
+  ed.addEventListener('blur', placeholder);
+  const redraw = () => { placeholder(); tocBox.replaceChildren(...[outline(ed)].filter(Boolean)); };
   function changed() { dirty = true; clearTimeout(timer); timer = setTimeout(() => { redraw(); keep(); }, 700); }
   const onHide = () => { if (document.visibilityState === 'hidden') keep(); };
   document.addEventListener('visibilitychange', onHide);
@@ -692,10 +697,11 @@ async function editor(id, gid, slot) {
     const label = saveBtn.textContent; saveBtn.textContent = '저장 중…';
     try {
       const docId = id || newId('d');
-      const r = await read([SITE, docPath(docId), cardPath(docId)]);
+      const r = await read(id ? [SITE, docPath(id), cardPath(id)] : [SITE]);
       if (id && base && r.files[1] && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
       const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
       if (!bar.isConnected) return;
+      if (!id && old) throw fail('stale', '글 주소가 겹쳤어요. 다시 저장해 주세요.');
       if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
       if (!id) {
         saveBtn.textContent = label;

@@ -120,7 +120,7 @@ export function tocMoves(work, open, touch) {
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const lineSelector = '.grow, [data-doc]';
       const key = (el) => el.querySelector('.grip').id;
-      let slots, startScroll, origin, lifted, guide;
+      let slots, startScroll, origin, lifted, heldSize;
       const parent = !row && tree.parent(source);
       function lift() {
         // 이동 중인 줄의 화면 위치가 아니라 처음 배치를 기준으로 판정해 경계에서 떨리지 않게 해요.
@@ -138,6 +138,7 @@ export function tocMoves(work, open, touch) {
           s.size = (slots[i+1]?.rect.top ?? s.rect.bottom + 20) - s.rect.top;
           if (s.held) s.el.classList.add('in-flight');
         });
+        heldSize = slots.reduce((n, s) => n + (s.held ? s.size : 0), 0);
         page.classList.add('reordering');
         ghost = document.createElement('div');
         ghost.className = 'toc-ghost';
@@ -150,13 +151,23 @@ export function tocMoves(work, open, touch) {
         ghost.style.width = origin.width + 'px';
         ghost.style.height = origin.height + 'px';
         page.append(ghost);
-        if (parent) {
-          guide = document.createElement('div');
-          guide.className = 'outdent-guide';
-          guide.hidden = true;
-          page.append(guide);
-        }
       }
+
+      // 부모의 마지막 자식 뒤에 들어갈 빈자리를 계산해요. 이동할 묶음의 높이는 한 번만 빼요.
+      function outdent(toRoot) {
+        const ref = toRoot ? null : parent;
+        const base = ref ? slots.find((s) => s.group === ref) : slots[0];
+        let index = slots.length;
+        if (ref) {
+          index = slots.indexOf(base) + 1;
+          while (index < slots.length && tree.path(slots[index].group).includes(ref)) index++;
+        }
+        const last = slots[index - 1];
+        return { el: base.el, zone: 'out', index, root: toRoot,
+          left: base.rect.left, top: last.rect.top + last.size - heldSize,
+          apply: () => moveGroup(source, ref ? tree.parent(ref) : undefined, ref, true) };
+      }
+
       function targetAt(x, y) {
         const hit = document.elementFromPoint(x, y);
         if (!hit || hit.closest('.toc-status,.savebar,header,.menu,dialog')) return;
@@ -166,21 +177,13 @@ export function tocMoves(work, open, touch) {
         if (parent) {
           const lastSlot = slots.at(-1);
           const bounds = page.getBoundingClientRect();
-          const bottom = pos > lastSlot.rect.bottom + 22 && x >= bounds.left && x <= bounds.right;
-          const left = x <= e.clientX - 26 && Math.abs(pos - origin.top - origin.height / 2) < 42;
-          if (left || bottom) {
-            const ref = bottom ? null : parent;
-            const base = bottom ? slots[0] : slots.find((s) => s.group === parent);
-            let index = slots.length;
-            if (ref) {
-              index = slots.indexOf(base) + 1;
-              while (index < slots.length && tree.path(slots[index].group).includes(ref)) index++;
-            }
-            const end = slots[index - 1];
-            return { el: base.el, zone: 'out', index, left: base.rect.left, width: base.rect.width,
-              top: end.rect.bottom + 10 - slots.reduce((sum, s) => sum + (s.held ? s.size : 0), 0),
-              apply: () => moveGroup(source, ref ? tree.parent(ref) : undefined, ref, true) };
-          }
+          // 경계에서 손이 조금 흔들려도 방금 고른 단계가 풀리지 않도록 해요.
+          const active = drop?.zone === 'out';
+          const below = pos - lastSlot.rect.bottom;
+          if (below > (active && drop.root ? 10 : 24) && x >= bounds.left && x <= bounds.right) return outdent(true);
+          const staying = active && !drop.root;
+          if (e.clientX - x >= (staying ? 8 : touchTap ? 17 : 22) &&
+              Math.abs(pos - origin.top - origin.height / 2) < (staying ? 54 : 34)) return outdent(false);
         }
         if (!page.contains(hit)) return;
         let i = slots.findIndex((s) => pos >= s.rect.top && pos <= s.rect.bottom);
@@ -214,34 +217,57 @@ export function tocMoves(work, open, touch) {
         return { el, zone, index, apply: () => moveGroup(source, tree.parent(g), g, after) };
       }
       function makeRoom(index) {
-        const space = slots.reduce((n, s) => n + (s.held ? s.size : 0), 0);
         let offset = 0;
         slots.forEach((s, i) => {
-          if (i === index) offset += space;
+          if (i === index) offset += heldSize;
           if (s.held) offset -= s.size;
           else s.el.style.transform = index != null && offset ? `translateY(${offset}px)` : '';
         });
       }
+      function resetPreview(s) {
+        s.motion?.cancel();
+        s.el.classList.remove('out-preview', 'out-head');
+        s.el.style.marginRight = '';
+        s.el.style.transform = '';
+      }
+      function showOutdent(next) {
+        const out = next?.zone === 'out';
+        const dx = out ? next.left - origin.left : 0;
+        const dy = out ? next.top - origin.top : 0;
+        const floating = ghost.getBoundingClientRect();
+        const prior = drop?.zone === 'out';
+        ghost.classList.toggle('docked', out && Math.abs(next.top + startScroll - scrollY - last.clientY) < 100);
+        for (const s of slots) {
+          if (!s.held) continue;
+          const from = prior ? s.el.getBoundingClientRect() : floating;
+          resetPreview(s);
+          if (!out) continue;
+          s.el.classList.add('out-preview');
+          if (s.el === lifted) s.el.classList.add('out-head');
+          s.el.style.marginRight = dx + 'px';
+          const end = `translate(${dx}px,${dy}px)`;
+          s.el.style.transform = end;
+          if (reduced) continue;
+          const x = from.left - s.rect.left, y = from.top - s.rect.top + scrollY - startScroll;
+          const start = prior || s.el === lifted ? `translate(${x}px,${y}px)` : end;
+          s.motion = s.el.animate([{ transform: start, opacity: prior ? 1 : .4 }, { transform: end, opacity: 1 }],
+            { duration: 225, easing: 'cubic-bezier(.2,.82,.27,1.05)' });
+        }
+      }
       function preview() {
         const x = last.clientX, y = last.clientY;
         const next = targetAt(x, y);
-        if (drop?.el !== next?.el || drop?.zone !== next?.zone) {
+        const left = Math.max(6, Math.min(innerWidth - origin.width - 6, origin.left + x - e.clientX));
+        const top = origin.top + y - e.clientY - (touchTap ? 24 : 4);
+        ghost.style.transform = `translate3d(${left}px,${top}px,0)`;
+        if (drop?.el !== next?.el || drop?.zone !== next?.zone || drop?.root !== next?.root) {
           if (drop) delete drop.el.dataset.drop;
           if (next) next.el.dataset.drop = next.zone;
           ghost.classList.toggle('nesting', next?.zone === 'inside');
+          if (drop?.zone === 'out' || next?.zone === 'out') showOutdent(next);
           makeRoom(next?.index);
         }
         drop = next;
-        if (guide) {
-          guide.hidden = drop?.zone !== 'out';
-          if (!guide.hidden) {
-            guide.style.width = drop.width + 'px';
-            guide.style.transform = `translate(${drop.left}px, ${drop.top + startScroll - scrollY}px)`;
-          }
-        }
-        const left = drop?.left ?? Math.max(6, Math.min(innerWidth - origin.width - 6, origin.left + x - e.clientX));
-        const top = origin.top + y - e.clientY - (touchTap ? 24 : 4);
-        ghost.style.transform = `translate3d(${left}px,${top}px,0)`;
       }
       function scroll() {
         const y = last.clientY;
@@ -264,15 +290,14 @@ export function tocMoves(work, open, touch) {
         const positions = new Map();
         if (!reduced) {
           const floating = ghost.getBoundingClientRect();
-          for (const s of slots) positions.set(key(s.el), s.held ? floating : s.el.getBoundingClientRect());
+          for (const s of slots) positions.set(key(s.el), s.held && drop?.zone !== 'out' ? floating : s.el.getBoundingClientRect());
         }
         if (drop) delete drop.el.dataset.drop;
         ghost.remove();
-        guide?.remove();
         page.classList.remove('reordering');
         for (const s of slots) {
           s.el.classList.remove('in-flight');
-          s.el.style.transform = '';
+          resetPreview(s);
         }
         if (commit === true) drop?.apply();
         if (reduced || !section.isConnected) return;

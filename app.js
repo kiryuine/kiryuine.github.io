@@ -182,10 +182,11 @@ export function plain(node) {                    // 찾기용 본문 글자: 문
 export function outline(body, base) {            // base 가 있으면 주소도 같이 바꿔요 (읽기 화면)
   const hs = [...body.querySelectorAll(':scope > h2, :scope > h3')];
   hs.forEach((h, i) => { h.id = 'h' + (i + 1); });
-  if (hs.length < 2) return null;
+  const titled = hs.filter(h => h.textContent.trim());
+  if (titled.length < 2) return null;
   const top = el('ol');
   let sub = null;
-  for (const h of hs) {
+  for (const h of titled) {
     const a = el('a', { href: base ? `${base}/${h.id}` : '#' }, h.textContent);
     a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -304,6 +305,18 @@ function snip([s, low], w) {                     // 본문에서 찾은 낱말 �
   return el('small', { class: 'snip' }, (a ? '…' : '') + s.slice(a, i), el('mark', {}, s.slice(i, j)), b < s.length ? s.slice(j, b).trimEnd() + '…' : s.slice(j));
 }
 
+function menuTool(control, path) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS(ns, 'path');
+  shape.setAttribute('d', path);
+  svg.append(shape);
+  control.prepend(svg);
+  return control;
+}
+
 export function drawMenu() {                    // 메뉴에는 묶음만. 글은 묶음 화면에서 고르거나 찾기로 바로 가요
   const { groups, docs } = state.site, admin = isAdmin();
   const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
@@ -356,8 +369,13 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   });
   clearFind = () => { if (find.value) { find.value = ''; draw(); } };
   findAgain = () => { if (find.value.trim()) draw(); };
-  const tools = el('div', { class: 'tools' });
-  if (admin) tools.append(el('a', { href: '#/new/' }, '글쓰기'), el('a', { href: '#/toc' }, '목차'), el('a', { href: '#/box' }, '보관함'), act('로그아웃', () => state.admin.logout()));
+  const tools = el('div', { class: admin ? 'tools admin-tools' : 'tools' });
+  if (admin) tools.append(
+    menuTool(el('a', { href: '#/new/' }, '글쓰기'), 'M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8 M10 14l.7-3.3 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8Z'),
+    menuTool(el('a', { href: '#/toc' }, '목차'), 'M4 5.5h.6M4 12h.6M4 18.5h.6M9 5.5h11M9 12h11M9 18.5h11'),
+    menuTool(el('a', { href: '#/box' }, '보관함'), 'M3 4h18v4H3z M4.5 8v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8 M10 12h4'),
+    menuTool(act('로그아웃', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
+  );
   else tools.append(el('a', { href: '#/login' }, '로그인'));
   menu.replaceChildren(find, list, tools);
   draw();
@@ -365,6 +383,8 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
 const MAX_HITS = 30;
 const LINK = /^p\/[a-z0-9-]+\/$/;                // 프레젠테이션처럼 따로 된 페이지: 목록에서 그 페이지로 바로 가요
 export const hrefOf = (id) => { const l = state.site.docs[id]?.link; return l && LINK.test(l) ? l : `#/d/${id}`; };
+
+const written = doc => (doc.created || doc.updated || '').replace('T', ' ');
 
 /* 직접 배치한 묶음은 목차순이 기본이에요. 가나다순 · 최신순도 계속 고를 수 있어요. */
 const ko = new Intl.Collator('ko', { numeric: true });
@@ -379,7 +399,7 @@ const sortKey = (g) => g.manualOrder ? 'kd_toc_sort' : 'kd_sort';
 export function sortIds(ids, order = orders.kd_sort) {
   if (order === 'toc') return ids;
   const { docs } = state.site, name = (a, b) => ko.compare(docs[a].title, docs[b].title);
-  return [...ids].sort(order === 'new' ? (a, b) => String(docs[b].updated).localeCompare(String(docs[a].updated)) || name(a, b) : name);
+  return [...ids].sort(order === 'new' ? (a, b) => written(docs[b]).localeCompare(written(docs[a])) || name(a, b) : name);
 }
 function groupIds(g) {
   const { docs } = state.site;
@@ -444,7 +464,7 @@ function showGroup(gid) {
   if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, '글쓰기'));
   const rows = children.map((child) => el('li', {}, el('a', { class: 'subgroup', href: `#/g/${child.id}` },
     el('span', {}, child.title), el('small', {}, '하위 묶음'))));
-  rows.push(...ids.map((id) => row(id, docs[id].updated)));
+  rows.push(...ids.map((id) => row(id, written(docs[id]))));
   main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
@@ -492,7 +512,7 @@ async function showDoc(id, anchor, seq) {
   const body = el('div', { class: 'body' });
   body.append(clean(html));
   state.admin?.patchImages(body);
-  const meta = el('p', { class: 'meta' }, el('span', {}, `최종 수정 ${d.updated}${d.hidden ? ' · 숨김' : ''}`));
+  const meta = el('p', { class: 'meta' }, el('span', {}, `작성 ${written(d)}${d.hidden ? ' · 숨김' : ''}`));
   if (!d.hidden) meta.append(act('공유', () => share(d.title, cardOf(id) || urlOf(`#/d/${id}`))));
   if (isAdmin()) {
     const hide = el('button', { type: 'button' }, d.hidden ? '보이기' : '숨기기');

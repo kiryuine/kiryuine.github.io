@@ -63,6 +63,10 @@
   .menu .tools a, .menu .tools button { position: relative; padding: 10px 0; }
   .menu .tools a::after, .menu .tools button::after { content: ""; position: absolute; inset: -2px -9px; }   /* 누르는 자리 40px 넘게. 옆 단추와는 겹치지 않아요 */
   .menu .tools button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--dim); cursor: pointer; }
+  .menu .admin-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .menu .admin-tools > :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; font-size: 12px; line-height: 1.4; }
+  .menu .admin-tools > :is(a, button)::after { content: none; }
+  .menu .admin-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) { .menu .tools button:hover, .menu a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
   /* 글 */
@@ -105,8 +109,8 @@
   .body > :first-child { margin-top: 0; }
   .body h2 { margin: 48px 0 12px; font-size: 21px; line-height: 1.4; font-weight: 700; counter-increment: h2; counter-reset: h3; scroll-margin-top: 16px; }
   .body h3 { margin: 28px 0 8px; font-size: 17px; line-height: 1.5; font-weight: 600; counter-increment: h3; scroll-margin-top: 16px; }
-  .body h2::before { content: counter(h2) ". "; }
-  .body h3::before { content: counter(h2) "." counter(h3) ". "; }
+  .body:not([contenteditable]) h2::before { content: counter(h2) ". "; }
+  .body:not([contenteditable]) h3::before { content: counter(h2) "." counter(h3) ". "; }
   .body p { margin: 0 0 14px; }
   .body ul, .body ol { margin: 0 0 14px; padding-left: 22px; }
   .body li { margin: 2px 0; }
