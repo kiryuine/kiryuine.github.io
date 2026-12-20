@@ -1,6 +1,13 @@
 {
  "groups": [
   {
+   "id": "gmxkoocb3",
+   "title": "Presentation",
+   "docs": [
+    "sop"
+   ]
+  },
+  {
    "id": "g1",
    "title": "Teambutfit",
    "docs": [
@@ -20,22 +27,12 @@
     "vm",
     "voc"
    ],
-   "parent": "g1",
    "manualOrder": true
   },
   {
    "id": "gmxvar70h",
    "title": "Discarded",
-   "docs": [],
-   "parent": "g1"
-  },
-  {
-   "id": "gmxkoocb3",
-   "title": "Presentation",
-   "docs": [
-    "sop"
-   ],
-   "parent": "gmxvar70h"
+   "docs": []
   }
  ],
  "docs": {
