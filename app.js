@@ -621,7 +621,9 @@ async function showDoc(id, anchor, seq) {
 
 let routeSeq = 0;
 const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'private', 'pe', 'h']);
-const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js'));
+// Use the same release for the reader, editor and its stylesheet.
+const release = new URL(import.meta.url).search;
+const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js' + release));
 
 export async function route() {
   const [, kind = '', id = '', sub = ''] = location.hash.split('/').map(part => {

@@ -1,8 +1,10 @@
 // 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함, 지난 판.
-import { $, el, main, state, withIcon, postOptions, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh } from './app.js';
 import { tocMoves } from './toc-drag.js';
 import { groupTree } from './groups.js';
 import { card, cardPath, shown } from './card.js';
+
+const release = new URL(import.meta.url).search;
+const { $, el, main, state, withIcon, postOptions, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh } = await import('./app.js' + release);
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
@@ -16,7 +18,7 @@ const when = (iso) => new Date(iso).toLocaleString('sv').slice(0, 16);   // YYYY
 const stamp = () => when(Date.now()).replace(' ', 'T');         // YYYY-MM-DDTHH:mm: 글을 처음 올린 때(created)
 const newId = (p) => p + Date.now().toString(36);
 
-document.head.append(el('link', { rel: 'stylesheet', href: 'admin.css' }));
+document.head.append(el('link', { rel: 'stylesheet', href: 'admin.css' + release }));
 
 /* ── 저장소: 읽기도 쓰기도 로그인 서버를 거쳐 GitHub에 가요. 저장 1번 = 커밋 1개 ── */
 
