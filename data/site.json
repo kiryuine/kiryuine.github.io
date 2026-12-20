@@ -9,7 +9,7 @@
   },
   {
    "id": "gmxusvh9h",
-   "title": "팀버핏 표준운영절차",
+   "title": "Teambutfit SOP",
    "docs": [
     "equipment",
     "supplies",
@@ -25,13 +25,13 @@
   },
   {
    "id": "gmxvar70h",
-   "title": "폐기···",
+   "title": "Discarded",
    "docs": [],
    "parent": "g1"
   },
   {
    "id": "gmxkoocb3",
-   "title": "발표 자료",
+   "title": "Presentation",
    "docs": [
     "sop"
    ],
