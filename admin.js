@@ -360,9 +360,10 @@ export async function show(kind, id, sub) {
     return privatePost(post);
   }
   if (kind === 'new') return editor(null, id, sub);
-  if (kind === 'e') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 고치지 않아요.') : editor(id);
-  if (kind === 'toc') return tocScreen();
-  if (kind === 'h') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 지난 판을 보지 않아요.') : pastScreen(id);
+  if ((kind === 'e' || kind === 'h') && state.site.docs[id]?.link) return location.replace('#/toc/projects');
+  if (kind === 'e') return editor(id);
+  if (kind === 'toc') return id === 'projects' ? projects.screen() : tocScreen();
+  if (kind === 'h') return pastScreen(id);
   return box(kind, id);
 }
 
@@ -1277,6 +1278,17 @@ export function categoryHeading(group) {
   return heading;
 }
 
+function menuTabs(current) {
+  return el('nav', { class: 'post-tabs menu-tabs', 'aria-label': 'Menu settings' },
+    ...[['categories', '#/toc', 'Categories'], ['projects', '#/toc/projects', 'Projects']].map(([key, href, label]) =>
+      el('a', { href, ...(key === current ? { 'aria-current': 'page' } : {}) }, label)));
+}
+
+const { projectManager } = await import('./projects.js' + release);
+const projects = projectManager({ el, main, state, postOptions, button, page, menuTabs, message, toast, ask,
+  run, fail, on, read, commit, gql, REPO, SITE, siteFile, setSite, route, today, esc, shrink });
+export const addProjectOptions = projects.addOptions;
+
 async function tocScreen() {
   const at = location.hash;
   if (active) await leave();
@@ -1331,7 +1343,11 @@ async function tocScreen() {
       el('h1', {}, 'Menu settings'),
       el('output', { 'aria-live': 'polite' }),
       el('button', { type: 'button', class: 'mini' }, 'Clear selection'), add);
-    const kids = [status];
+    const tabs = menuTabs('categories');
+    tabs.lastElementChild.addEventListener('click', e => {
+      if (changes) { e.preventDefault(); toast('Save or cancel your category changes first.'); }
+    });
+    const kids = [status, tabs];
     let branch;
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {

@@ -110,7 +110,7 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .destination select { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: var(--copy-size); color: var(--text); background: var(--bg); text-overflow: ellipsis; }
 
 /* 지난 판: 줄마다 단추예요. 모양은 읽기 화면 .list의 링크와 같아요 */
-.list button { display: flex; align-items: baseline; gap: 16px; box-sizing: border-box; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: var(--copy-size); line-height: 1.5; text-align: left; word-break: keep-all; cursor: pointer; }
+.list > li > button { display: flex; align-items: baseline; gap: 16px; box-sizing: border-box; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: var(--copy-size); line-height: 1.5; text-align: left; word-break: keep-all; cursor: pointer; }
 @media (hover: hover) { .list button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* 목차에서 글 여러 개 고르기와 끌어 놓기 */
@@ -201,3 +201,29 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 }
 .make-private { display: grid; place-items: center; }
 .make-private svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+/* Standalone HTML projects */
+.toc-status:has(+ .menu-tabs) { margin-bottom: 0; padding-bottom: 0; }
+.menu-tabs { margin-bottom: 14px; }
+.project-entry { padding: 14px 0; }
+.project-row { display: flex; align-items: center; gap: 8px; }
+.project-row > :is(a, .project-info) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.project-row .post-more { font-size: var(--detail-size); }
+.project-row .post-options { max-height: min(60dvh, 290px); overflow-y: auto; }
+.project-row .post-options .danger { color: var(--warn); }
+.project-entry a { color: inherit; text-decoration: none; line-height: 1.5; }
+.project-info small { display: block; margin-top: 4px; font-size: var(--detail-size); line-height: 1.5; color: var(--dim); }
+.project-pages { font-size: var(--detail-size); }
+.project-row .above .post-options { top: auto; bottom: 100%; }
+.project-pages summary::-webkit-details-marker { display: none; }
+.project-pages summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 1px 9px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(-45deg); }
+.project-pages[open] summary::after { transform: translateY(-2px) rotate(45deg); }
+.project-pages summary { list-style: none; width: fit-content; line-height: 44px; cursor: pointer; color: var(--dim); }
+.project-pages .project-row { padding-left: 16px; }
+.project-pages a { line-height: 44px; text-transform: capitalize; }
+@media (hover: hover) { .project-entry a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.project-dialog { width: min(400px, calc(100vw - 32px)); overflow-wrap: anywhere; }
+.project-dialog textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: 10px 12px; font: inherit; font-size: var(--copy-size); color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; line-height: 1.5; }
+.project-dialog input[type=file] { font: inherit; padding: 8px 0; }
+.project-image { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; font-size: var(--detail-size); }
+.project-image img { width: 42%; max-height: 100px; object-fit: contain; border-radius: 6px; }

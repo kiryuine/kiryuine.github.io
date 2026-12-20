@@ -1,0 +1,2 @@
+# Managed by Projects. These paths stay in Git but are omitted from GitHub Pages.
+exclude: ["projects.json"]

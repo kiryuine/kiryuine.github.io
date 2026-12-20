@@ -438,7 +438,7 @@ export function drawMenu() {
   draw();
 }
 const MAX_HITS = 30;
-const LINK = /^p\/[a-z0-9-]+\/$/;                // 프레젠테이션처럼 따로 된 페이지: 목록에서 그 페이지로 바로 가요
+const LINK = /^(?:p\/[a-z0-9-]+|yougo)\/$/;                // 프레젠테이션처럼 따로 된 페이지: 목록에서 그 페이지로 바로 가요
 export const hrefOf = (id) => { const l = state.site.docs[id]?.link; return l && LINK.test(l) ? l : `#/d/${id}`; };
 
 const written = doc => (doc.created || doc.updated || '').replace('T', ' ');
@@ -483,7 +483,12 @@ function mark() {                                // 현재 카테고리를 표�
 /* ── 화면 ── */
 
 export function message(msg) { main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg))); }
-const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, postTitle(state.site.docs[id]), ...(date ? [el('small', {}, date)] : [])));
+function row(id, date) {
+  const doc = state.site.docs[id];
+  const item = el('li', {}, el('a', { href: hrefOf(id) }, postTitle(doc), ...(date ? [el('small', {}, date)] : [])));
+  if (doc.link && isAdmin()) state.admin.addProjectOptions(item, id);
+  return item;
+}
 
 function problem(msg, retry = false) {
   document.title = `${msg} · kiryuine`;
