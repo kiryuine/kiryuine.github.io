@@ -34,12 +34,12 @@ function token() {
 async function login(password) {
   let r;
   try { r = await fetch(SERVER + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }); }
-  catch { throw fail('net', '로그인 서버에 닿지 못했어요. 잠시 뒤 다시 해 주세요.'); }
+  catch { throw fail('net', 'Unable to connect. Please try again.'); }
   const j = await r.json().catch(() => ({}));
   if (r.ok && j.session) { localStorage.setItem(KEY, JSON.stringify({ t: j.session, e: j.exp })); return; }
-  if (j.error === 'locked') throw fail('locked', `여러 번 틀려서 잠시 막혔어요. ${j.minutes}분 뒤에 다시 해 주세요.`);
-  if (j.error === 'wrong') throw fail('wrong', j.left > 0 ? `비밀번호가 맞지 않아요. ${j.left}번 더 틀리면 잠시 막혀요.` : '비밀번호가 맞지 않아요. 한 번 더 틀리면 잠시 막혀요.');
-  throw fail('http', `로그인 서버가 답하지 않았어요(${r.status}). 잠시 뒤 다시 해 주세요.`);
+  if (j.error === 'locked') throw fail('locked', `Too many attempts. Try again in ${j.minutes} min.`);
+  if (j.error === 'wrong') throw fail('wrong', j.left > 0 ? `Incorrect password. Attempts remaining: ${j.left}.` : 'Incorrect password. One attempt left.');
+  throw fail('http', `Login failed (${r.status}). Please try again.`);
 }
 
 export async function logout() {
@@ -891,7 +891,7 @@ async function box(focus) {
   const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title),
     button('Show', once(async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), 'Post visible.')) box(); }), 'mini'),
     button('Delete', once(async () => {
-      if (!(await ask(`'${docs[id].title}' 글을 지울까요? 사이트에서는 사라지지만, 공개 저장소의 저장 기록에는 남아요.`, 'Delete', 'Cancel'))) return;
+      if (!(await ask(`Delete “${docs[id].title}”? It will remain in the public GitHub history.`, 'Delete', 'Cancel'))) return;
       const ok = await run(async () => {
         const r = await read([SITE, docPath(id), cardPath(id)]);
         const before = parseSite(r.files[0]), site = structuredClone(before);
@@ -907,7 +907,7 @@ async function box(focus) {
   const drafted = mine.map(([k, d]) => el('li', {}, el('a', { href: `#/new/${d.gid || ''}/${k}` }, d.title || 'Untitled', el('small', {}, when(d.t))),
     el('a', { class: 'mini', href: `#/new/${d.gid || ''}/${k}` }, 'Resume'),
     button('Discard', async () => {
-      if (!(await ask(`${d.title ? `'${d.title}' 글을` : '제목 없는 글을'} 버릴까요? 저장소에 없는 글이라 되살릴 수 없어요.`, 'Discard'))) return;
+      if (!(await ask(`Discard “${d.title || 'Untitled'}”? This cannot be undone.`, 'Discard', 'Cancel'))) return;
       await drafts.del(k);                       // 이 칸만 지워요
       toast('Draft discarded.');
       box();
