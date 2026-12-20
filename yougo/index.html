@@ -250,6 +250,8 @@
  <script>// The same menu drives the directory and a standalone branch file.
 // The directory only knows cover images and sibling filenames.
 function createHome(places, directory, web=false){
+  // Preserve catalog order within each group, including the default Mapo entry.
+  places=[...places.filter(p=>!p.locked),...places.filter(p=>p.locked)]
   const el=id=>document.getElementById(id)
   const form=el('qualityPicker'),pictures=form.querySelector('.panorama')
   // Pass launch settings once. Keep them on this entry for reload, but

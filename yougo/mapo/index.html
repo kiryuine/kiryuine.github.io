@@ -18,7 +18,7 @@
 </head>
 <body data-mode="coach">
 <div id="boot" class="choosing">
-  <canvas id="ropeLoader" width="960" height="432" aria-hidden="true"></canvas>
+  <canvas id="ropeLoader" width="160" height="72" aria-hidden="true"></canvas>
   <div class="openingTitle">Project YouGo</div>
   <form id="qualityPicker" aria-label="Project You Go 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
@@ -260,116 +260,64 @@
   <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
   <div id="bootLine"><span id="bootStep">마포점 2F</span><span id="percent">0%</span></div>
 </div>
-<script>// Draw independently of the WebGL scene, including while its shaders compile.
+<script>// Small monochrome side-view sprite. The gym's renderer is still loading.
 function ropeLoop(canvas,listen){
- const ctx=canvas.getContext('2d'),{sin,cos,PI,min,max,sqrt,hypot}=Math
- const dots=new Array(160*72)
- const clamp=x=>max(0,min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
- const mix=(x,y,t)=>x+(y-x)*t
- function hinge(a,b,r,l,side){
-   const x=b[0]-a[0],y=b[1]-a[1],d=hypot(x,y),u=(r*r-l*l+d*d)/(2*d),v=side*sqrt(max(0,r*r-u*u))
-   return [a[0]+(x*u-y*v)/d,a[1]+(y*u+x*v)/d]
+ const c=canvas.getContext('2d'),{round,sin,PI,min,max}=Math
+ c.fillStyle='#fff'
+ const mix=(a,b,t)=>a+(b-a)*t
+ const ease=x=>{const a=min(1,max(0,x));return a*a*(3-2*a)}
+ function pixel(x,y,w=1,h=1){c.fillRect(round(x),round(y),w,h)}
+ function stroke(x,y,a,b,w=1){
+   const n=max(1,Math.ceil(max(Math.abs(a-x),Math.abs(b-y))))
+   for(let i=0;i<=n;i++)pixel(mix(x,a,i/n)-(w>>1),mix(y,b,i/n)-(w>>1),w,w)
  }
- const palette={W:'#fbffff',S:'#c9d4da',G:'#82919d',D:'#44505b',B:'#141b22',K:'#000',M:'#66ffe0',T:'#20786d'}
- const round=Math.round
- function block(x,y,w,h,c){
-   x=round(x);y=round(y)
-   for(let row=y;row<y+h;row++)for(let col=x;col<x+w;col++)dots[row*160+col]=c
- }
- // Each lit position is a discrete LED with a black gap around it.
- function display(){
-   ctx.clearRect(0,0,canvas.width,canvas.height)
-   for(let i=0;i<dots.length;i++){
-     const c=dots[i]
-     if(!c||c==='K'||c==='B')continue
-     ctx.fillStyle=palette[c]
-     ctx.beginPath()
-     ctx.arc((i%160)*6+2,Math.floor(i/160)*6+2,2.22,0,PI*2)
-     ctx.fill()
-   }
- }
- function sprite(x,y,rows,back=false,tilt=0){
-   rows.forEach((row,j)=>{
-     for(let i=0;i<row.length;i++){
-       const c=row[i]
-       if(c!=='.')block(x+i,y+j+round((i-10)*tilt),1,1,back?({W:'G',S:'D',G:'B'}[c]||c):c)
-     }
-   })
- }
- const helmet=[
- '......SSWWWWWWSS......',
- '....SSWWWWWWWWWWSS....',
- '...SWWWWWWWWWWWWWWG...',
- '..SWWWWWWWWWWWWWWWWG..',
- '.SWWWWWWWWWWWWWWWWWWS.',
- '.SGGGSSSSSSSSSSSSSSSG.',
- 'GBBBBBBBBBBBBBBBBBBBBG.',
- 'GGBGGGBBBDDDDDBBBBBBBG.',
- 'GBGWWWGBBBBBBBBBBBBBBD.',
- 'DBGWBWGBBBBBBTTTTTTTBD.',
- 'DBGWWWGBBBBBTMMMMMMTBD.',
- 'DGBGGGBBBBBBTMMMMMMTBD.',
- '.GGBBBGBBBBBBTTTTTTBBD.',
- '..GGSSGBBBBBBBBBBBBBG..',
- '...GSSSSGGGGGGGGGGGS..',
- '....DGSSWWWWWWWWWWS...',
- '......DGSSSWWGBBWS....',
- '........DGGSSSSSG.....']
- const pivot=['.SSS.','SWGGG','SGBWG','SGGGD','.GGD.']
- const fist=['..WWW..','.WSGGG.','WSGWWWG','WGBGBGB','.GWSWSG','..GGGG.']
- const shoe=['.GSSG......','.WSSWWG....','SWWWWWWSGG.','SWWWWWWWWWS','DGGGGGGGGGG']
- function bar(a,b,w,color){
-   const dx=b[0]-a[0],dy=b[1]-a[1],n=max(1,Math.ceil(max(Math.abs(dx),Math.abs(dy))))
-   for(let i=0;i<=n;i++)block(a[0]+dx*i/n-(w>>1),a[1]+dy*i/n-(w>>1),w,w,color)
- }
- function segment(a,b,back,w){
-   bar(a,b,w+2,'K');bar(a,b,w,back?'D':'G')
-   bar(a,[mix(a[0],b[0],.65),mix(a[1],b[1],.65)],w-1,back?'G':'W')
- }
- function joint(a,back){sprite(a[0]-2,a[1]-2,pivot,back)}
- let phase=.7,progress=0,speed=.95,finish=null,last=0
+ // Poses explicitly specify the elbow and wrist relative to the shoulder.
+ const poses=[
+   [7,8,18,4],[8,6,18,-1],[9,4,17,-5],[9,3,16,-7],
+   [9,4,17,-6],[8,6,18,-2],[6,8,17,4],[5,9,15,10],
+   [4,10,12,15],[4,10,10,17],[5,10,12,15],[6,9,15,10]]
+ const head=[[2,5],[1,7],[0,9],[0,10],[0,10],[0,10],[1,8],[2,6],[4,3]]
+ let cycle=.22,progress=0,speed=.95,finish=null,last=0
  function draw(now){
-   const dt=min(.06,(now-last)/1000);last=now
-   speed+=(.94+.88*progress-speed)*dt*4
+   const dt=min(.07,(now-last)/1000);last=now
    const t=finish===null?-1:(now-finish)/1000
-   phase+=dt*PI*2*speed*(1-smooth(t/.46))
-   const stop=smooth(t/.42),breath=sin(16*t)*smooth((t-.31)/.17)
-   dots.fill(null)
-   const hip=[19-2*stop,40+cos(2*phase)*(1-stop)+3*stop]
-   const shoulder=[hip[0]+6+5*stop,hip[1]-15+3*stop+1.3*breath]
-   function leg(back){
-     const ankle=[back?31:12,62],knee=hinge(hip,ankle,14,15,-1)
-     segment(hip,knee,back,6);segment(knee,ankle,back,5)
-     joint(knee,back);sprite(ankle[0]-3,61,shoe,back)
+   speed+=(.94+.88*progress-speed)*dt*4
+   cycle=(cycle+dt*speed*(1-ease(t/.48)))%1
+   const frame=round(cycle*12)%12,rest=ease(t/.44)
+   const pant=round(1.2*sin(t*16)*ease((t-.35)/.15))
+   const bob=round((1-rest)*[1,0,-1,-2,-1,0][frame%6])
+   c.clearRect(0,0,160,72)
+   const x=21-round(3*rest),y=39+bob+round(3*rest)
+   const sx=x+9+round(6*rest),sy=y-17+round(6*rest)+pant
+   // Feet stay planted as the hips absorb each downstroke.
+   for(const far of [true,false]){
+     const kx=x+(far?17:7),ky=far?46:50,foot=far?37:9
+     stroke(x,y,kx,ky,4);stroke(x,y,mix(x,kx,.65),mix(y,ky,.65),5)
+     stroke(kx,ky,foot,63,3)
+     stroke(kx,ky,mix(kx,foot,.48),mix(ky,63,.48),4)
+     pixel(foot-2,63,6,3);pixel(foot+3,64,4,2)
    }
-   function arm(back){
-     const sign=back?-1:1,a=[shoulder[0]+(back?4:-2),shoulder[1]]
-     const hand=[round(mix(a[0]+18+sign*cos(phase),36+(back?6:0),stop)),round(mix(31-sign*11*sin(phase),52+breath,stop))]
-     const elbow=hinge(a,hand,12,14,1)
-     segment(a,elbow,back,5);segment(elbow,hand,back,4);joint(elbow,back);joint(a,back)
-     const [x,y]=hand,end=[x+6,y+2],c=back?'G':'W'
-     let prev=end
-     for(let j=end[0]+1;j<=155;j++){
-       const u=(j-end[0])/(155-end[0]),angle=phase-2*PI*2.15*u
-       const settle=smooth((t-u*.39)/.44)
-       const h=32*(1-u)**2+sign*11*sin(angle)*(1-u)**.62+8*sin(PI*u)
-       const next=[j,mix(end[1],64-max(0,h)*(1-settle),smooth(u/.09))]
-       bar(prev,next,2,c);prev=next
+   stroke(x,y,sx,sy,6);stroke(x,y-1,x+2,y-5,7)
+   stroke(sx,sy,mix(sx,x,.35),mix(sy,y,.35),8)
+   stroke(sx,sy,sx+3,sy-6,3)
+   head.forEach(([start,w],i)=>pixel(sx+start+round(rest*2),sy-13+i,w))
+   for(const side of [0,1]){
+     const [ex,ey,hx,hy]=poses[(frame+6*side)%12]
+     const ax=sx+side*2,ay=sy+side
+     const elbowX=round(ax+mix(ex,2,rest)),elbowY=round(ay+mix(ey,11,rest))
+     const handX=round(ax+mix(hx,6+side*2,rest)),handY=round(ay+mix(hy,21,rest))
+     stroke(ax,ay,elbowX,elbowY,3);stroke(elbowX,elbowY,handX,handY,3)
+     pixel(handX-1,handY-2,4,5)
+     let py=handY+1
+     const start=handX+2
+     for(let j=start+1;j<=155;j++){
+       const u=(j-start)/(155-start),tail=1-u
+       const wave=sin(2*PI*(cycle-1.78*u)+side*PI)
+       const height=(34*tail*tail+10*sin(PI*u)+12*wave*tail)*(1-ease((t-.44*u)/.43))
+       const next=round(mix(handY+1,65-max(0,height),ease(u/.13)))
+       stroke(j-1,py,j,next);py=next
      }
-     bar([x-4,y-2],end,3,'B')
-     bar([x-4,y-2],end,2,back?'D':'G')
-     block(x+4,y,1,3,back?'G':'S')
-     sprite(x-3,y-3,fist,back)
    }
-   leg(true);leg(false);arm(true)
-   const [x,y]=shoulder
-   bar(hip,shoulder,6,'G')
-   for(let i=0;i<3;i++)block(hip[0]-3+i,hip[1]-3-i*2,8,1,'B')
-   sprite(x-6,y-3,['.GGSSSSSSSSG.','GWWWWWWWWWWWS','SWWWWWWWWWWWS','SWWWWWWWWWSSG','GSSSSSSSSSSSG','.GSSSSWWWWWS.','..GSSSSSSSG..','..GGDDDDDG...'])
-   sprite(x-7+3*stop,y-21+stop*2,helmet,false,.22*stop)
-   arm(false)
-   block(152,64,6,2,'G');block(154,62,2,2,'S')
-   display()
    if(t<1.55)requestAnimationFrame(draw)
  }
  listen(value=>{progress=value/100;if(value===100&&finish===null)finish=performance.now()})
@@ -407,7 +355,7 @@ function ropeLoop(canvas,listen){
   
 </main>
 <header class="ui">
-  <div class="brand"><strong>Project YouGo</strong> <span class="divider">|</span> <span>마포점 <b>2F</b> · STUDIO</span></div>
+  <div class="brand"><span>마포점 <b>2F</b></span></div>
   <div class="tools">
     <button id="speaker" aria-pressed="true" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="playing" d="M15.5 8.8a5 5 0 0 1 0 6.4M18.6 5.8a9 9 0 0 1 0 12.4"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>
     <button id="guide" aria-label="조작 설정과 사용법" title="조작 설정과 사용법  I"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v5.6M12 7.4v.3" stroke-width="2.2"/></svg></button>
@@ -481,7 +429,7 @@ button{border:0;appearance:none;color:inherit;background:none;cursor:pointer;mar
 header,.brand,.tools,#rail,#options,.tools button,#rail button,#close,#show,#expand{display:flex;align-items:center}
 .ui{transition:opacity .22s}header{position:fixed;inset:clamp(18px,3.8vh,42px) var(--edge) auto;justify-content:space-between;pointer-events:none}
 .brand{font-size:clamp(14px,1.23vw,18px);gap:.62em;white-space:nowrap;font-weight:580;letter-spacing:-.035em;text-shadow:0 1px 7px #050809ab}
-.brand strong{font-weight:800}.brand b{font-weight:670;color:var(--green)}.brand .divider{opacity:.55;font-size:.9em;font-weight:420}
+.brand b{font-weight:670;color:var(--green)}
 .tools,#rail,#options button,#show,#map{pointer-events:auto;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 4px 20px #07141717}
 
 .tools,#rail{gap:1px;justify-content:center;border-radius:28px;padding:4px}
@@ -567,7 +515,7 @@ body.dragOnly[data-mode=coach] #view:not(:active){cursor:grab}
 #speaker[aria-pressed=false]{color:#b7c3bd}
 #boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
 #boot.done{opacity:0;pointer-events:none}
-#ropeLoader{width:min(76vw,320px,82svh);height:auto;display:block}
+#ropeLoader{image-rendering:pixelated;width:min(82vw,320px,82svh);height:auto;display:block}
 .openingTitle{position:absolute;bottom:max(6svh,20px);font:500 14px system-ui,sans-serif;letter-spacing:.025em;color:#bfc3c5}
 #caption:not([hidden]){position:fixed;z-index:4;bottom:max(6vh,24px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(36em,65vw);display:flex;align-items:baseline;gap:.76em;pointer-events:none;font:400 clamp(16px,1.44vw,26px)/1.45 TB,system-ui;letter-spacing:-.025em;text-shadow:0 1px 2px #000,0 0 3px #000b,0 2px 7px #0009;word-break:keep-all;text-wrap:balance}
 #caption b{font-weight:400;color:#8bf2b3;font-size:.88em;letter-spacing:.015em}
@@ -580,7 +528,7 @@ dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-heig
 
 
 @media(max-width:920px) and (min-width:701px){#options{top:77px}}
-@media(max-width:460px){.brand{display:block;line-height:1.38}.brand strong{display:block}.brand .divider{display:none}.brand span{font-size:12px}}
+@media(max-width:460px){.brand{display:block;line-height:1.38}.brand span{font-size:12px}}
 @media(max-width:342px){.tools button{width:27px}.brand{font-size:13px}}
 
 #boot.choosing>:not(#qualityPicker){display:none}
@@ -598,6 +546,8 @@ dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-heig
    <script>// The same menu drives the directory and a standalone branch file.
 // The directory only knows cover images and sibling filenames.
 function createHome(places, directory, web=false){
+  // Preserve catalog order within each group, including the default Mapo entry.
+  places=[...places.filter(p=>!p.locked),...places.filter(p=>p.locked)]
   const el=id=>document.getElementById(id)
   const form=el('qualityPicker'),pictures=form.querySelector('.panorama')
   // Pass launch settings once. Keep them on this entry for reload, but
@@ -1046,7 +996,7 @@ function loadBranch(files,engine){
  if(form.hidden)launch()
 }
 
-   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-a59bc3d254.js")
+   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-7d00b5d3d9.js")
    </script></body></html>
 <!--
 MIT License
