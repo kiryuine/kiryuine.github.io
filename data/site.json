@@ -3,7 +3,9 @@
   {
    "id": "gmxvtxlgf",
    "title": "버핏서울",
-   "docs": []
+   "docs": [
+    "dmxvugzq1"
+   ]
   },
   {
    "id": "gmxvtyd2z",
@@ -109,6 +111,12 @@
   "dmxvbauak": {
    "title": "버핏그라운드 시뮬레이션 제작",
    "created": "2026-12-20T12:54",
+   "updated": "2026-12-20",
+   "hidden": false
+  },
+  "dmxvugzq1": {
+   "title": "나에게 맞는 AI 찾아보기",
+   "created": "2026-12-20T21:51",
    "updated": "2026-12-20",
    "hidden": false
   }
