@@ -203,11 +203,20 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .make-private svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 
 /* Standalone HTML projects */
-.toc-status:has(+ .menu-tabs) { margin-bottom: 0; padding-bottom: 0; }
-.menu-tabs { margin-bottom: 14px; }
+.category-select { display: flex; position: relative; align-items: center; }
+.category-select select { appearance: none; padding-inline: 12px 40px; cursor: pointer; }
+.category-select::after { content: ""; position: absolute; right: 16px; width: 7px; height: 7px; border: solid var(--dim); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); pointer-events: none; }
+.category-select select:focus { border-color: var(--dim); outline: none; }
+.category-select select:focus-visible { outline: 1px solid var(--dim); outline-offset: -2px; }
+@media (forced-colors: active) {
+  .category-select select { appearance: auto; padding-inline-end: 12px; }
+  .category-select::after { display: none; }
+}
 .project-entry { padding: 14px 0; }
 .project-row { display: flex; align-items: center; gap: 8px; }
 .project-row > :is(a, .project-info) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.project-row :is(summary, .post-options button) { -webkit-tap-highlight-color: transparent; }
+.project-row :is(summary, .post-options button):active { background: var(--soft); }
 .project-row .post-more { font-size: var(--detail-size); }
 .project-row .post-options { max-height: min(60dvh, 290px); overflow-y: auto; }
 .project-row .post-options .danger { color: var(--warn); }

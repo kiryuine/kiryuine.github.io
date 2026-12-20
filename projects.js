@@ -44,7 +44,7 @@ function metadata(html, esc) {
   };
 }
 
-export function projectManager({ el, main, state, postOptions, button, page, menuTabs, message, toast, ask,
+export function projectManager({ el, main, state, postOptions, button, page, message, toast, ask,
   run, fail, on, read, commit, gql, REPO, SITE, siteFile, setSite, route, today, esc, shrink }) {
   const stale = () => fail('stale', 'The project changed. Reload and try again.');
   const staleConfig = () => fail('config', 'Check the Pages configuration before changing project visibility.');
@@ -171,7 +171,7 @@ export function projectManager({ el, main, state, postOptions, button, page, men
           const from = tree.order.find(g => g.docs.includes(id));
           const select = el('select', {}, el('option', { value: '' }, 'Choose a category'),
             ...tree.order.map(g => el('option', { value: g.id, selected: g === from }, tree.label(g))));
-          if (!await prompt(project.title, [el('label', { class: 'field' }, 'Category', select)],
+          if (!await prompt(project.title, [el('label', { class: 'field' }, 'Category', el('span', { class: 'category-select' }, select))],
             listed ? 'Move' : 'List', () => select.value && select.value !== from?.id)) return;
           const dest = tree.order.find(g => g.id === select.value);
           if (!dest) throw stale();
@@ -252,7 +252,7 @@ export function projectManager({ el, main, state, postOptions, button, page, men
     const { site, entries, head } = await load();
     if (!on() || location.hash !== at) return;
     setSite(site);
-    const section = page(el('div', { class: 'toc-status' }, el('h1', {}, 'Menu settings')), menuTabs('projects'));
+    const section = page(el('h1', {}, 'Projects'));
     const tree = groupTree(site.groups);
     if (!Object.keys(entries).length) section.append(el('p', { class: 'note' }, 'No projects.'));
     for (const [id, project] of Object.entries(entries)) {

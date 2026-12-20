@@ -101,8 +101,10 @@
   .menu .tools a, .menu .tools button { position: relative; padding: 10px 0; }
   .menu .tools a::after, .menu .tools button::after { content: ""; position: absolute; inset: -2px -9px; }   /* 누르는 자리 40px 넘게. 옆 단추와는 겹치지 않아요 */
   .menu .tools button { border: 0; background: none; font: inherit; font-size: var(--detail-size); color: var(--dim); cursor: pointer; }
-  .menu .admin-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
-  .menu .admin-tools > :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; font-size: var(--caption-size); line-height: 1.4; }
+  .menu .admin-tools { position: relative; display: grid; grid-template-columns: 1fr 1.2fr 1.15fr 1.1fr 1.1fr; gap: 0; margin-inline: -14px; border: 0; }
+  .menu .admin-tools::before { content: ""; position: absolute; inset: 0 14px auto; border-top: 1px solid var(--line); }
+  .menu .admin-tools > :is(a, button) { -webkit-tap-highlight-color: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; font-size: var(--caption-size); line-height: 1.4; }
+  .menu .admin-tools > :is(a, button):active { color: var(--text); }
   .menu .admin-tools > :is(a, button)::after { content: none; }
   .menu .admin-tools svg, .post-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   @media (hover: hover) { .menu .tools button:hover, .menu a:hover { text-decoration: underline; text-underline-offset: 3px; } }
@@ -255,6 +257,6 @@
 <div class="backdrop"></div>
 <main></main>
 <footer><a href="mailto:kiryuine7115@icloud.com">kiryuine7115@icloud.com</a></footer>
-<script type="module" src="app.js?v=projects-1"></script>
+<script type="module" src="app.js?v=projects-menu-1"></script>
 <script type="module" src="visits.js"></script>
 </html>

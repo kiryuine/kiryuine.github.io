@@ -430,6 +430,7 @@ export function drawMenu() {
   if (admin) tools.append(
     withIcon(el('a', { href: '#/new/' }, 'Write'), 'M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8 M10 14l.7-3.3 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8Z'),
     withIcon(el('a', { href: '#/toc' }, 'Edit menu'), 'M4 5.5h.6M4 12h.6M4 18.5h.6M9 5.5h11M9 12h11M9 18.5h11'),
+    withIcon(el('a', { href: '#/projects' }, 'Projects'), 'M3 6a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18'),
     withIcon(el('a', { href: '#/box' }, 'Archive'), 'M3 4h18v4H3z M4.5 8v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8 M10 12h4'),
     withIcon(act('Log out', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
   );
@@ -725,7 +726,7 @@ addEventListener('pageshow', event => {
 });
 
 let routeSeq = 0;
-const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'private', 'pe', 'h']);
+const ADMIN = new Set(['login', 'new', 'e', 'toc', 'projects', 'box', 'private', 'pe', 'h']);
 // Use the same release for the reader, editor and its stylesheet.
 const release = new URL(import.meta.url).search;
 const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js' + release));

@@ -34,7 +34,7 @@ function checkSession() {
   if (on()) return;
   pending.clear();
   const locked = $('.protected-post.admin-view', main);
-  if (!locked && !/^#\/(private|pe|box|new|e|toc|h)(\/|$)/.test(location.hash)) return;
+  if (!locked && !/^#\/(private|pe|box|new|e|toc|projects|h)(\/|$)/.test(location.hash)) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.dispatchEvent(new Event('cancel', { cancelable: true }));
   main.replaceChildren();
   document.title = 'kiryuine';
@@ -360,9 +360,10 @@ export async function show(kind, id, sub) {
     return privatePost(post);
   }
   if (kind === 'new') return editor(null, id, sub);
-  if ((kind === 'e' || kind === 'h') && state.site.docs[id]?.link) return location.replace('#/toc/projects');
+  if ((kind === 'e' || kind === 'h') && state.site.docs[id]?.link) return location.replace('#/projects');
   if (kind === 'e') return editor(id);
-  if (kind === 'toc') return id === 'projects' ? projects.screen() : tocScreen();
+  if (kind === 'projects') return projects.screen();
+  if (kind === 'toc') return id === 'projects' ? location.replace('#/projects') : tocScreen();
   if (kind === 'h') return pastScreen(id);
   return box(kind, id);
 }
@@ -1278,14 +1279,8 @@ export function categoryHeading(group) {
   return heading;
 }
 
-function menuTabs(current) {
-  return el('nav', { class: 'post-tabs menu-tabs', 'aria-label': 'Menu settings' },
-    ...[['categories', '#/toc', 'Categories'], ['projects', '#/toc/projects', 'Projects']].map(([key, href, label]) =>
-      el('a', { href, ...(key === current ? { 'aria-current': 'page' } : {}) }, label)));
-}
-
 const { projectManager } = await import('./projects.js' + release);
-const projects = projectManager({ el, main, state, postOptions, button, page, menuTabs, message, toast, ask,
+const projects = projectManager({ el, main, state, postOptions, button, page, message, toast, ask,
   run, fail, on, read, commit, gql, REPO, SITE, siteFile, setSite, route, today, esc, shrink });
 export const addProjectOptions = projects.addOptions;
 
@@ -1301,7 +1296,15 @@ async function tocScreen() {
   const open = new Set(work.groups.length === 1 ? [work.groups[0].id] : []);     // 글은 묶음을 펼쳤을 때만 보여요
   const touch = () => { changes++; draw(); };
   const moves = tocMoves(work, open, touch);
-  active = moves.cancel;
+  const menu = $('#menu');
+  function beforeProjects(event) {
+    if (changes && event.target.closest('a[href="#/projects"]') && !event.metaKey && !event.ctrlKey) {
+      event.preventDefault();
+      toast('Save or cancel your category changes first.');
+    }
+  }
+  menu.addEventListener('click', beforeProjects);
+  active = () => { menu.removeEventListener('click', beforeProjects); moves.cancel(); };
   function grip(id, title) {
     return el('button', { type: 'button', class: 'grip', id, 'aria-label': 'Move ' + title,
       title: 'Drag to move · ⌥ + ↑ or ↓', 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
@@ -1343,11 +1346,7 @@ async function tocScreen() {
       el('h1', {}, 'Menu settings'),
       el('output', { 'aria-live': 'polite' }),
       el('button', { type: 'button', class: 'mini' }, 'Clear selection'), add);
-    const tabs = menuTabs('categories');
-    tabs.lastElementChild.addEventListener('click', e => {
-      if (changes) { e.preventDefault(); toast('Save or cancel your category changes first.'); }
-    });
-    const kids = [status, tabs];
+    const kids = [status];
     let branch;
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {
