@@ -307,7 +307,7 @@ function snip([s, low], w) {                     // 본문에서 찾은 낱말 �
   return el('small', { class: 'snip' }, (a ? '…' : '') + s.slice(a, i), el('mark', {}, s.slice(i, j)), b < s.length ? s.slice(j, b).trimEnd() + '…' : s.slice(j));
 }
 
-function withIcon(control, path) {
+export function withIcon(control, path) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -470,6 +470,7 @@ function showAll() {
   const ids = sortIds(publicPosts(), 'new');
   const rows = ids.map(id => row(id, written(state.site.docs[id])));
   main.replaceChildren(el('section', { class: 'page' }, el('h1', {}, 'All posts'),
+    ...(isAdmin() ? [state.admin.postTabs('all')] : []),
     rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, 'No posts yet.')));
   document.title = 'All posts · kiryuine';
   scrollTo(0, 0);
@@ -561,19 +562,22 @@ function postMeta(id, d) {
   }
   if (!isAdmin()) return meta;
 
+  const privatize = act('Make private', async () => {
+    privatize.disabled = true;
+    try { await state.admin.makePrivate(id); } finally { privatize.disabled = false; }
+  });
+  meta.append(postOptions(el('a', { href: `#/e/${id}` }, 'Edit'), el('a', { href: `#/h/${id}` }, 'History'), privatize));
+  return meta;
+}
+
+export function postOptions(...items) {
   const summary = withIcon(el('summary', { class: 'post-icon', 'aria-label': 'Post options', title: 'Post options' }),
     'M5 12h.8m5.8 0h.8m5.8 0h.8');
   const more = el('details', { class: 'post-more' }, summary);
-  const hide = act(d.hidden ? 'Show' : 'Hide', async () => {
-    more.open = false;
-    hide.disabled = true;
-    await state.admin.setHidden(id, !d.hidden);
-    hide.disabled = false;
-  });
-  more.append(el('div', { class: 'post-options' },
-    el('a', { href: `#/e/${id}` }, 'Edit'), el('a', { href: `#/h/${id}` }, 'History'), hide));
-  meta.append(more);
-  return meta;
+  const panel = el('div', { class: 'post-options' }, ...items);
+  panel.addEventListener('click', () => { more.open = false; });
+  more.append(panel);
+  return more;
 }
 
 document.addEventListener('click', e => {
@@ -616,7 +620,7 @@ async function showDoc(id, anchor, seq) {
 }
 
 let routeSeq = 0;
-const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'h']);
+const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'private', 'pe', 'h']);
 const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js'));
 
 export async function route() {

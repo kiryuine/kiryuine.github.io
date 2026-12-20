@@ -1,0 +1,17 @@
+name = "kiryuine-private"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+
+[[services]]
+binding = "LOGIN"
+service = "kiryuine-login"
+
+[[durable_objects.bindings]]
+name = "VAULT"
+class_name = "Vault"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Vault"]

@@ -1,11 +1,13 @@
 // 글쓴이 기기에서만 불러오는 코드: 로그인, 저장소 읽기·쓰기, 글쓰기, 목차, 보관함, 지난 판.
-import { $, el, main, state, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, hrefOf } from './app.js';
+import { $, el, main, state, withIcon, postOptions, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh } from './app.js';
 import { tocMoves } from './toc-drag.js';
 import { groupTree } from './groups.js';
 import { card, cardPath, shown } from './card.js';
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
+const pending = new Map(); // Unsaved edits to private posts live in this tab only.
+const PRIVATE = 'https://kiryuine-private.kiryuine.workers.dev/';
 const SITE = 'data/site.json';
 const SERVER = (document.querySelector('meta[name=kd-server]')?.content || '').replace(/\/$/, '');   // 로그인 서버 (Cloudflare)
 const docPath = (id) => `data/docs/${id}.html`;
@@ -24,8 +26,26 @@ const fail = (code, userMessage) => Object.assign(new Error(code), { code, userM
 
 try { localStorage.removeItem('kd_token'); } catch { /* 옛 방식의 토큰은 지워요 */ }
 const auth = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-const forget = () => { try { localStorage.removeItem(KEY); } catch { /* 저장소를 못 쓰는 브라우저 */ } };
-export const on = () => { const a = auth(); return !!a?.t && !(a.e < Date.now()); };
+const forget = () => { pending.clear(); try { localStorage.removeItem(KEY); } catch { /* 저장소를 못 쓰는 브라우저 */ } };
+export const on = () => { const a = auth(); return !!a?.t && a.e > Date.now(); };
+
+function checkSession() {
+  if (on()) return;
+  pending.clear();
+  if (!/^#\/(private|pe|box|new|e|toc|h)(\/|$)/.test(location.hash)) return;
+  for (const d of document.querySelectorAll('dialog[open]')) d.dispatchEvent(new Event('cancel', { cancelable: true }));
+  main.replaceChildren();
+  document.title = 'kiryuine';
+  location.replace('#/login');
+}
+addEventListener('storage', e => {
+  if (e.key && e.key !== KEY) return;
+  checkSession();
+  if (!on()) refreshAll();
+});
+addEventListener('pageshow', e => { if (e.persisted) checkSession(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSession(); });
+setInterval(checkSession, 30000);
 function token() {
   if (!on()) { forget(); throw fail('auth', '로그인이 풀렸어요. 다시 로그인해 주세요.'); }
   return auth().t;
@@ -43,7 +63,9 @@ async function login(password) {
 }
 
 export async function logout() {
-  forget();                                     // 이 기기의 로그인 표를 지워요
+  forget();
+  main.replaceChildren();
+  document.title = 'kiryuine';
   toast('Logged out.');
   await refreshAll();
   const was = location.hash;
@@ -94,7 +116,8 @@ async function commit(headline, adds, dels, head) {
     expectedHeadOid: head,
     fileChanges: { additions: adds.map((a) => ({ path: a.path, contents: a.b64 ?? b64(new TextEncoder().encode(a.text)) })), deletions: dels.map((path) => ({ path })) },
   };
-  await gql('mutation($i:CreateCommitOnBranchInput!){createCommitOnBranch(input:$i){commit{oid}}}', { i: input });
+  const saved = await gql('mutation($i:CreateCommitOnBranchInput!){createCommitOnBranch(input:$i){commit{oid}}}', { i: input });
+  if (!saved?.createCommitOnBranch?.commit?.oid) throw fail('commit', 'GitHub에 저장됐는지 확인하지 못했어요.');
 }
 
 const parseSite = (f) => (f ? JSON.parse(f.text) : { groups: [], docs: {} });
@@ -115,16 +138,6 @@ async function readAt(oid, id) {                 // 그 커밋 때의 본문. �
   const f = (await gql(q, { o: REPO.owner, n: REPO.name, x: `${oid}:${docPath(id)}` })).repository?.object;
   if (f && (f.isTruncated || f.text == null)) throw fail('big', '파일이 너무 커서 읽지 못했어요.');
   return f ? f.text : null;
-}
-
-async function saveSite(headline, id, change) {   // 최신 목차를 받아 그 위에 고친 뒤 저장. 그 글의 본문 · 카드도 같이 읽어 둬요
-  const r = await read([SITE, docPath(id), cardPath(id)]);
-  const before = parseSite(r.files[0]), site = structuredClone(before);
-  change(site);
-  const c = await cards(r, before, site);
-  await commit(headline, [siteFile(site), ...c.adds], c.dels, r.head);
-  setSite(site);
-  return site;
 }
 
 /* ── 링크 미리보기 카드(card.js): 방문자에게 보이는 글마다 d/<id>/index.html. 보이는 글이 바뀌는 저장마다 같은 커밋에서 쓰고 지워요 ── */
@@ -154,9 +167,81 @@ async function run(work, done) {                // 저장 동작 공통: 실패�
   catch (e) { toast(e.userMessage || '하지 못했어요. 잠시 뒤 다시 해 주세요.'); if (e.code === 'auth') location.hash = '#/login'; return false; }
 }
 
-export async function setHidden(id, hidden) {
-  const title = state.site.docs[id]?.title;
-  if (await run(() => saveSite(`${hidden ? '숨김' : '보임'}: ${title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = hidden; }), hidden ? 'Hidden. Restore it from Archive.' : 'Post visible.')) route();
+// Private content never enters state.site, public search, preview cards or commit messages.
+async function vault(action, fields = {}) {
+  const session = token();
+  let res;
+  try {
+    res = await fetch(PRIVATE, {
+      method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error',
+      headers: { Authorization: `Bearer ${session}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, ...fields })
+    });
+  } catch { throw fail('net', '비공개 저장소에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+  if (auth()?.t !== session || !on()) throw fail('auth', '로그인이 바뀌었어요.');
+  if (res.status === 401) { forget(); checkSession(); throw fail('auth', '다시 로그인해 주세요.'); }
+  if (res.status === 404) throw fail('gone', '글을 찾을 수 없어요.');
+  if (res.status === 409) throw fail('stale', '다른 곳에서 변경된 글이에요. 새로고침한 뒤 확인해 주세요.');
+  if (res.status === 413) throw fail('big', '사진을 포함한 비공개 글은 8MB까지 저장할 수 있어요.');
+  if (!res.ok) throw fail('private', '비공개 저장소가 응답하지 않아요. 다시 시도해 주세요.');
+  return res.json();
+}
+
+const ref = ({ id, version }) => ({ id, version });
+const privatePath = id => `#/private/${id}`;
+
+// Keep images with the private copy. Only remove generated files exclusive to this post.
+async function privateCopy(html, site, id, head) {
+  const frag = clean(html, { draft: true });
+  const images = new Set();
+  for (const img of frag.querySelectorAll('img')) {
+    const src = img.getAttribute('src');
+    if (!src.startsWith('img/')) continue;
+    let data = recent.get(src);
+    if (!data) {
+      const res = await fetch(src, { cache: 'no-cache' });
+      const mime = res.headers.get('content-type')?.split(';')[0];
+      if (!res.ok || !['image/jpeg', 'image/png', 'image/gif'].includes(mime)) throw fail('image', '사진을 가져오지 못했어요. 공개 글은 그대로 두었어요.');
+      data = `data:${mime};base64,${b64(new Uint8Array(await res.arrayBuffer()))}`;
+    }
+    img.setAttribute('src', data);
+    if (/^img\/[0-9a-f]{16}\.(jpg|png|gif)$/.test(src)) images.add(src);
+  }
+  if (images.size) {
+    const others = Object.keys(site.docs).filter(k => k !== id && !site.docs[k].link);
+    for (let i = 0; i < others.length && images.size; i += 20) {
+      const r = await read(others.slice(i, i + 20).map(docPath));
+      if (r.head !== head) throw fail('stale', '그새 글이 바뀌었어요. 다시 시도해 주세요.');
+      for (const src of images) if (r.files.some(f => !f || f.text.includes(src))) images.delete(src);
+    }
+  }
+  return { html: toHTML(frag), images: [...images] };
+}
+
+export async function makePrivate(id) {
+  const at = location.hash;
+  if (!(await ask('Remove this post from the public site? Earlier versions remain in GitHub history, caches and any saved copies. Shared images stay public.', 'Make private', 'Cancel')) || location.hash !== at) return;
+  let copy;
+  const ok = await run(async () => {
+    const r = await read([SITE, docPath(id), cardPath(id)]);
+    const site = parseSite(r.files[0]), d = site.docs[id];
+    if (!d || d.link || !r.files[1]) throw fail('gone', '공개 글을 찾을 수 없어요.');
+    const gid = site.groups.find(g => g.docs.includes(id))?.id;
+    const { html, images } = await privateCopy(r.files[1].text, site, id, r.head);
+    copy = await vault('create', { title: d.title, html, created: d.created || d.updated, gid, original: id });
+    delete site.docs[id];
+    for (const g of site.groups) g.docs = g.docs.filter(k => k !== id);
+    const remove = [docPath(id), ...images];
+    if (r.files[2]) remove.push(cardPath(id));
+    try { await commit('Move post off the public site', [siteFile(site)], remove, r.head); }
+    catch (e) {
+      throw fail(e.code, '비공개 사본은 저장했지만 공개 글 삭제를 확인하지 못했어요. 공개 상태를 확인해 주세요.');
+    }
+    for (const src of images) { recent.delete(src); uploaded.delete(src); }
+    setBody(id, '');
+    setSite(site);
+  }, 'Moved to Private. The public site may take a few minutes to update.');
+  if (ok && location.hash === at) location.replace(privatePath(copy.id));
 }
 
 /* ── 이 기기 안 임시 보관 (쓰던 글) ──
@@ -198,11 +283,18 @@ export async function show(kind, id, sub) {
   if (!on()) { location.replace('#/login'); return; }
   document.title = 'kiryuine';
   scrollTo(0, 0);
+  if (kind === 'pe' || (kind === 'private' && id)) {
+    message('Loading…');
+    const post = await vault('get', { id });
+    if (!on() || location.hash !== at) return;
+    if (kind === 'pe' && !post.archived) return editor(id, post.gid, null, post);
+    return privatePost(post);
+  }
   if (kind === 'new') return editor(null, id, sub);
   if (kind === 'e') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 고치지 않아요.') : editor(id);
   if (kind === 'toc') return tocScreen();
   if (kind === 'h') return state.site.docs[id]?.link ? message('프레젠테이션은 여기서 지난 판을 보지 않아요.') : pastScreen(id);
-  return box(id);
+  return box(kind, id);
 }
 
 const page = (...kids) => {
@@ -391,12 +483,16 @@ function askText(title, input, remove) {         // 한 줄 묻기 → 글자 | 
 const askLink = (value, canRemove) => askText('링크 주소', el('input', { type: 'url', value, placeholder: 'https://', 'aria-label': '주소' }), canRemove && '링크 지우기');
 const askCaption = (value) => askText('사진 설명', el('input', { type: 'text', value, maxLength: 120, placeholder: '사진 아래에 작게 보여요', 'aria-label': '사진 설명', enterKeyHint: 'done' }), value && '설명 지우기');   // 글자만, 120자까지
 
-async function editor(id, gid, slot) {
+async function editor(id, gid, slot, privatePost = null) {
   const at = location.hash;                      // 불러오는 사이 다른 화면으로 갔으면 그리지 않아요
   let base = null, title = '', html = '';
   const meta = id ? state.site.docs[id] : null;
-  if (id) {
+  if (privatePost) {
+    ({ title, html } = privatePost);
+    base = privatePost.version;
+  } else if (id) {
     if (!meta) return message('없는 글이에요.');
+    if (meta.hidden) return message('Make this legacy post private before editing.');
     message('불러오는 중…');
     const f = (await read([docPath(id)])).files[0];
     base = f?.oid ?? null; html = f?.text ?? ''; title = meta.title;
@@ -404,14 +500,15 @@ async function editor(id, gid, slot) {
   const mine = !id && isNew(slot) ? await drafts.get(slot) : null;   // 새 글: 주소의 칸에 쓰던 글이 있으면 이어 써요
   const key = id || (mine ? slot : newSlot());   // 없으면 새 칸. 칸은 처음 보관할 때 생겨요
   if (mine) { title = mine.title; html = mine.html; gid = mine.gid ?? gid; }
-  const draft = id && await drafts.get(id);      // 고치던 글은 지금처럼 물어요
-  if (draft && (draft.title !== title || draft.html !== toHTML(clean(html)))) {
+  const draft = privatePost ? pending.get(id) : id && await drafts.get(id);      // 고치던 글은 지금처럼 물어요
+  if (privatePost && draft?.title === title && draft.html === html) pending.delete(id);
+  if (draft && (draft.title !== title || draft.html !== toHTML(clean(html, { draft: true })))) {
     const v = await ask('저장하지 않은 글이 있어요.', '이어 쓰기', '버리기');
-    if (v === false) await drafts.del(key);      // 버리기를 눌렀을 때만 지워요. Esc · 뒤로 가기로 닫으면 이어 써요
+    if (v === false) { if (privatePost) pending.delete(id); else await drafts.del(key); }      // 버리기를 눌렀을 때만 지워요. Esc · 뒤로 가기로 닫으면 이어 써요
     else { title = draft.title; html = draft.html; base = draft.base ?? base; gid = draft.gid ?? gid; }
   }
   const others = id || mine ? 0 : (await unsent()).length;   // 새로 쓸 때만 알려요: 이 기기에 쓰던 다른 새 글
-  if (location.hash !== at) return;
+  if (!on() || location.hash !== at) return;
   if (!id) history.replaceState(null, '', `#/new/${gid || ''}/${key}`);   // 이 글의 주소: 새로 고치거나 뒤로 와도 이 글이 열려요
 
   const ed = el('div', { class: 'body', contentEditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': '본문', 'data-ph': '여기에 쓰세요' });
@@ -582,6 +679,11 @@ async function editor(id, gid, slot) {
     clearTimeout(timer);
     if (!dirty) return;
     const s = snapshot();
+    if (privatePost) {
+      if (s.title === privatePost.title && s.html === privatePost.html) pending.delete(id);
+      else if (on()) pending.set(id, s);
+      return;
+    }
     try { await (id || s.title || s.html ? drafts.set(key, s) : drafts.del(key)); } catch { if (!warned) { warned = true; toast(`이 기기에 임시 보관하지 못했어요. ${id ? '저장을' : '올리기를'} 눌러 주세요.`); } }
   };
   const placeholder = () => ed.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('img,table,li,hr,blockquote'));
@@ -591,6 +693,8 @@ async function editor(id, gid, slot) {
   const onHide = () => { if (document.visibilityState === 'hidden') keep(); };
   document.addEventListener('visibilitychange', onHide);
   addEventListener('pagehide', keep);
+  const unsaved = e => { if (privatePost && dirty) { e.preventDefault(); e.returnValue = true; } };
+  addEventListener('beforeunload', unsaved);
 
   ed.addEventListener('input', changed);
   // 긴 제목은 화면 너비에 맞춰 접되 저장할 제목은 한 줄로 유지해요.
@@ -649,7 +753,7 @@ async function editor(id, gid, slot) {
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.code === 'KeyS') {
       e.preventDefault();
-      if (id) save(meta.hidden);
+      if (id) save();
       else { dirty = true; keep().then(() => { if (!warned) toast('이 기기에 보관했어요. 올리려면 올리기를 눌러 주세요.'); }); }   // 새 글은 바로 올리지 않아요: 손버릇으로 눌러도 쓰다 만 글이 공개되지 않게
     }
     else if (mod && (e.code === 'KeyI' || e.code === 'KeyU')) e.preventDefault();
@@ -677,89 +781,46 @@ async function editor(id, gid, slot) {
   });
 
   /* 저장 */
-  const saveBtn = button(id ? '저장' : '올리기', () => save(meta ? meta.hidden : false), 'btn pri');
-  const hideBtn = id ? null : button('숨겨서 저장', () => save(true));
-
-  function chooseGroup(groups, hidden) {
-    const tree = groupTree(groups);
-    return new Promise((resolve) => {
-      const select = el('select', { 'aria-label': '저장할 카테고리' },
-        el('option', { value: '', disabled: true }, '카테고리 선택'),
-        ...tree.order.map((g) => el('option', { value: g.id }, tree.label(g))));
-      select.value = groups.some((g) => g.id === gid) ? gid : '';
-      const ok = button(hidden ? '숨겨서 저장' : '올리기', () => dialog.close(select.value), 'btn pri');
-      ok.disabled = !select.value;
-      select.addEventListener('change', () => { ok.disabled = !select.value; });
-      const cancel = () => dialog.close();
-      const dialog = el('dialog', { class: 'destination', 'aria-label': '저장할 카테고리' },
-        el('label', { class: 'field' }, '저장할 카테고리', select),
-        el('div', { class: 'row' }, button('취소', cancel), ok));
-      if (hidden) dialog.prepend(el('p', {}, '숨긴 글도 공개 저장소에는 올라가요.' +
-        (warned ? '' : ' 혼자 볼 글이면 저장하지 않고 나가도 보관함의 쓰던 글에 남아요.')));
-      dialog.addEventListener('close', () => {
-        removeEventListener('hashchange', cancel);
-        dialog.remove();
-        resolve(groups.find((g) => g.id === dialog.returnValue));
-      }, { once: true });
-      addEventListener('hashchange', cancel);
-      document.body.append(dialog);
-      dialog.showModal();
-    });
-  }
-  async function save(hidden) {
+  const saveBtn = button(privatePost ? '비공개 저장' : id ? '저장' : '공개 발행', () => save(), 'btn pri');
+  const privateBtn = id ? null : button('비공개 저장', () => save(true));
+  async function save(asPrivate = false) {
     if (busy) return;
-    const t = titleBox.value.trim();
-    if (!t) { err.hidden = false; titleBox.focus(); return toast('제목을 적어 주세요.'); }
-    busy = true; editorPage.inert = true; saveBtn.disabled = true; if (hideBtn) hideBtn.disabled = true;
-    const label = saveBtn.textContent; saveBtn.textContent = '저장 중…';
+    const { title, html } = snapshot();
+    if (!title) { err.hidden = false; titleBox.focus(); return toast('제목을 적어 주세요.'); }
+    busy = true; editorPage.inert = true;
+    const pressed = asPrivate ? privateBtn : saveBtn, label = pressed.textContent;
+    pressed.textContent = '저장 중…';
     try {
-      const docId = id || newId('d');
-      const r = await read(id ? [SITE, docPath(id), cardPath(id)] : [SITE]);
-      if (id && base && r.files[1] && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
-      const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
-      if (!bar.isConnected) return;
-      if (!id && old) throw fail('stale', '글 주소가 겹쳤어요. 다시 저장해 주세요.');
-      if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
-      if (!id) {
-        saveBtn.textContent = label;
-        const destination = await chooseGroup(site.groups, hidden);
-        if (!destination || !bar.isConnected) return;
-        destination.docs.push(docId);
-        saveBtn.textContent = '저장 중…';
+      let next, notice;
+      if (privatePost || asPrivate) {
+        const result = privatePost
+          ? await vault('edit', { id, version: base, title, html })
+          : await vault('create', { title, html, gid, created: stamp() });
+        next = privatePath(result.id);
+        notice = '비공개로 저장했어요.';
+      } else {
+        const result = await savePublic({ id, gid, title, html, base }, bar);
+        if (!result) return;
+        next = `#/d/${result.id}`;
+        notice = `${id ? '저장했어요' : '공개했어요'}. 다른 사람에게는 몇 분 뒤 보여요.`;
       }
-      const frag = clean(ed.innerHTML, { draft: true }), adds = [];
-      for (const img of frag.querySelectorAll('img')) {       // 새 사진은 내용에서 이름을 지어 글과 한 번에 올려요
-        const m = (img.getAttribute('src') || '').match(/^data:image\/(\w+);base64,(.+)$/);
-        if (!m) continue;
-        const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
-        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
-        const path = `img/${hash}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
-        recent.set(path, img.getAttribute('src'));
-        if (!uploaded.has(path) && !adds.some((a) => a.path === path)) adds.push({ path, b64: m[2] });
-        img.setAttribute('src', path);
-      }
-      site.docs[docId] = old ? { ...old, title: t, updated: at.slice(0, 10), hidden: !!old.hidden }   // 처음 올린 때는 새 글일 때만 적고, 그 뒤로는 그대로 둬요
-        : { title: t, created: at, updated: at.slice(0, 10), hidden };
-      if (id && !site.groups.some((g) => g.docs.includes(id))) site.groups[0].docs.push(id);
-      const text = toHTML(frag) + '\n', c = await cards(r, before, site, { [docId]: text });
-      await commit(`글 저장: ${t}`, [{ path: docPath(docId), text }, siteFile(site), ...adds, ...c.adds], c.dels, r.head);
-      for (const a of adds) uploaded.add(a.path);
-      setBody(docId, plain(frag));               // 이 탭의 찾기에는 배포를 기다리지 않고 바로 넣어요
       dirty = false; clearTimeout(timer);
-      await drafts.del(key);
-      setSite(site);
-      toast(site.docs[docId].hidden ? '숨김으로 저장했어요. 보관함에 있어요.' : `${id ? '저장했어요' : '올렸어요'}. 다른 사람에게는 몇 분 뒤 보여요.`);
-      location.hash = `#/d/${docId}`;
+      if (privatePost) pending.delete(id); else await drafts.del(key);
+      if (bar.isConnected && on()) {
+        toast(notice);
+        location.replace(next);
+      }
     } catch (e) {
-      toast((e.userMessage || '저장하지 못했어요.') + ' 쓰신 글은 이 기기에 남아 있어요.');
-      dirty = true; keep();
+      dirty = true;
+      await keep();
+      toast((e.userMessage || '저장하지 못했어요.') + (privatePost ? ' 저장하기 전에 탭을 닫지 마세요.' : warned ? '' : ' 이 기기에 임시 보관했어요.'));
       if (e.code === 'auth') location.hash = '#/login';
-    } finally { busy = false; editorPage.inert = false; saveBtn.disabled = false; saveBtn.textContent = label; if (hideBtn) hideBtn.disabled = false; }
+    } finally { busy = false; editorPage.inert = false; pressed.textContent = label; }
   }
 
   /* 화면 */
   const bar = el('div', { class: 'bar' },
-    el('div', { class: 'bar1' }, el('a', { class: 'link', href: id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[hideBtn, saveBtn].filter(Boolean)),
+    el('div', { class: 'bar1' }, el('a', { class: 'link', href: privatePost ? privatePath(id) : id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[privateBtn, saveBtn].filter(Boolean)),
     toolRow, ctxRow);
   const note = others ? [el('p', { class: 'meta' }, el('span', {}, `이 기기에 쓰던 글이 ${others}개 있어요.`), el('a', { href: '#/box/drafts' }, '보기'))] : [];
   const editorPage = el('div', { class: 'ed', lang: 'ko' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file));
@@ -779,15 +840,131 @@ async function editor(id, gid, slot) {
     document.removeEventListener('selectionchange', onSel);
     document.removeEventListener('visibilitychange', onHide);
     removeEventListener('pagehide', keep);
+    removeEventListener('beforeunload', unsaved);
     vv?.removeEventListener('scroll', pin); vv?.removeEventListener('resize', pin);
     await keep();
   };
 }
 
-/* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 숨기기 ── */
+function chooseGroup(groups, gid, republish) {
+  const tree = groupTree(groups);
+  return new Promise((resolve) => {
+    const select = el('select', { 'aria-label': '저장할 카테고리' },
+      el('option', { value: '', disabled: true }, '카테고리 선택'),
+      ...tree.order.map((g) => el('option', { value: g.id }, tree.label(g))));
+    select.value = groups.some((g) => g.id === gid) ? gid : '';
+    const ok = button('공개 발행', () => dialog.close(select.value), 'btn pri');
+    ok.disabled = !select.value;
+    select.addEventListener('change', () => { ok.disabled = !select.value; });
+    const cancel = () => dialog.close();
+    const dialog = el('dialog', { class: 'destination', 'aria-label': '저장할 카테고리' },
+      el('label', { class: 'field' }, '저장할 카테고리', select),
+      el('div', { class: 'row' }, button('취소', cancel), ok));
+    if (republish) dialog.prepend(el('p', {}, '본문과 사진이 공개 GitHub 저장소에 올라갑니다. 다시 비공개로 바꿔도 공개 기록은 남아요.'));
+    dialog.addEventListener('close', () => {
+      removeEventListener('hashchange', cancel);
+      dialog.remove();
+      resolve(groups.find((g) => g.id === dialog.returnValue));
+    }, { once: true });
+    addEventListener('hashchange', cancel);
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+// Public writes run only for an existing public post or an explicit publish.
+async function savePublic({ id, gid, title, html, base }, root, fromPrivate = null) {
+  const docId = id || fromPrivate?.original || newId('d');
+  const r = await read(id ? [SITE, docPath(id), cardPath(id)] : [SITE]);
+  const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
+  if (!root.isConnected) return;
+  if (id && (!old || old.hidden || !r.files[1])) throw fail('gone', '공개 상태가 바뀌었어요. 새로고침한 뒤 확인해 주세요.');
+  if (id && base && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
+  if (!id && old) throw fail('stale', '같은 주소의 글이 이미 공개되어 있어요. 공개 글을 확인해 주세요.');
+  if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
+  if (!id) {
+    const destination = await chooseGroup(site.groups, gid, !!fromPrivate);
+    if (!destination || !root.isConnected) return;
+    destination.docs.push(docId);
+  }
+  const frag = clean(html, { draft: true }), adds = [];
+  for (const img of frag.querySelectorAll('img')) {       // 새 사진은 내용에서 이름을 지어 글과 한 번에 올려요
+    const m = (img.getAttribute('src') || '').match(/^data:image\/(\w+);base64,(.+)$/);
+    if (!m) continue;
+    const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const path = `img/${hash}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
+    recent.set(path, img.getAttribute('src'));
+    if (!uploaded.has(path) && !adds.some((a) => a.path === path)) adds.push({ path, b64: m[2] });
+    img.setAttribute('src', path);
+  }
+  site.docs[docId] = old ? { ...old, title, updated: at.slice(0, 10) }
+    : { title, created: fromPrivate?.created || at, updated: at.slice(0, 10), hidden: false };
+  if (id && !site.groups.some(g => g.docs.includes(id))) site.groups[0].docs.push(id);
+  const text = toHTML(frag) + '\n', c = await cards(r, before, site, { [docId]: text });
+  if (!root.isConnected || !on()) return;
+  const lock = fromPrivate && await vault('begin', ref(fromPrivate));
+  try {
+    await commit(`글 저장: ${title}`, [{ path: docPath(docId), text }, siteFile(site), ...adds, ...c.adds], c.dels, r.head);
+  } catch (e) {
+    if (lock) await vault('cancel', lock).catch(() => {});
+    throw e;
+  }
+  for (const a of adds) uploaded.add(a.path);
+  setBody(docId, plain(frag));
+  setSite(site);
+  if (lock) {
+    pending.delete(fromPrivate.id);
+    try { await vault('finish', lock); }
+    catch { return { id: docId, notice: '공개됐어요. 비공개 사본이 남아 있는지 확인해 주세요.' }; }
+  }
+  return { id: docId };
+}
+
+/* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 비공개 전환 ── */
+
+// Join grip centers after layout. Offset positions ignore drag/settle transforms.
+function connectBranches(section, tree, handles) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  svg.setAttribute('class', 'tree-lines');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(path);
+  section.append(svg);
+  function point(g) {
+    const grip = handles.get(g);
+    let x = grip.offsetWidth / 2, y = grip.offsetHeight / 2;
+    for (let n = grip; n && n !== section; n = n.offsetParent) {
+      x += n.offsetLeft; y += n.offsetTop;
+    }
+    return { x: Math.floor(x) + .5, y: Math.floor(y) + .5 };
+  }
+  function draw() {
+    let d = '';
+    for (const g of tree.order) {
+      const children = tree.children(g);
+      if (!children.length) continue;
+      const p = point(g), last = point(children.at(-1));
+      if (last.x - p.x < 14) continue;
+      d += `M${p.x} ${p.y + 14}V${last.y - 4}q0 4 4 4H${last.x - 9}`;
+      for (const child of children.slice(0, -1)) {
+        const c = point(child);
+        d += `M${p.x} ${c.y}H${c.x - 9}`;
+      }
+    }
+    path.setAttribute('d', d);
+  }
+  const observer = new ResizeObserver(draw);
+  observer.observe(section);
+  for (const grip of handles.values()) observer.observe(grip.closest('.grp'));
+  draw();
+  return observer;
+}
 
 async function tocScreen() {
   const at = location.hash;
+  if (active) await leave();
+  if (location.hash !== at) return;
   message('Loading…');
   const r = await read([SITE]);
   if (location.hash !== at) return;
@@ -796,7 +973,8 @@ async function tocScreen() {
   const open = new Set(work.groups.length === 1 ? [work.groups[0].id] : []);     // 글은 묶음을 펼쳤을 때만 보여요
   const touch = () => { changes++; draw(); };
   const moves = tocMoves(work, open, touch);
-  active = moves.cancel;
+  let lines;
+  active = () => { moves.cancel(); lines?.disconnect(); };
   function grip(id, title) {
     return el('button', { type: 'button', class: 'grip', id, 'aria-label': 'Move ' + title,
       title: 'Drag to move · ⌥ + ↑ or ↓', 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
@@ -810,8 +988,8 @@ async function tocScreen() {
     $('.pri', bar).textContent = 'Saving…';
     const ok = await run(async () => {
       const now = await read([SITE]);
-      if ((now.files[0]?.oid ?? null) !== loaded && !(await ask('The menu has changed elsewhere. Replace it with your changes?', 'Replace', 'Cancel'))) throw fail('skip', 'Changes not saved.');
-      const c = await cards(now, parseSite(now.files[0]), work);   // 목차에서 숨긴 글은 카드를 지워요
+      if ((now.files[0]?.oid ?? null) !== loaded) throw fail('stale', 'Posts or categories changed elsewhere. Reload before editing the menu.');
+      const c = await cards(now, parseSite(now.files[0]), work);
       await commit('목차 고침', [siteFile(work), ...c.adds], c.dels, now.head);
       setSite(work);
     }, 'Saved. Changes may take a few minutes to appear.');
@@ -839,10 +1017,13 @@ async function tocScreen() {
       el('output', { 'aria-live': 'polite' }),
       el('button', { type: 'button', class: 'mini' }, 'Clear selection'), add);
     const kids = [status];
+    const handles = new Map();
+    let subtree;
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {
       const parent = tree.parent(g);
       const handle = grip('drag-group-' + g.id, g.title);
+      handles.set(g, handle);
       const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': 'Category name' });
       name.addEventListener('input', () => { g.title = name.value; changes++; drawBar(); });
       name.addEventListener('change', () => {    // 이름을 고친 뒤 옮기기 목록에도 새 경로를 보여요
@@ -864,8 +1045,20 @@ async function tocScreen() {
         return el('li', { 'data-doc': id }, grip('drag-doc-' + id, d.title),
           el('button', { type: 'button', class: 'doc-title', id: 'pick-' + id }, d.title),
           ...(others.length ? [to] : []),
-          mini('Hide', () => { d.hidden = true; touch(); }));
+          ...(d.link ? [] : [lockButton(id)]));
       });
+      function lockButton(id) {
+        const lock = mini('', async e => {
+          if (changes) return toast('Save your menu changes first.');
+          const root = e.currentTarget.closest('.toc-edit');
+          root.inert = true;
+          try { await makePrivate(id); } finally { root.inert = false; }
+        });
+        lock.classList.add('make-private');
+        lock.title = 'Make private';
+        lock.setAttribute('aria-label', lock.title);
+        return withIcon(lock, 'M6 10h12a1 1 0 0 1 1 1v9H5v-9a1 1 0 0 1 1-1ZM8 10V7a4 4 0 1 1 8 0v3M12 14v2');
+      }
       const fold = mini(String(ids.length), () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
       fold.setAttribute('aria-label', `${ids.length} ${ids.length === 1 ? 'post' : 'posts'}`);
       fold.setAttribute('aria-expanded', shown);
@@ -881,17 +1074,27 @@ async function tocScreen() {
             touch();
           })),
         ...(rows.length ? [el('ul', {}, ...rows)] : []));
+      if (tree.children(g).length) group.classList.add('has-children');
       if (parent) {
         group.classList.add('nested');
         group.style.setProperty('--depth', tree.path(parent).length);
+        if (!subtree) {
+          subtree = el('div', { class: 'subcategories' });
+          kids.push(subtree);
+        }
+        subtree.append(group);
+      } else {
+        subtree = null;
+        kids.push(group);
       }
-      kids.push(group);
     }
     kids.push(el('div', { class: 'savebar', hidden: true }));
     const section = page(...kids);
     section.classList.add('toc-edit');
     moves.bind(section, tree);
     drawBar();
+    lines?.disconnect();
+    lines = connectBranches(section, tree, handles);
   }
   function drawBar() {
     const bar = $('.savebar', main);
@@ -901,45 +1104,93 @@ async function tocScreen() {
   draw();
 }
 
-/* ── 보관함: 숨긴 글, 이 기기에서 쓰던 새 글 ── */
+/* ── Public / Private / Archived ── */
 
-async function box(focus) {
-  const at = location.hash;
-  const mine = (await unsent()).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));   // 최근에 보관한 글부터
-  if (location.hash !== at) return;              // 그새 다른 화면으로 갔으면 그리지 않아요
-  const { docs } = state.site;
-  const once = (fn) => async (e) => { const b = e.currentTarget; b.disabled = true; try { await fn(); } finally { b.disabled = false; } };   // 저장하는 동안 두 번 누르지 않게
-  const ids = Object.keys(docs).filter((id) => docs[id].hidden).sort((a, b) => docs[a].title.localeCompare(docs[b].title, 'ko', { numeric: true }));
-  const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title),
-    button('Show', once(async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), 'Post visible.')) box(); }), 'mini'),
-    button('Delete', once(async () => {
-      if (!(await ask(`Delete “${docs[id].title}”? It will remain in the public GitHub history.`, 'Delete', 'Cancel'))) return;
-      const ok = await run(async () => {
-        const r = await read([SITE, docPath(id), cardPath(id)]);
-        const before = parseSite(r.files[0]), site = structuredClone(before);
-        delete site.docs[id];
-        for (const g of site.groups) g.docs = g.docs.filter((x) => x !== id);
-        const c = await cards(r, before, site);
-        await commit(`글 삭제: ${docs[id].title}`, [siteFile(site), ...c.adds], [...(r.files[1] ? [docPath(id)] : []), ...c.dels], r.head);
-        await drafts.del(id);
-        setSite(site);
-      }, 'Deleted.');
-      if (ok) box();
-    }), 'mini')));
+export function postTabs(current) {
+  return el('nav', { class: 'post-tabs', 'aria-label': 'Post status' },
+    ...[['all', 'Public'], ['private', 'Private'], ['box', 'Archived']].map(([key, name]) =>
+      el('a', { href: '#/' + key, ...(key === current ? { 'aria-current': 'page' } : {}) }, name)));
+}
+
+function privatePost(post) {
+  const { id, archived, title, html, created, gid } = post;
+  // Keep the title out of browser history.
+  document.title = (archived ? 'Archive' : 'Private') + ' · kiryuine';
+  const body = el('div', { class: 'body', lang: 'ko' });
+  body.append(clean(html, { draft: true }));
+  const toc = outline(body);
+  if (toc) body.classList.add('numbered');
+  const actions = el('div', { class: 'meta post-meta private-actions' }, el('time', { dateTime: created }, created.replace('T', ' ')));
+  const article = el('article', { class: 'page' },
+    el('a', { class: 'crumb', href: archived ? '#/box' : '#/private' }, archived ? 'Archived' : 'Private'),
+    el('h1', {}, title), actions,
+    ...(post.original && state.site.docs[post.original] ? [el('p', { class: 'note' }, 'A public copy of this post still exists.')] : []),
+    ...[toc].filter(Boolean),
+    body.childNodes.length ? body : el('p', { class: 'note' }, 'No content yet.'));
+  const action = (label, fn, cls = '') => button(label, async () => {
+    article.inert = true;
+    try { await run(fn); } finally { article.inert = false; }
+  }, cls);
+  const update = async (op, next, notice) => {
+    await vault(op, ref(post));
+    pending.delete(id);
+    if (!article.isConnected) return;
+    toast(notice);
+    if (location.hash === next) route(); else location.replace(next);
+  };
+  if (archived) {
+    actions.append(postOptions(
+      action('Restore', () => update('restore', privatePath(id), 'Restored to Private.')),
+      action('Delete forever', async () => {
+        const history = post.original ? ' Previous public versions remain in GitHub history.' : '';
+        if (await ask('Delete this post and its private images? You cannot restore them in this blog.' + history, 'Delete forever', 'Cancel') && article.isConnected) {
+          await update('delete', '#/box', 'Deleted permanently.');
+        }
+      }, 'danger')));
+  } else {
+    actions.append(postOptions(el('a', { href: '#/pe/' + id }, 'Edit'),
+      action('Publish', async () => {
+        if (pending.has(id)) return toast('Save or discard your edits before publishing.');
+        const result = await savePublic({ title, html, gid }, article, post);
+        if (!result || !article.isConnected) return;
+        toast(result.notice || 'Published. The public site may take a few minutes to update.');
+        location.replace(`#/d/${result.id}`);
+      }),
+      action('Archive', async () => {
+        if (pending.has(id)) return toast('Save or discard your edits before archiving.');
+        await update('archive', '#/box', 'Archived.');
+      })));
+  }
+  main.replaceChildren(article);
+}
+
+async function box(kind, focus) {
+  const at = location.hash, archived = kind === 'box';
+  message('Loading…');
+  const { posts } = await vault('list');
+  const mine = archived ? (await unsent()).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)) : [];
+  if (location.hash !== at || !on()) return;
+  const rows = posts.filter(d => !!d.archived === archived).map(d =>
+    el('li', {}, el('a', { href: privatePath(d.id) }, el('span', {}, d.title), el('small', {}, d.created.replace('T', ' ')))));
   const drafted = mine.map(([k, d]) => el('li', {}, el('a', { href: `#/new/${d.gid || ''}/${k}` }, d.title || 'Untitled', el('small', {}, when(d.t))),
     el('a', { class: 'mini', href: `#/new/${d.gid || ''}/${k}` }, 'Resume'),
     button('Discard', async () => {
-      if (!(await ask(`Discard “${d.title || 'Untitled'}”? This cannot be undone.`, 'Discard', 'Cancel'))) return;
-      await drafts.del(k);                       // 이 칸만 지워요
+      if (!(await ask('Discard this draft? This cannot be undone.', 'Discard', 'Cancel'))) return;
+      await drafts.del(k);
       toast('Draft discarded.');
-      box();
+      if (location.hash === at) route();
     }, 'mini')));
-  const head = drafted.length ? el('h2', {}, 'Drafts') : null;   // 두 갈래일 때만 제목을 달아요
-  page(el('h1', {}, 'Archive'), ...(head ? [el('h2', {}, 'Hidden posts')] : []),
-    el('p', { class: 'note' }, 'Only you see these posts here.', el('br'), 'They are still public on GitHub.'),
-    rows.length ? el('ul', { class: 'rows' }, ...rows) : el('p', { class: 'note' }, 'No hidden posts.'),
-    ...(head ? [head, el('p', { class: 'note' }, 'Drafts are stored in this browser only. Clearing browser data will delete them.'), el('ul', { class: 'rows' }, ...drafted)] : []));
-  if (focus === 'drafts') head?.scrollIntoView();   // 글쓰기의 '보기'로 왔을 때
+  const head = drafted.length ? el('h2', {}, 'Drafts') : null;
+  const legacy = Object.entries(state.site.docs).filter(([, d]) => d.hidden && !d.link);
+  page(el('h1', {}, archived ? 'Archive' : 'Private posts'), postTabs(kind),
+    rows.length ? el('ul', { class: 'list' }, ...rows)
+      : el('p', { class: 'note' }, archived ? 'No archived posts.' : 'No private posts.'),
+    ...(archived && legacy.length ? [el('h2', {}, 'Hidden on this site only'),
+      el('p', { class: 'note' }, 'These older posts are still public on GitHub.'),
+      el('ul', { class: 'rows' }, ...legacy.map(([id, d]) => el('li', {},
+        el('a', { href: '#/d/' + id }, d.title), button('Make private', () => makePrivate(id), 'mini'))))] : []),
+    ...(head ? [head, el('p', { class: 'note' }, 'Drafts are stored in this browser only.'), el('ul', { class: 'rows' }, ...drafted)] : []));
+  if (focus === 'drafts') head?.scrollIntoView();
 }
 
 /* ── 지난 판: 본문이 바뀐 커밋마다 한 판. 골라서 보고, 그 판으로 되돌릴 수 있어요 ── */
