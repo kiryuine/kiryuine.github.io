@@ -292,9 +292,11 @@ const setOpen = (open) => {
 };
 btn.addEventListener('click', () => setOpen(!isOpen()));
 $('.backdrop').addEventListener('click', () => setOpen(false));
+menu.addEventListener('pointerdown', () => menu.classList.add('pointer-focus'));
 menu.addEventListener('click', (e) => { if (e.target.closest('a, .tools button')) setOpen(false); });
 document.addEventListener('keydown', (e) => {
   if (!isOpen()) return;
+  if (['Tab', 'Enter', ' '].includes(e.key)) menu.classList.remove('pointer-focus');
   if (e.key === 'Escape') { setOpen(false); btn.focus(); return; }
   if (e.key !== 'Tab') return;
   const stops = [btn, ...menu.querySelectorAll('input, a[href], button')];
