@@ -4,7 +4,7 @@ import { groupTree } from './groups.js';
 import { card, cardPath, shown } from './card.js';
 
 const release = new URL(import.meta.url).search;
-const { $, el, main, state, withIcon, postOptions, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, vaultURL } = await import('./app.js' + release);
+const { $, el, main, state, withIcon, postOptions, publicPosts, safeHref, clean, toHTML, plain, setBody, outline, toast, ask, setSite, message, route, refresh, vaultURL } = await import('./app.js' + release);
 
 const REPO = { owner: 'kiryuine', name: 'kiryuine.github.io', branch: 'main' };
 const KEY = 'kd_auth';
@@ -549,7 +549,106 @@ function askText(title, input, remove) {         // 한 줄 묻기 → 글자 | 
     d.showModal();
   });
 }
-const askLink = (value, canRemove) => askText('링크 주소', el('input', { type: 'url', value, placeholder: 'https://', 'aria-label': '주소' }), canRemove && '링크 지우기');
+// A single URL can be pasted over text. In the picker, accept bare domains too.
+function linkAddress(value, typing = false) {
+  const text = value.trim();
+  if (!text || /\s/.test(text)) return null;
+  if (/^(https?:\/\/|mailto:|tel:|#\/).+/i.test(text)) return safeHref(text);
+  if ((typing || /^www\./i.test(text)) && /^[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?(?:[/?#]|$)/u.test(text)) {
+    return safeHref('https://' + text);
+  }
+  return null;
+}
+
+function askLink(anchor, range) {
+  const rect = range.getBoundingClientRect();
+  const current = anchor?.getAttribute('href') || '';
+  const posts = [...publicPosts()].map(id => ({ id, title: state.site.docs[id].title }));
+  const hint = '주소 붙여넣기 또는 글 검색';
+  const input = el('input', { type: 'text', value: current, placeholder: hint, 'aria-label': hint,
+    autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterKeyHint: 'go' });
+  const label = el('input', { type: 'text', placeholder: '표시할 텍스트 (선택)', 'aria-label': '표시할 텍스트', autocomplete: 'off' });
+  const results = el('div', { class: 'link-results' });
+  const dialog = el('dialog', { class: 'link-picker', lang: 'ko', 'aria-label': '링크' }, input);
+  if (range.collapsed && !anchor) dialog.append(label);
+
+  return new Promise(resolve => {
+    function finish(result = null) {
+      removeEventListener('hashchange', cancel);
+      dialog.close();
+      dialog.remove();
+      resolve(result);
+    }
+    const cancel = () => finish();
+    const choose = (href, title) => finish({ href, text: label.value.trim() || title || href });
+    const apply = button(anchor ? '변경' : '연결', () => {
+      const href = linkAddress(input.value, true);
+      if (href) choose(href);
+      else results.querySelector('button')?.click();
+    }, 'btn pri');
+    const actions = el('div', { class: 'row' }, button('취소', cancel), apply);
+    if (anchor) {
+      actions.prepend(button('링크 해제', () => finish({ href: null }), 'unlink'));
+      const href = safeHref(current);
+      if (href) actions.prepend(el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, '열기'));
+    }
+    dialog.append(results, actions);
+    const fold = text => text.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+    function draw() {
+      const query = fold(input.value);
+      const href = linkAddress(input.value, true);
+      apply.disabled = !href;
+      results.hidden = !!href;
+      results.replaceChildren();
+      if (href) return;
+      for (const post of posts) {
+        if (fold(post.title).includes(query)) {
+          results.append(button(post.title, () => choose('#/d/' + post.id, post.title), 'link-result'));
+        }
+      }
+      if (!results.childElementCount) results.append(el('span', {}, query ? '주소나 글 제목을 확인해 주세요.' : '연결할 글이 없어요.'));
+      else if (query && results.childElementCount === 1) apply.disabled = false;
+    }
+    input.addEventListener('input', () => { draw(); position(); });
+    dialog.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' && (e.target === input || e.target === label)) {
+        e.preventDefault();
+        if (!apply.disabled) apply.click();
+        else if (input.value.trim()) results.querySelector('button')?.click();
+      }
+      if (results.hidden || (e.target !== input && !results.contains(e.target))) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const down = e.key === 'ArrowDown';
+        const next = e.target === input ? (down ? results.firstElementChild : results.lastElementChild)
+          : down ? e.target.nextElementSibling : e.target.previousElementSibling;
+        (next || input).focus();
+      }
+    });
+    dialog.addEventListener('cancel', e => { e.preventDefault(); cancel(); });
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) cancel();
+    });
+    addEventListener('hashchange', cancel);
+    draw();
+    document.body.append(dialog);
+    dialog.showModal();
+    function position() {
+      if (innerWidth <= 600 || !rect.height) return;
+      const { width, height } = dialog.getBoundingClientRect();
+      const top = rect.bottom + 10 + height <= innerHeight ? rect.bottom + 10 : rect.top - height - 10;
+      dialog.style.margin = '0';
+      dialog.style.top = Math.max(12, top) + 'px';
+      dialog.style.left = Math.max(12, Math.min(rect.left, innerWidth - width - 12)) + 'px';
+    }
+    position();
+    input.focus();
+    input.select();
+  });
+}
 const askCaption = (value) => askText('사진 설명', el('input', { type: 'text', value, maxLength: 120, placeholder: '사진 아래에 작게 보여요', 'aria-label': '사진 설명', enterKeyHint: 'done' }), value && '설명 지우기');   // 글자만, 120자까지
 
 async function editor(id, gid, slot, privatePost = null) {
@@ -631,18 +730,29 @@ async function editor(id, gid, slot, privatePost = null) {
   }
   const insertRule = () => { restore(); if (!nested() && !quoted()) cmd('insertHTML', '<hr><p><br></p>'); };   // 구분선 아래 빈 문단에서 이어 써요
 
+  function applyLink({ href, text }) {
+    const selection = getSelection();
+    if (!href) cmd('unlink');
+    else if (!selection.isCollapsed) cmd('createLink', href);
+    else cmd('insertHTML', el('a', { href }, text).outerHTML);
+    selection.collapseToEnd();
+    sync();
+  }
+
   async function link() {
     restore();
-    const range = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : null;
-    const a = here()?.closest('a');
-    const v = await askLink(a?.getAttribute('href') || '', !!a);
+    const s = getSelection();
+    if (!s.rangeCount || !inEd(s.anchorNode) || !inEd(s.focusNode) || acrossFig()) return;
+    const range = s.getRangeAt(0).cloneRange();
+    const anchor = here()?.closest('a');
+    const current = anchor?.contains(range.commonAncestorContainer) ? anchor : null;
+    const result = await askLink(current, range);
+    if (!ed.isConnected || !on()) return;
     ed.focus();
-    if (range) { const s = getSelection(); s.removeAllRanges(); s.addRange(range); }
-    if (v === null) return;
-    if (a) { const r = document.createRange(); r.selectNodeContents(a); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-    if (v === '') return cmd('unlink');
-    const url = /^(https?:|mailto:|tel:|#\/)/i.test(v) ? v : 'https://' + v;
-    if (getSelection().isCollapsed) cmd('insertHTML', `<a href="${esc(url)}">${esc(url)}</a>`); else cmd('createLink', url);
+    if (result && current) range.selectNodeContents(current);
+    s.removeAllRanges();
+    s.addRange(range);
+    if (result) applyLink(result);
   }
 
   const cellHTML = (c) => `<${c.h ? 'th' : 'td'}>${c.html || '<br>'}</${c.h ? 'th' : 'td'}>`;
@@ -728,6 +838,9 @@ async function editor(id, gid, slot, privatePost = null) {
   const ctxImg = [['작게 · 크게', () => { curImg.classList.toggle('s'); changed(); }], ['설명', caption], ['사진 지우기', () => drop(curImg.closest('figure') || curImg)]];
   const tool = ([label, fn, k]) => { const b = el('button', { type: 'button', class: 'tool' }, label); if (k) b.dataset.k = k; b.addEventListener('mousedown', (e) => e.preventDefault()); b.addEventListener('click', fn); return b; };
   const toolRow = el('div', { class: 'tools', role: 'toolbar', 'aria-label': '서식' }, ...tools.map(tool));
+  const linkButton = $('[data-k="a"]', toolRow);
+  linkButton.title = '링크 (⌘K / Ctrl+K)';
+  linkButton.setAttribute('aria-keyshortcuts', 'Meta+K Control+K');
   const ctxRow = el('div', { class: 'tools ctx', hidden: true });
   const updateEdges = row => {
     row.classList.toggle('scroll-left', row.scrollLeft > 1);
@@ -796,6 +909,10 @@ async function editor(id, gid, slot, privatePost = null) {
   });
   titleBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); ed.focus(); } });
   ed.addEventListener('click', (e) => {          // 사진을 누르면 사진 단추줄, 사진 설명을 누르면 설명 창
+    if (e.target.closest('a') && !e.target.closest('img') && !e.metaKey && !e.ctrlKey && getSelection().isCollapsed) {
+      e.preventDefault();
+      return link();
+    }
     const cap = e.target.closest('figcaption');
     selectImg(e.target.tagName === 'IMG' ? e.target : cap?.parentElement.querySelector('img') || null);
     if (cap) caption();
@@ -809,7 +926,12 @@ async function editor(id, gid, slot, privatePost = null) {
     let rich = html ? pasted(html) : null, src = html;
     const files = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'));
     if (files.length && !rich?.textContent.trim()) return addFiles(files);   // 엑셀 · 워드는 고른 곳을 찍은 그림도 같이 줘요: 글자가 있으면 글자로
-    if (/^https?:\/\/\S+$/.test(t.trim()) && !here()?.closest('a')) return cmd('insertHTML', `<a href="${esc(t.trim())}">${esc(t.trim())}</a>`);
+    const href = linkAddress(t);
+    if (href && !getSelection().isCollapsed && getSelection().toString().trim()) {
+      if (!acrossFig()) applyLink({ href });
+      return;
+    }
+    if (href && !here()?.closest('a')) return applyLink({ href, text: t.trim() });
     const box = here()?.closest('td,th,h2,h3,blockquote'), blank = box && !box.matches('td,th') && !box.textContent.trim() && !box.querySelector('img');   // 빈 제목 · 인용 줄은 빈 문단처럼 받아요
     const flat = blank ? null : box, [mark, head] = flat || shaped(rich) ? ['', ''] : md(t), fence = /^\s*(`{3,}|~{3,})/m.test(t);
     if (mark && (MD.test(mark) || fence)) {      // 서식 없이 온 마크다운 (코드 블록만 있어도): 서식 붙여넣기와 같은 길로
@@ -818,9 +940,9 @@ async function editor(id, gid, slot, privatePost = null) {
       rich = clean(lead + mark); src += mark;
     }
     const frag = flat ? null : rich;
-    for (const h of frag?.querySelectorAll('h2,h3') || []) h.textContent = h.textContent.replace(/^\d{1,2}(?:\.\d{1,2})*[.)]\s+(?!\d{1,2}[.)](\s|$))/, '');   // 사이트가 제목 번호를 달아요: 붙여 넣은 번호는 떼요
+    for (const h of frag?.querySelectorAll('h2,h3') || []) if (h.firstChild?.nodeType === 3) h.firstChild.data = h.firstChild.data.replace(/^\d{1,2}(?:\.\d{1,2})*[.)]\s+(?!\d{1,2}[.)](\s|$))/, '');   // 사이트가 제목 번호를 달아요: 붙여 넣은 번호는 떼요
     if (frag?.querySelector('h3') && !frag.querySelector('h2') && ![...ed.querySelectorAll(':scope > h2')].some((h) => h.compareDocumentPosition(here() || ed) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-      for (const h of frag.querySelectorAll('h3')) h.replaceWith(el('h2', {}, h.textContent));   // 앞에 큰 제목이 없으면 작은 제목이 0.1.이 돼요
+      for (const h of frag.querySelectorAll('h3')) h.replaceWith(el('h2', {}, ...h.childNodes));   // 앞에 큰 제목이 없으면 작은 제목이 0.1.이 돼요
     }
     if (/<img\b/i.test(src) && !frag?.querySelector('img')) toast('사진은 빼고 붙였어요. 사진은 따로 넣어 주세요.');
     const one = frag?.children.length === 1 && frag.firstChild.nodeName === 'P' && !frag.firstChild.children.length;   // 꾸밈 없는 문단 하나: 지금처럼 글자로
@@ -836,6 +958,7 @@ async function editor(id, gid, slot, privatePost = null) {
     asText = (e.metaKey || e.ctrlKey) && e.shiftKey && e.code === 'KeyV';   // 글자 그대로 붙이기 단축키: 바로 다음 붙여넣기에서 써요. 적어 두기만 해서 한글 조합 중에 눌러도 끼어들지 않아요
     if (e.isComposing || e.keyCode === 229) return;          // 한글 조합 중에는 끼어들지 않아요
     const mod = e.metaKey || e.ctrlKey;
+    if (mod && !e.altKey && !e.shiftKey && e.code === 'KeyK') { e.preventDefault(); return link(); }
     if (mod && e.code === 'KeyS') {
       e.preventDefault();
       if (id) save();

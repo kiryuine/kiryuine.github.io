@@ -31,7 +31,7 @@ const tagOf = (n) => n.tagName.toUpperCase();
 const text = (s) => s.replace(/\s*\n\s*/g, ' ');
 const textIn = (n) => [...n.childNodes].map((k) => (k.nodeType === 3 ? k.data : k.nodeName === 'BR' ? '\n' : k.nodeType === 1 && !SKIP.has(tagOf(k)) ? textIn(k) : '')).join('');   // 글자만: 단추 · 아이콘 · 스타일 속 글자는 빼요
 
-function safeHref(h) {
+export function safeHref(h) {
   h = (h || '').trim();
   if (h.startsWith('#/')) return h;
   try { return /^(https?|mailto|tel):$/.test(new URL(h).protocol) ? h : null; } catch { return null; }
@@ -72,8 +72,8 @@ function one(n, dst, o) {                       // 줄 안 요소 하나
   const weight = n.style?.fontWeight || '';
   const thin = /^(normal|lighter|[1-5]\d\d)$/.test(weight);   // 굵기를 일부러 푼 자리: 구글 문서는 복사한 글을 통째로 <b style="font-weight:normal">에 담아요
   let box = dst;
-  if (!o.strong && !thin && (t === 'B' || t === 'STRONG' || weight === 'bold' || +weight >= 600)) box = ie('strong');
-  else if (t === 'A' && !o.a) { const h = safeHref(n.getAttribute('href')); if (h) { box = ie('a', { href: h }); if (/^https?:/i.test(h)) { box.target = '_blank'; box.rel = 'noopener'; } } }
+  if (t === 'A' && !o.a) { const h = safeHref(n.getAttribute('href')); if (h) { box = ie('a', { href: h }); if (/^https?:/i.test(h)) { box.target = '_blank'; box.rel = 'noopener'; } } }
+  else if (!o.strong && !thin && (t === 'B' || t === 'STRONG' || weight === 'bold' || +weight >= 600)) box = ie('strong');
   const inner = { ...o, dim, strong: o.strong || box.nodeName === 'STRONG', a: o.a || box.nodeName === 'A' };
   for (const k of n.childNodes) one(k, box, inner);
   if (box !== dst && box.childNodes.length) dst.append(box);
@@ -146,7 +146,14 @@ function blocks(src, dst, o) {
     if (SKIP.has(t)) continue;
     if (!BLOCK.has(t)) { p = p || ie('p'); one(n, p, o); continue; }
     flush();
-    if (/^H[1-6]$/.test(t)) { const s = textIn(n).replace(/\s+/g, ' ').trim(); if (s) dst.append(ie(o.q ? 'p' : t <= 'H2' ? 'h2' : 'h3', {}, s)); }   // 인용 속 제목은 문단으로: 목차 · 번호가 어긋나지 않게
+    if (/^H[1-6]$/.test(t)) {
+      const s = textIn(n).replace(/\s+/g, ' ').trim();
+      if (!s) continue;
+      const heading = ie(o.q ? 'p' : t <= 'H2' ? 'h2' : 'h3');
+      if (n.querySelector('a[href]')) flat(n, heading, o);
+      else heading.textContent = s;
+      dst.append(heading);
+    }
     else if (t === 'UL' || t === 'OL') { const l = list(n, o); if (l) dst.append(l); }
     else if (t === 'TABLE') { const tb = table(n, o); if (tb) dst.append(tb); }
     else if (t === 'HR') { if (!o.q) dst.append(ie('hr')); }   // 인용 속 구분선은 빼요
@@ -337,7 +344,7 @@ export function withIcon(control, path) {
   return control;
 }
 
-function publicPosts() {
+export function publicPosts() {
   const { groups, docs } = state.site;
   return new Set(groups.flatMap(g => g.docs.filter(id => docs[id] && !docs[id].hidden)));
 }

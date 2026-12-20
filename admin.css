@@ -31,6 +31,21 @@
 .ed .body.empty:not(:focus)::before { content: attr(data-ph); position: absolute; color: var(--dim); pointer-events: none; }
 .ed .body img { cursor: pointer; }
 .ed .body img.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+.ed .body a { cursor: pointer; }
+.link-picker { width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 12px; border-radius: 14px; box-shadow: 0 3px 24px #0002, 0 0 0 1px var(--line); }
+.link-picker::backdrop { background: #0001; }
+.link-picker input[type=text] { margin: 0; background: var(--soft); border-color: transparent; }
+.link-picker input + input[type=text] { margin-top: 6px; }
+.link-picker input:focus { outline: 1px solid var(--dim); outline-offset: -1px; }
+.link-results { margin-top: 8px; max-height: min(176px, 30dvh); overflow-y: auto; overscroll-behavior: contain; }
+.link-result, .link-results span { display: block; box-sizing: border-box; width: 100%; padding: 10px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: var(--detail-size); text-align: left; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.link-result { cursor: pointer; }
+.link-results span { color: var(--dim); }
+.link-result:focus-visible { outline: 1px solid var(--dim); outline-offset: -1px; background: var(--soft); }
+@media (hover: hover) { .link-result:hover { background: var(--soft); } }
+.link-picker .row { margin-top: 8px; gap: 4px; align-items: center; }
+.link-picker .row :is(a, button:not(.pri)) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: var(--detail-size); color: var(--dim); text-decoration: none; cursor: pointer; }
+.link-picker .unlink { margin-right: auto; }
 .ed .body figcaption { cursor: pointer; -webkit-user-select: none; user-select: none; }   /* 사진 설명은 눌러서 설명 창으로만 고쳐요 */
 .ed .body td, .ed .body th { min-width: 72px; }
 
