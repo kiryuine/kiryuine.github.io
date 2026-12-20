@@ -250,6 +250,10 @@
 #qualityPicker .floors button[aria-pressed=false]{background:#102322;color:#d0e3df;box-shadow:inset 0 0 0 1px #748c8b70;text-shadow:none}
 #qualityPicker .floors button:hover:enabled{color:#fff}
 #qualityPicker #branches button[data-beta][aria-expanded] small{font-size:min(9px,7cqw);padding:2px 4px}
+
+#qualityPicker #floors button small{margin-left:auto;font:650 min(5.3cqw,8px) system-ui;letter-spacing:.04em;opacity:.82}
+#qualityPicker #floors button:enabled{font-size:min(6cqw,10px);padding:0 5cqw;gap:2cqw}
+#qualityPicker #floors b{width:19cqw}
 </style></head><body><form id="qualityPicker" aria-label="Project: You, Go! 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
   <h1 class="projectTitle">Project: <strong>You, Go!</strong></h1>
@@ -308,13 +312,52 @@ function createHome(places, directory, web=false){
   const hugo=params.get('hugo')
   const requested=legacy?(hugo==='on'?'play':hugo==='off'?'tour':null):params.get('mode')
   const auto=!directory&&['high','low'].includes(preset)&&['tour','play'].includes(requested)
-  const title=p=>p.location+(p.id==='mapo'?' 2F STUDIO':'')
+  const annex=p=>p.annex&&p.entry!==p.floor
+  const title=p=>p.location+(p.entry?' '+p.entry+' '+p.floors.find(r=>r[0]===p.entry)[1]:p.id==='mapo'?' 2F STUDIO':'')
   const introduced=new Set()
-  let active,slide=0,film
+  let active,slide=0,film,leaving=false,resumeTimer
+  // Fetch the short web intro once. Otherwise a media range request competes
+  // with the studio downloads, even when readyState has already reached 3.
+  const clips=new Map()
+  function localMovie(src){
+    if(!clips.has(src)){
+      const job=(async()=>{
+        const controller=new AbortController()
+        const timer=setTimeout(()=>controller.abort(),24000)
+        try{
+          const res=await fetch(src,{priority:'high',signal:controller.signal,cache:'force-cache'})
+          if(!res.ok)throw Error('Missing intro')
+          const blob=await res.blob()
+          if(!blob.size)throw Error('Empty intro')
+          return URL.createObjectURL(blob)
+        }catch{
+          clips.delete(src)
+          return src
+        }finally{clearTimeout(timer)}
+      })()
+      clips.set(src,job)
+    }
+    return clips.get(src)
+  }
+  const visible=()=>film&&!leaving&&!form.hidden&&!document.hidden&&slide===0
   function playback(){
-    if(!film)return
-    if(form.hidden||document.hidden||slide!==0)film.pause()
-    else film.play().catch(()=>{}) // The first frame stays visible if autoplay is blocked.
+    clearTimeout(resumeTimer)
+    if(!film?.hasAttribute('src'))return
+    if(!visible()){film.pause();return}
+    if(film.paused||film.ended)film.play().catch(()=>{}) // Retry on the next user gesture.
+  }
+  function attach(video,src){
+    video.onpause=()=>{
+      if(video!==film||!visible()||video.ended)return
+      clearTimeout(resumeTimer)
+      resumeTimer=setTimeout(()=>{if(video===film)playback()},180)
+    }
+    if(!web||src.startsWith('data:')){video.src=src;return}
+    form.openingMotion=localMovie(src).then(url=>{
+      if(video!==film)return
+      video.src=url
+      playback()
+    })
   }
   function show(index){
     slide=index
@@ -330,7 +373,7 @@ function createHome(places, directory, web=false){
   }
   function mode(){
     const tour=form.elements.mode.value==='tour'
-    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':active.id==='mapo'?'코치가 되어 휴고와 함께 공간을 경험하세요.':'코치의 시점으로 공간을 둘러보세요.'
+    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':active.id==='mapo'&&!annex(active)?'코치가 되어 휴고와 함께 공간을 경험하세요.':'코치의 시점으로 공간을 둘러보세요.'
 
   }
   function select(place){
@@ -344,9 +387,11 @@ function createHome(places, directory, web=false){
     form.setAttribute('aria-label',title(place)+' 시작 설정')
     el('startGame').setAttribute('aria-label',title(place)+' START')
     pictures.replaceChildren()
-    place.views.forEach((view,i)=>{
+    const preview=annex(place)&&place.stills[place.entry]
+    const views=preview?[[title(place),preview,'50%']]:place.views
+    views.forEach((view,i)=>{
       const still=image(view)
-      if(!i&&place.motion){
+      if(!i&&place.motion&&!preview){
         // The thumbnail also supplies a still during decode or autoplay denial.
         film=document.createElement('video')
         film.muted=film.defaultMuted=film.playsInline=true
@@ -365,11 +410,11 @@ function createHome(places, directory, web=false){
           }
         }
         film.disablePictureInPicture=true
-        film.preload='none'
+        film.preload='auto'
         film.style.setProperty('--focus',view[2])
         film.poster=still.src
-        film.src=place.motion
         pictures.append(film)
+        attach(film,place.motion)
       }else pictures.append(still)
     })
     show(0);mode()
@@ -383,7 +428,11 @@ function createHome(places, directory, web=false){
     form.reset()
     select(places.find(p=>p.id==='mapo')||places.find(p=>!p.locked))
     document.addEventListener('visibilitychange',playback)
-    window.addEventListener('pagehide',()=>film?.pause())
+    window.addEventListener('pagehide',()=>{leaving=true;film?.pause()})
+    window.addEventListener('pageshow',()=>{leaving=false;playback()})
+    window.addEventListener('focus',playback)
+    document.addEventListener('pointerdown',playback,{passive:true})
+    document.addEventListener('keydown',playback)
     for(const input of form.elements.mode)input.onchange=mode
   }
   document.addEventListener('keydown',e=>{
@@ -597,9 +646,9 @@ function createHome(places, directory, web=false){
   form.onsubmit=event=>{
     event.preventDefault()
     if(active.locked)return
-    film?.pause()
-    const target=new URL(active.page,location.href)
-    if(active.beta){
+    leaving=true;film?.pause()
+    const target=new URL(annex(active)?active.annex:active.page,location.href)
+    if(active.beta||annex(active)){
       target.searchParams.set('mode',form.elements.mode.value)
       if(active.entry)target.searchParams.set('floor',active.entry)
       target.searchParams.set('quality',form.elements.preset.value)
@@ -642,19 +691,36 @@ anchor.setAttribute('aria-label',locationInfo.label+' 층 선택')
 list.parentNode.append(floorList)
 function closeFloors(){floorList.hidden=true;anchor.setAttribute('aria-expanded','false')}
 const rows=locationInfo.floors
-for(const [i,[id,name]] of rows.entries()){
+const main=locationInfo.annex
+if(main){
+ const badge=document.createElement('small')
+ badge.hidden=true
+ anchor.append(badge)
+}
+for(const [i,[id,name,,file]] of rows.entries()){
  const tile=document.createElement('button')
  tile.type='button'
  tile.disabled=!name
 
- const number=document.createElement('b');number.textContent=id;tile.append(number,name||'COMING SOON')
+ const number=document.createElement('b');number.textContent=main?({'1F':'1ST','2F':'2ND','3F':'3RD','4F':'4TH'}[id]||id):id
+ tile.append(number,name||'COMING SOON')
+ if(main&&file){
+   const tag=document.createElement('small');tag.textContent='BETA';tile.append(tag)
+ }
  tile.style.setProperty('--order',rows.length-1-i)
  if(locationInfo.entry)tile.setAttribute('aria-pressed',String(id===locationInfo.entry))
  tile.onclick=()=>{
    if(locationInfo.entry){
      locationInfo.entry=id
      for(const row of floorList.children)row.setAttribute('aria-pressed',String(row===tile))
-     anchor.querySelector('small').textContent='BETA · '+id
+     const badge=anchor.querySelector('small')
+     badge.hidden=!!main&&!file
+     badge.textContent='BETA · '+id
+     if(main){
+       anchor.toggleAttribute('data-beta',!!file)
+       anchor.title=title(locationInfo)+(file?' · BETA':'')
+       if(locationInfo===active)select(locationInfo)
+     }
      anchor.setAttribute('aria-label',locationInfo.label+' '+id+' '+name+' 층 선택')
    }
    choose(locationInfo);closeFloors();anchor.focus({preventScroll:true})
@@ -688,12 +754,16 @@ form.addEventListener('change',closeFloors)
 }
 
   addEventListener('pageshow',event=>{
-    if(event.persisted){form.reset();seek(0,0);settle();mode()}
+    if(event.persisted){
+      form.reset();seek(0,0);settle();mode()
+      const mapo=places.find(p=>p.annex)
+      if(mapo&&annex(mapo))el('floors').children[mapo.floors.findIndex(r=>r[0]===mapo.floor)].click()
+    }
     playback()
   })
 }
 
-createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"mapo/hugo-792bfe6305.mp4","loopStart":6,"views":[["햇살 아래 배틀로프를 하는 휴고","mapo/R-c239b69aa7.webp","69%"]],"cover":"cards/mapo.webp","label":"MAPO","floors":[["RF"],["7TH"],["6TH"],["5TH"],["4TH"],["3RD"],["2ND","STUDIO"],["1ST"],["B1"],["B2"]],"wing":"mapo/wing-15c6e5ec0a.webp","page":"mapo/"},{"id":"pangyo","space":"공간","location":"판교점","locked":false,"label":"PANGYO","beta":true,"page":"pangyo.html","cover":"cards/pangyo.webp","views":[["판교점","cards/pangyo.webp","50%"]]},{"id":"dogok","space":"공간","location":"도곡점","locked":false,"label":"DOGOK","beta":true,"page":"dogok.html","cover":"cards/dogok.webp","views":[["도곡점","cards/dogok.webp","50%"]]},{"id":"gasan","space":"공간","location":"가산점","locked":false,"label":"GASAN","beta":true,"page":"gasan.html","cover":"cards/gasan.webp","entry":"B1","floors":[["B1","STUDIO","수업실"],["B2","FITNESS","피트니스 · 계획도","gasan-gym"]],"views":[["가산점","cards/gasan.webp","50%"]]},{"id":"samsung","space":"공간","location":"삼성점","locked":false,"label":"SAMSEONG","beta":true,"page":"samsung.html","cover":"cards/samsung.webp","entry":"B1","floors":[["B1","STUDIO","수업실"],["B2","FITNESS","피트니스","samsung-gym"]],"views":[["삼성점","cards/samsung.webp","50%"]]},{"id":"sangdo","space":"공간","location":"상도점","locked":false,"label":"SANGDO","beta":true,"page":"sangdo.html","cover":"cards/sangdo.webp","entry":"4F","floors":[["5F","STUDIO","수업실"],["4F","LOUNGE","라운지","sangdo-ground"],["3F","WEIGHTS","웨이트","sangdo-weights"]],"views":[["상도점","cards/sangdo.webp","50%"]]},{"id":"hapjeong","space":"공간","location":"합정점","locked":false,"label":"HAPJEONG","beta":true,"page":"hapjeong.html","cover":"cards/hapjeong.webp","views":[["합정점","cards/hapjeong.webp","50%"]]},{"id":"magok","space":"공간","location":"마곡 원그로브점","locked":false,"label":"MAGOK ONE GROVE","beta":true,"page":"magok.html","cover":"cards/magok.webp","views":[["마곡 원그로브점","cards/magok.webp","50%"]]},{"id":"gwanghwamun","space":"공간","location":"광화문점","locked":false,"label":"GWANGHWAMUN","beta":true,"page":"gwanghwamun.html","cover":"cards/gwanghwamun.webp","entry":"B1","floors":[["B1","LOBBY","메인홀"],["B2","RECOVERY","리커버리","gwanghwamun-recovery"]],"views":[["광화문점","cards/gwanghwamun.webp","50%"]]},{"id":"sindorim","space":"공간","location":"신도림점","locked":false,"label":"SINDORIM","beta":true,"page":"sindorim.html","cover":"cards/sindorim.webp","entry":"28F","floors":[["28F","STUDIO","수업실"],["27F","GYM","헬스장","sindorim-gym"]],"views":[["신도림점","cards/sindorim.webp","50%"]]},{"id":"yeoksam","space":"공간","location":"역삼GFC점","locked":false,"label":"YEOKSAM GFC","beta":true,"page":"yeoksam.html","cover":"cards/yeoksam.webp","views":[["역삼GFC점","cards/yeoksam.webp","50%"]]}],true,true);(function warmMapo(queue,shared){
+createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"mapo/hugo-web-01bb39653d.mp4","loopStart":6,"views":[["햇살 아래 배틀로프를 하는 휴고","mapo/R-c239b69aa7.webp","69%"]],"cover":"cards/mapo.webp","stills":{"4F":"cards/runport-4f.webp","3F":"cards/runport-3f.webp","1F":"cards/runport-1f.webp","B1":"cards/runport-b1.webp","B2":"cards/runport-b2.webp"},"entry":"2F","annex":"runport.html","floor":"2F","label":"MAPO","floors":[["RF"],["7TH"],["6TH"],["5TH"],["4F","LOCKER","탈의실","runport-4f"],["3F","SAUNA","사우나","runport-3f"],["2F","STUDIO"],["1F","LOBBY","로비","runport-1f"],["B1","WEIGHT","웨이트","runport-b1"],["B2","CARDIO","카디오","runport-b2"]],"wing":"mapo/wing-15c6e5ec0a.webp","page":"mapo/"},{"id":"pangyo","space":"공간","location":"판교점","locked":false,"label":"PANGYO","beta":true,"page":"pangyo.html","cover":"cards/pangyo.webp","views":[["판교점","cards/pangyo.webp","50%"]]},{"id":"dogok","space":"공간","location":"도곡점","locked":false,"label":"DOGOK","beta":true,"page":"dogok.html","cover":"cards/dogok.webp","views":[["도곡점","cards/dogok.webp","50%"]]},{"id":"gasan","space":"공간","location":"가산점","locked":false,"label":"GASAN","beta":true,"page":"gasan.html","cover":"cards/gasan.webp","entry":"B1","floors":[["B1","STUDIO","수업실"],["B2","FITNESS","피트니스 · 계획도","gasan-gym"]],"views":[["가산점","cards/gasan.webp","50%"]]},{"id":"samsung","space":"공간","location":"삼성점","locked":false,"label":"SAMSEONG","beta":true,"page":"samsung.html","cover":"cards/samsung.webp","entry":"B1","floors":[["B1","STUDIO","수업실"],["B2","FITNESS","피트니스","samsung-gym"]],"views":[["삼성점","cards/samsung.webp","50%"]]},{"id":"sangdo","space":"공간","location":"상도점","locked":false,"label":"SANGDO","beta":true,"page":"sangdo.html","cover":"cards/sangdo.webp","entry":"4F","floors":[["5F","STUDIO","수업실"],["4F","LOUNGE","라운지","sangdo-ground"],["3F","WEIGHTS","웨이트","sangdo-weights"]],"views":[["상도점","cards/sangdo.webp","50%"]]},{"id":"hapjeong","space":"공간","location":"합정점","locked":false,"label":"HAPJEONG","beta":true,"page":"hapjeong.html","cover":"cards/hapjeong.webp","views":[["합정점","cards/hapjeong.webp","50%"]]},{"id":"magok","space":"공간","location":"마곡 원그로브점","locked":false,"label":"MAGOK ONE GROVE","beta":true,"page":"magok.html","cover":"cards/magok.webp","views":[["마곡 원그로브점","cards/magok.webp","50%"]]},{"id":"gwanghwamun","space":"공간","location":"광화문점","locked":false,"label":"GWANGHWAMUN","beta":true,"page":"gwanghwamun.html","cover":"cards/gwanghwamun.webp","entry":"B1","floors":[["B1","LOBBY","메인홀"],["B2","RECOVERY","리커버리","gwanghwamun-recovery"]],"views":[["광화문점","cards/gwanghwamun.webp","50%"]]},{"id":"sindorim","space":"공간","location":"신도림점","locked":false,"label":"SINDORIM","beta":true,"page":"sindorim.html","cover":"cards/sindorim.webp","entry":"28F","floors":[["28F","STUDIO","수업실"],["27F","GYM","헬스장","sindorim-gym"]],"views":[["신도림점","cards/sindorim.webp","50%"]]},{"id":"yeoksam","space":"공간","location":"역삼GFC점","locked":false,"label":"YEOKSAM GFC","beta":true,"page":"yeoksam.html","cover":"cards/yeoksam.webp","entry":"B1","floors":[["1F","LOBBY","인포","yeoksam-1f"],["B1","STUDIO","스튜디오"]],"views":[["역삼GFC점","cards/yeoksam.webp","50%"]]}],true,true);(function warmMapo(queue,shared){
  const form=document.getElementById('qualityPicker'),done=new Set()
  const settings=()=>[form.elements.preset.value,form.elements.mode.value]
  const network=navigator.connection
@@ -708,7 +778,10 @@ createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":
    if(document.hidden||network?.saveData||/2g|3g/.test(network?.effectiveType))return
    controller=new AbortController()
    const {signal}=controller
-   timer=setTimeout(()=>{
+   timer=setTimeout(async()=>{
+     // Keep the home clip ahead of geometry, coach files and light maps.
+     await form.openingMotion
+     if(signal.aborted||document.hidden||form.hidden||launched)return
      const [quality,mode]=settings()
      const key=quality+'-'+mode
      const desktop=matchMedia('(pointer:fine)').matches
@@ -762,4 +835,4 @@ createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":
  window.addEventListener('pageshow',e=>{if(e.persisted){if(launched)location.reload();else schedule()}})
  window.addEventListener('popstate',()=>{if(launched)location.reload()})
  schedule()
-})([["player-2e8c63b6ad.js","all"],["meshrgb-86143772f2.png","all"],["meshfield-62343db3ed.png","all"],["screens-b07102d41d.mp4","all"],["white-luxury-suv-4a1b2e7ec2.glb","all"],["silver-sedan-car-2d8ddf500d.glb","all"],["block-f27e1e5a13.png","all"],["contact-fbe7b58453.png","all"],["surface-13e690279b.png","all"],["skyline-1b7d5b7562.webp","all"],["mapoink-2c40718495.webp","all"],["walllight-8aa69f86cf.png","all"],["roomfield-4f909bd957.png","all"],["kerblight-d663944d00.png","all"],["groundrgb-1cb98b36bb.png","all"],["vmdec-a012ad8e37.jpg","all"],["curb-1bc5329127.webp","all"],["elevation-9cf21dbe46.png","all"],["soffit-52e70457d8.png","all"],["yscard4-fe97b7972d.webp","all"],["yscard3-7c32399d75.webp","all"],["yscard5-9a63650ebb.webp","all"],["yscard1-7d3c90a851.webp","all"],["air-8af4174645.png","all"],["yscard2-a15e763c0c.webp","all"],["yscard0-28eaa31257.webp","all"],["streetsun-76ab454269.png","all"],["mark-64d5286709.png","all"],["art3-874eda957d.png","all"],["art1-49d311a4de.png","all"],["art4-508933a761.png","all"],["art0-1fd6753981.png","all"],["p10-6ce85a51d7.jpg","all"],["p0-f315a32d8e.jpg","all"],["p11-74d9387996.jpg","all"],["p2-f47caaa6d5.jpg","all"],["art2-d51b5d06c3.png","all"],["type-78c63a386c.png","all"],["atrium2-f299f59394.bin","high"],["studio2-7cc33e7dc3.bin","high"],["foyer2-e2482a301d.bin","high"],["coach-2b9aa3b686.glb","play"],["studio0-5a0baccda4.bin","low"],["atrium0-066367b200.bin","low"],["foyer0-4a0243d751.bin","low"],["f_idle_neutral_01-29968b6b80.glb","play"],["f_idle_look_around_01-25be2283ac.glb","play"],["f_run_neutral_01-ac2e21b83d.glb","play"],["f_walk_neutral_01-a0a7f473d2.glb","play"]],"tours-8d113fc8a0.js")</script></body></html>
+})([["player-548ac6a35d.js","all"],["meshrgb-86143772f2.png","all"],["meshfield-62343db3ed.png","all"],["screens-b07102d41d.mp4","all"],["white-luxury-suv-4a1b2e7ec2.glb","all"],["silver-sedan-car-2d8ddf500d.glb","all"],["block-f27e1e5a13.png","all"],["contact-fbe7b58453.png","all"],["surface-13e690279b.png","all"],["skyline-1b7d5b7562.webp","all"],["mapoink-2c40718495.webp","all"],["walllight-8aa69f86cf.png","all"],["roomfield-4f909bd957.png","all"],["kerblight-d663944d00.png","all"],["groundrgb-1cb98b36bb.png","all"],["vmdec-a012ad8e37.jpg","all"],["curb-1bc5329127.webp","all"],["elevation-9cf21dbe46.png","all"],["soffit-52e70457d8.png","all"],["yscard4-fe97b7972d.webp","all"],["yscard3-7c32399d75.webp","all"],["yscard5-9a63650ebb.webp","all"],["yscard1-7d3c90a851.webp","all"],["air-8af4174645.png","all"],["yscard2-a15e763c0c.webp","all"],["yscard0-28eaa31257.webp","all"],["streetsun-76ab454269.png","all"],["mark-64d5286709.png","all"],["art3-874eda957d.png","all"],["art1-49d311a4de.png","all"],["art4-508933a761.png","all"],["art0-1fd6753981.png","all"],["p10-6ce85a51d7.jpg","all"],["p0-f315a32d8e.jpg","all"],["p11-74d9387996.jpg","all"],["p2-f47caaa6d5.jpg","all"],["art2-d51b5d06c3.png","all"],["type-78c63a386c.png","all"],["atrium2-f299f59394.bin","high"],["studio2-7cc33e7dc3.bin","high"],["foyer2-e2482a301d.bin","high"],["coach-2b9aa3b686.glb","play"],["studio0-5a0baccda4.bin","low"],["atrium0-066367b200.bin","low"],["foyer0-4a0243d751.bin","low"],["f_idle_neutral_01-29968b6b80.glb","play"],["f_idle_look_around_01-25be2283ac.glb","play"],["f_run_neutral_01-ac2e21b83d.glb","play"],["f_walk_neutral_01-a0a7f473d2.glb","play"]],"tours-2a63070978.js")</script></body></html>
