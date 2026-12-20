@@ -317,21 +317,39 @@ function menuTool(control, path) {
   return control;
 }
 
+function publicPosts() {
+  const { groups, docs } = state.site;
+  return new Set(groups.flatMap(g => g.docs.filter(id => docs[id] && !docs[id].hidden)));
+}
+
 export function drawMenu() {                    // 메뉴에는 묶음만. 글은 묶음 화면에서 고르거나 찾기로 바로 가요
   const { groups, docs } = state.site, admin = isAdmin();
   const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
   const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
+  const count = n => el('span', { class: 'post-count' }, n.toLocaleString('en-US'));
+  const counts = new Map();
+  function collect(g) {
+    const ids = new Set(g.docs.filter(seen));
+    for (const child of tree.children(g)) for (const id of collect(child)) ids.add(id);
+    counts.set(g, ids.size);
+    return ids;
+  }
+  tree.children().forEach(collect);
   function branch(g) {
     const link = el('a', { href: `#/g/${g.id}` }, g.title);
     const children = tree.children(g);
-    if (!children.length) return el('li', {}, link);
+    if (!children.length) {
+      link.append(count(counts.get(g)));
+      return el('li', {}, link);
+    }
     const sub = el('ul', { hidden: true }, ...children.map(branch));
     const toggle = act('', () => {
       if (sub.hidden) opened.add(g.id); else opened.delete(g.id);
       expand(sub.hidden);
     }, {
-      class: 'branch-toggle', 'aria-label': `Subcategories of ${g.title}`, 'aria-expanded': !sub.hidden
+      class: 'branch-toggle', 'aria-label': `Subcategories of ${g.title}, ${counts.get(g)} ${counts.get(g) === 1 ? 'post' : 'posts'}`, 'aria-expanded': !sub.hidden
     });
+    toggle.append(count(counts.get(g)));
     function expand(open) {
       sub.hidden = !open;
       toggle.setAttribute('aria-expanded', open);
@@ -343,8 +361,10 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   const list = el('ul');
   const draw = () => {
     const words = fold(find.value).split(/\s+/).filter(Boolean);
+    list.classList.toggle('categories', !words.length);
     if (!words.length) {
-      list.replaceChildren(...tree.children().map(branch));
+      const all = el('a', { href: '#/all' }, 'All posts', count(publicPosts().size));
+      list.replaceChildren(el('li', { class: 'all-posts' }, all), ...tree.children().map(branch));
       return mark();
     }
     const where = new Map(), titled = [], inBody = new Map();   // 제목에 낱말이 다 있는 글이 먼저, 본문에서 찾은 글은 그다음
@@ -413,8 +433,9 @@ const groupOf = (id) => state.site.groups.find((g) => g.docs.includes(id));
 function mark() {                                // 지금 보고 있는 묶음을 굵게
   const [, kind, id] = location.hash.split('/');
   const gid = kind === 'g' ? id : kind === 'd' ? groupOf(id)?.id : null;
+  const current = kind === 'all' ? '#/all' : gid ? `#/g/${gid}` : null;
   for (const a of menu.querySelectorAll('li a')) {
-    if (gid && a.getAttribute('href') === `#/g/${gid}`) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href') === current) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   for (const sub of menu.querySelectorAll('li > ul')) {
@@ -426,6 +447,15 @@ function mark() {                                // 지금 보고 있는 묶음�
 
 export function message(msg) { main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg))); }
 const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, state.site.docs[id].title), ...(date ? [el('small', {}, date)] : [])));
+
+function showAll() {
+  const ids = sortIds(publicPosts(), 'new');
+  const rows = ids.map(id => row(id, written(state.site.docs[id])));
+  main.replaceChildren(el('section', { class: 'page' }, el('h1', {}, 'All posts'),
+    rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, 'No posts yet.')));
+  document.title = 'All posts · kiryuine';
+  scrollTo(0, 0);
+}
 
 function showHome() {
   main.replaceChildren();
@@ -550,6 +580,7 @@ export async function route() {
     if (!loaded) return message('Unable to load. Please try again.');
     if (kind === 'd') return await showDoc(id, sub, seq);
     if (kind === 'g') return showGroup(id);
+    if (kind === 'all') return showAll();
     showHome();
   } catch (e) {
     if (seq === routeSeq) message(e.userMessage || 'Unable to load. Please try again.');

@@ -51,12 +51,21 @@
   .menu li a { display: block; padding: 10px 0; font-size: 16px; line-height: 1.4; word-break: keep-all; }
   .menu li a[aria-current] { font-weight: 600; }
   .menu li a { overflow-wrap: anywhere; }
-  .menu li ul { margin-left: 4px; padding-left: 14px; border-left: 1px solid var(--line); }
+  .menu .categories a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .categories > li + li { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+  .categories .all-posts a { font-weight: 650; }
+  .menu li ul { padding-left: 18px; }
+  .menu li ul a { font-size: 15px; }
+  .post-count { flex: none; color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .branch-toggle .post-count { min-width: 2ch; text-align: right; }
+  .all-posts .post-count, [aria-current] .post-count, [aria-current] + button .post-count { font-weight: 600; color: var(--text); }
+  .menu .categories + .tools { margin-top: 16px; }
   .menu ul ul ul ul ul ul { margin-left: 0; padding-left: 3px; }
   .branch { display: flex; align-items: center; }
   .branch a { flex: 1; min-width: 0; }
-  .branch-toggle { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--dim); cursor: pointer; }
+  .branch-toggle { flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 10px; min-width: 52px; height: 44px; padding: 0; font: inherit; border: 0; background: none; color: var(--dim); cursor: pointer; }
   .branch-toggle::before, .subgroup small::after { content: ""; display: inline-block; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+  @media (prefers-reduced-motion: no-preference) { .branch-toggle::before { transition: transform .18s ease; } }
   .branch-toggle[aria-expanded=true]::before { transform: translateY(-2px) rotate(45deg); }
   .menu li a small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--dim); }
   .menu li a small.snip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }   /* 본문에서 찾은 줄: 두 줄까지 */
