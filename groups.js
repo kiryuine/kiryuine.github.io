@@ -17,7 +17,7 @@ export function groupTree(groups, include = () => true) {
     for (let a = g; a; a = parent(a)) parts.push(a);
     return parts.reverse();
   };
-  const label = (g) => path(g).map((x) => x.title.trim() || '이름 없는 묶음').join(' › ');
+  const label = (g) => path(g).map((x) => x.title.trim() || 'Untitled category').join(' › ');
   for (const g of groups) {
     if (include(g)) for (let a = g; a && !visible.has(a); a = parent(a)) visible.add(a);
   }

@@ -19,7 +19,7 @@ export function tocMoves(work, open, touch) {
     }
     const status = section.querySelector('.toc-status');
     status.classList.toggle('selecting', selected.size > 0);
-    status.querySelector('output').textContent = selected.size ? `글 ${selected.size}개 선택` : '';
+    status.querySelector('output').textContent = selected.size ? `${selected.size} selected` : '';
   }
   function clear() {
     selected.clear();
@@ -146,7 +146,7 @@ export function tocMoves(work, open, touch) {
         const title = document.createElement('span');
         title.textContent = row ? work.docs[row.dataset.doc].title : source.title;
         const count = document.createElement('small');
-        count.textContent = row ? (ids.length > 1 ? String(ids.length) : '') : `글 ${list(source).length}개`;
+        count.textContent = row ? (ids.length > 1 ? String(ids.length) : '') : `${list(source).length} ${list(source).length === 1 ? 'post' : 'posts'}`;
         ghost.append(title, count);
         ghost.style.width = origin.width + 'px';
         ghost.style.height = origin.height + 'px';

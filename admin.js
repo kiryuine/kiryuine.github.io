@@ -44,7 +44,7 @@ async function login(password) {
 
 export async function logout() {
   forget();                                     // 이 기기의 로그인 표를 지워요
-  toast('로그아웃했어요.');
+  toast('Logged out.');
   await refreshAll();
   const was = location.hash;
   location.replace('#/');
@@ -156,7 +156,7 @@ async function run(work, done) {                // 저장 동작 공통: 실패�
 
 export async function setHidden(id, hidden) {
   const title = state.site.docs[id]?.title;
-  if (await run(() => saveSite(`${hidden ? '숨김' : '보임'}: ${title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = hidden; }), hidden ? '숨겼어요. 보관함에서 다시 보이게 할 수 있어요.' : '다시 보이게 했어요.')) route();
+  if (await run(() => saveSite(`${hidden ? '숨김' : '보임'}: ${title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = hidden; }), hidden ? 'Hidden. Restore it from Archive.' : 'Post visible.')) route();
 }
 
 /* ── 이 기기 안 임시 보관 (쓰던 글) ──
@@ -213,25 +213,25 @@ const button = (label, fn, cls = 'btn') => { const b = el('button', { type: 'but
 function loginPage() {
   if (on()) return location.replace('#/');
   const pw = el('input', { type: 'password', name: 'password', autocomplete: 'current-password' });
-  const ok = el('button', { class: 'btn pri' }, '로그인');
+  const ok = el('button', { class: 'btn pri' }, 'Log in');
   const form = el('form', { class: 'form' }, el('input', { type: 'text', name: 'username', autocomplete: 'username', value: REPO.owner, hidden: true }),
-    el('label', { class: 'field' }, el('span', {}, '비밀번호'), pw), ok);
+    el('label', { class: 'field' }, el('span', {}, 'Password'), pw), ok);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!pw.value) return pw.focus();
     if (!SERVER) return toast('로그인 준비가 아직 끝나지 않았어요.');
-    ok.disabled = true; ok.textContent = '확인 중…';
+    ok.disabled = true; ok.textContent = 'Checking…';
     try {
       await login(pw.value);
-      toast('로그인했어요.');
+      toast('Logged in.');
       await refreshAll();
       location.replace('#/');
     } catch (err) {
-      toast(err.userMessage || '로그인하지 못했어요.');
+      toast(err.userMessage || 'Unable to log in.');
       pw.select();
-    } finally { ok.disabled = false; ok.textContent = '로그인'; }
+    } finally { ok.disabled = false; ok.textContent = 'Log in'; }
   });
-  page(el('h1', {}, '로그인'), el('p', { class: 'note' }, '비밀번호를 넣으면 이 기기에서 글을 쓰고 고칠 수 있어요.'), form);
+  page(el('h1', {}, 'Log in'), el('p', { class: 'note' }, 'Log in to write and edit posts.'), form);
   pw.focus();
 }
 const refreshAll = () => refresh().catch(() => {});
@@ -666,16 +666,16 @@ async function editor(id, gid, slot) {
   function chooseGroup(groups, hidden) {
     const tree = groupTree(groups);
     return new Promise((resolve) => {
-      const select = el('select', { 'aria-label': '저장할 묶음' },
-        el('option', { value: '', disabled: true }, '묶음 선택'),
+      const select = el('select', { 'aria-label': '저장할 카테고리' },
+        el('option', { value: '', disabled: true }, '카테고리 선택'),
         ...tree.order.map((g) => el('option', { value: g.id }, tree.label(g))));
       select.value = groups.some((g) => g.id === gid) ? gid : '';
       const ok = button(hidden ? '숨겨서 저장' : '올리기', () => dialog.close(select.value), 'btn pri');
       ok.disabled = !select.value;
       select.addEventListener('change', () => { ok.disabled = !select.value; });
       const cancel = () => dialog.close();
-      const dialog = el('dialog', { class: 'destination', 'aria-label': '저장할 묶음' },
-        el('label', { class: 'field' }, '저장할 묶음', select),
+      const dialog = el('dialog', { class: 'destination', 'aria-label': '저장할 카테고리' },
+        el('label', { class: 'field' }, '저장할 카테고리', select),
         el('div', { class: 'row' }, button('취소', cancel), ok));
       if (hidden) dialog.prepend(el('p', {}, '숨긴 글도 공개 저장소에는 올라가요.' +
         (warned ? '' : ' 혼자 볼 글이면 저장하지 않고 나가도 보관함의 쓰던 글에 남아요.')));
@@ -745,7 +745,7 @@ async function editor(id, gid, slot) {
     el('div', { class: 'bar1' }, el('a', { class: 'link', href: id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[hideBtn, saveBtn].filter(Boolean)),
     toolRow, ctxRow);
   const note = others ? [el('p', { class: 'meta' }, el('span', {}, `이 기기에 쓰던 글이 ${others}개 있어요.`), el('a', { href: '#/box/drafts' }, '보기'))] : [];
-  main.replaceChildren(el('div', { class: 'ed' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file)));
+  main.replaceChildren(el('div', { class: 'ed', lang: 'ko' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file)));
   document.body.classList.add('editing');
   document.title = (id ? '편집' : '글쓰기') + ' · kiryuine';
   redraw();
@@ -767,7 +767,7 @@ async function editor(id, gid, slot) {
 
 async function tocScreen() {
   const at = location.hash;
-  message('불러오는 중…');
+  message('Loading…');
   const r = await read([SITE]);
   if (location.hash !== at) return;
   const loaded = r.files[0]?.oid ?? null, work = parseSite(r.files[0]);
@@ -777,29 +777,29 @@ async function tocScreen() {
   const moves = tocMoves(work, open, touch);
   active = moves.cancel;
   function grip(id, title) {
-    return el('button', { type: 'button', class: 'grip', id, 'aria-label': title + ' 이동',
-      title: '끌어서 옮기기 · ⌥ + ↑ 또는 ↓', 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
+    return el('button', { type: 'button', class: 'grip', id, 'aria-label': 'Move ' + title,
+      title: 'Drag to move · ⌥ + ↑ or ↓', 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
   }
   const mini = (label, fn, off) => { const b = button(label, fn, 'mini'); b.disabled = !!off; return b; };
 
   async function save(bar) {
-    if (work.groups.some((g) => !g.title.trim())) return toast('묶음 이름을 적어 주세요.');
+    if (work.groups.some((g) => !g.title.trim())) return toast('Enter a category name.');
     work.groups = groupTree(work.groups).order;
     bar.closest('.toc-edit').inert = true;
-    $('.pri', bar).textContent = '저장 중…';
+    $('.pri', bar).textContent = 'Saving…';
     const ok = await run(async () => {
       const now = await read([SITE]);
-      if ((now.files[0]?.oid ?? null) !== loaded && !(await ask('다른 곳에서 목차가 바뀌었어요. 내 것으로 덮어쓸까요?', '덮어쓰기'))) throw fail('skip', '저장하지 않았어요.');
+      if ((now.files[0]?.oid ?? null) !== loaded && !(await ask('The menu has changed elsewhere. Replace it with your changes?', 'Replace', 'Cancel'))) throw fail('skip', 'Changes not saved.');
       const c = await cards(now, parseSite(now.files[0]), work);   // 목차에서 숨긴 글은 카드를 지워요
       await commit('목차 고침', [siteFile(work), ...c.adds], c.dels, now.head);
       setSite(work);
-    }, '저장했어요. 다른 사람에게는 몇 분 뒤 보여요.');
+    }, 'Saved. Changes may take a few minutes to appear.');
     if (location.hash !== at) return;
     if (ok) tocScreen(); else draw();
   }
 
   function addGroup() {
-    const g = { id: newId('g'), title: '새 묶음', docs: [] };
+    const g = { id: newId('g'), title: 'New category', docs: [] };
     work.groups.push(g);
     touch();
     const input = document.getElementById('name-' + g.id);
@@ -811,21 +811,21 @@ async function tocScreen() {
   function draw() {
     const tree = groupTree(work.groups);
     const add = button('+', addGroup, 'add-root');
-    add.title = '묶음 추가';
+    add.title = 'Add category';
     add.setAttribute('aria-label', add.title);
     const status = el('div', { class: 'toc-status' },
-      el('h1', {}, '목차'),
+      el('h1', {}, 'Menu settings'),
       el('output', { 'aria-live': 'polite' }),
-      el('button', { type: 'button', class: 'mini' }, '선택 해제'), add);
+      el('button', { type: 'button', class: 'mini' }, 'Clear selection'), add);
     const kids = [status];
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {
       const parent = tree.parent(g);
       const handle = grip('drag-group-' + g.id, g.title);
-      const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': '묶음 이름' });
+      const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': 'Category name' });
       name.addEventListener('input', () => { g.title = name.value; changes++; drawBar(); });
       name.addEventListener('change', () => {    // 이름을 고친 뒤 옮기기 목록에도 새 경로를 보여요
-        handle.setAttribute('aria-label', g.title + ' 이동');
+        handle.setAttribute('aria-label', 'Move ' + g.title);
         const titles = new Map(tree.order.map((x) => [x.id, tree.label(x)]));
         for (const o of main.querySelectorAll('.grp option')) if (titles.has(o.value)) o.textContent = titles.get(o.value);
       });
@@ -835,7 +835,7 @@ async function tocScreen() {
       const ids = moves.list(g);
       const rows = !shown ? [] : ids.map((id) => {
         const d = work.docs[id];
-        const to = el('select', { class: 'mini', 'aria-label': '다른 묶음으로 옮기기' }, el('option', { value: '' }, '옮기기'), ...options(others));
+        const to = el('select', { class: 'mini', 'aria-label': 'Move to another category' }, el('option', { value: '' }, 'Move'), ...options(others));
         to.addEventListener('change', () => {
           const t = others.find((x) => x.id === to.value);
           if (t) moves.send(id, t);
@@ -843,17 +843,17 @@ async function tocScreen() {
         return el('li', { 'data-doc': id }, grip('drag-doc-' + id, d.title),
           el('button', { type: 'button', class: 'doc-title', id: 'pick-' + id }, d.title),
           ...(others.length ? [to] : []),
-          mini('숨기기', () => { d.hidden = true; touch(); }));
+          mini('Hide', () => { d.hidden = true; touch(); }));
       });
-      const fold = mini(`글 ${ids.length}개`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
+      const fold = mini(`${ids.length} ${ids.length === 1 ? 'post' : 'posts'}`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
       fold.setAttribute('aria-expanded', shown);
       const field = el('div', { class: 'group-actions' }, name, fold);
       const group = el('div', { class: 'grp', 'data-group': g.id },
         el('div', { class: 'grow' }, handle, field,
-          mini('지우기', () => {
-            if (tree.children(g).length) return toast('하위 묶음을 먼저 옮기거나 지워 주세요.');
-            if (ids.length) return toast('글이 남아 있는 묶음은 지울 수 없어요. 글을 먼저 옮겨 주세요.');
-            if (g.docs.length && !others.length) return toast('보관함에 이 묶음의 글이 있어요. 마지막 묶음은 지울 수 없어요.');
+          mini('Delete', () => {
+            if (tree.children(g).length) return toast('Move or delete the subcategories first.');
+            if (ids.length) return toast('Move the posts before deleting this category.');
+            if (g.docs.length && !others.length) return toast('The last category still contains archived posts.');
             (parent || others[0])?.docs.push(...g.docs);
             work.groups.splice(work.groups.indexOf(g), 1);
             touch();
@@ -874,7 +874,7 @@ async function tocScreen() {
   function drawBar() {
     const bar = $('.savebar', main);
     bar.hidden = !changes;
-    bar.replaceChildren(button('취소', () => tocScreen()), button('저장', () => save(bar), 'btn pri'));
+    bar.replaceChildren(button('Cancel', () => tocScreen()), button('Save', () => save(bar), 'btn pri'));
   }
   draw();
 }
@@ -889,9 +889,9 @@ async function box(focus) {
   const once = (fn) => async (e) => { const b = e.currentTarget; b.disabled = true; try { await fn(); } finally { b.disabled = false; } };   // 저장하는 동안 두 번 누르지 않게
   const ids = Object.keys(docs).filter((id) => docs[id].hidden).sort((a, b) => docs[a].title.localeCompare(docs[b].title, 'ko', { numeric: true }));
   const rows = ids.map((id) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title),
-    button('보이기', once(async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), '다시 보이게 했어요.')) box(); }), 'mini'),
-    button('지우기', once(async () => {
-      if (!(await ask(`'${docs[id].title}' 글을 지울까요? 사이트에서는 사라지지만, 공개 저장소의 저장 기록에는 남아요.`, '지우기'))) return;
+    button('Show', once(async () => { if (await run(() => saveSite(`보임: ${docs[id].title}`, id, (s) => { if (s.docs[id]) s.docs[id].hidden = false; }), 'Post visible.')) box(); }), 'mini'),
+    button('Delete', once(async () => {
+      if (!(await ask(`'${docs[id].title}' 글을 지울까요? 사이트에서는 사라지지만, 공개 저장소의 저장 기록에는 남아요.`, 'Delete', 'Cancel'))) return;
       const ok = await run(async () => {
         const r = await read([SITE, docPath(id), cardPath(id)]);
         const before = parseSite(r.files[0]), site = structuredClone(before);
@@ -901,22 +901,22 @@ async function box(focus) {
         await commit(`글 삭제: ${docs[id].title}`, [siteFile(site), ...c.adds], [...(r.files[1] ? [docPath(id)] : []), ...c.dels], r.head);
         await drafts.del(id);
         setSite(site);
-      }, '지웠어요.');
+      }, 'Deleted.');
       if (ok) box();
     }), 'mini')));
-  const drafted = mine.map(([k, d]) => el('li', {}, el('a', { href: `#/new/${d.gid || ''}/${k}` }, d.title || '제목 없음', el('small', {}, when(d.t))),
-    el('a', { class: 'mini', href: `#/new/${d.gid || ''}/${k}` }, '이어 쓰기'),
-    button('버리기', async () => {
-      if (!(await ask(`${d.title ? `'${d.title}' 글을` : '제목 없는 글을'} 버릴까요? 저장소에 없는 글이라 되살릴 수 없어요.`, '버리기'))) return;
+  const drafted = mine.map(([k, d]) => el('li', {}, el('a', { href: `#/new/${d.gid || ''}/${k}` }, d.title || 'Untitled', el('small', {}, when(d.t))),
+    el('a', { class: 'mini', href: `#/new/${d.gid || ''}/${k}` }, 'Resume'),
+    button('Discard', async () => {
+      if (!(await ask(`${d.title ? `'${d.title}' 글을` : '제목 없는 글을'} 버릴까요? 저장소에 없는 글이라 되살릴 수 없어요.`, 'Discard'))) return;
       await drafts.del(k);                       // 이 칸만 지워요
-      toast('버렸어요.');
+      toast('Draft discarded.');
       box();
     }, 'mini')));
-  const head = drafted.length ? el('h2', {}, '쓰던 글') : null;   // 두 갈래일 때만 제목을 달아요
-  page(el('h1', {}, '보관함'), ...(head ? [el('h2', {}, '숨긴 글')] : []),
-    el('p', { class: 'note' }, '숨긴 글은 여기에만 보여요.', el('br'), '저장소가 공개라서, GitHub에서는 숨긴 글도 누구나 볼 수 있어요.'),
-    rows.length ? el('ul', { class: 'rows' }, ...rows) : el('p', { class: 'note' }, '숨긴 글이 없어요.'),
-    ...(head ? [head, el('p', { class: 'note' }, '아직 올리지 않은 글이에요. 이 브라우저에만 있어서, 브라우저 데이터를 지우면 사라져요.'), el('ul', { class: 'rows' }, ...drafted)] : []));
+  const head = drafted.length ? el('h2', {}, 'Drafts') : null;   // 두 갈래일 때만 제목을 달아요
+  page(el('h1', {}, 'Archive'), ...(head ? [el('h2', {}, 'Hidden posts')] : []),
+    el('p', { class: 'note' }, 'Only you see these posts here.', el('br'), 'They are still public on GitHub.'),
+    rows.length ? el('ul', { class: 'rows' }, ...rows) : el('p', { class: 'note' }, 'No hidden posts.'),
+    ...(head ? [head, el('p', { class: 'note' }, 'Drafts are stored in this browser only. Clearing browser data will delete them.'), el('ul', { class: 'rows' }, ...drafted)] : []));
   if (focus === 'drafts') head?.scrollIntoView();   // 글쓰기의 '보기'로 왔을 때
 }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="format-detection" content="telephone=no, email=no, address=no">
@@ -67,7 +67,7 @@
   .menu .tools a, .menu .tools button { position: relative; padding: 10px 0; }
   .menu .tools a::after, .menu .tools button::after { content: ""; position: absolute; inset: -2px -9px; }   /* 누르는 자리 40px 넘게. 옆 단추와는 겹치지 않아요 */
   .menu .tools button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--dim); cursor: pointer; }
-  .menu .admin-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+  .menu .admin-tools { display: grid; grid-template-columns: 1fr 1.24fr 1fr 1fr; gap: 0; }
   .menu .admin-tools > :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0; font-size: 12px; line-height: 1.4; }
   .menu .admin-tools > :is(a, button)::after { content: none; }
   .menu .admin-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -180,10 +180,10 @@
   }
 </style>
 <header>
-  <a class="home" href="#/" aria-label="처음으로"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg></a>
-  <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><span class="bars"></span></button>
+  <a class="home" href="#/" aria-label="Home"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg></a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="bars"></span></button>
 </header>
-<nav class="menu" id="menu" aria-label="메뉴"></nav>
+<nav class="menu" id="menu" aria-label="Menu"></nav>
 <div class="backdrop"></div>
 <main></main>
 <footer><div id="visits" hidden><span>TODAY <b></b></span><span>TOTAL <b></b></span></div>dan@butfitseoul.com</footer>

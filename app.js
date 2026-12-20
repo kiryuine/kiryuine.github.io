@@ -197,7 +197,7 @@ export function outline(body, base) {            // base 가 있으면 주소도
     if (h.tagName === 'H2' || !top.lastElementChild) { top.append(li); sub = null; }
     else { if (!sub) { sub = el('ol'); top.lastElementChild.append(sub); } sub.append(li); }
   }
-  return el('nav', { class: 'toc', 'aria-label': '목차' }, el('p', {}, '목차'), top);
+  return el('nav', { class: 'toc', 'aria-label': 'Contents' }, el('p', {}, 'Contents'), top);
 }
 
 /* ── 알림: 토스트 하나, 막는 팝업 하나 ── */
@@ -259,7 +259,7 @@ const expandMenu = new WeakMap();
 const setOpen = (open) => {
   root.classList.toggle('menu-open', open);
   btn.setAttribute('aria-expanded', open);
-  btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   rest.forEach((n) => { n.inert = open; });
   if (!open && menu.contains(document.activeElement)) btn.focus();
   if (!open) clearFind();
@@ -281,7 +281,7 @@ document.addEventListener('keydown', (e) => {
 const fold = (s) => s.normalize('NFC').toLowerCase();
 const pair = (s) => { s = String(s).normalize('NFC'); return [s, s.toLowerCase()]; };   // [보여 줄 글자, 견줄 글자]
 const bodies = new Map(), tried = new Set();     // 한 번 받아 본 글은 다시 받지 않아요
-let findAgain = () => {}, fetching = 0;         // fetching: 본문을 받는 중이면 1 이상. 그동안은 '없어요' 대신 '찾는 중…'
+let findAgain = () => {}, fetching = 0;         // fetching: 본문을 받는 중이면 1 이상. 그동안은 '없어요' 대신 'Searching…'
 export function setBody(id, s) { tried.add(id); bodies.set(id, pair(s)); }   // 이 탭에서 저장 · 되돌린 본문: 배포되기 전에도 바로 찾아져요
 async function loadBodies() {                    // 묶음에 있고 숨기지 않은 글만. 프레젠테이션은 본문 파일이 없어요
   const { groups, docs } = state.site;
@@ -330,7 +330,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
       if (sub.hidden) opened.add(g.id); else opened.delete(g.id);
       expand(sub.hidden);
     }, {
-      class: 'branch-toggle', 'aria-label': `${g.title} 하위 묶음`, 'aria-expanded': !sub.hidden
+      class: 'branch-toggle', 'aria-label': `Subcategories of ${g.title}`, 'aria-expanded': !sub.hidden
     });
     function expand(open) {
       sub.hidden = !open;
@@ -339,7 +339,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
     expandMenu.set(sub, (current) => expand(current || opened.has(g.id)));
     return el('li', {}, el('div', { class: 'branch' }, link, toggle), sub);
   }
-  const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: '글 찾기', 'aria-label': '글 찾기' });
+  const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: 'Search posts', 'aria-label': 'Search posts' });
   const list = el('ul');
   const draw = () => {
     const words = fold(find.value).split(/\s+/).filter(Boolean);
@@ -357,11 +357,11 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
     const ids = [...sortIds(titled), ...sortIds([...inBody.keys()])];
     list.replaceChildren(...ids.slice(0, MAX_HITS).map((id, i) => el('li', {}, el('a', { href: hrefOf(id) }, docs[id].title,
       i < titled.length ? el('small', {}, where.get(id)) : snip(bodies.get(id), inBody.get(id))))));
-    if (!ids.length) list.append(el('li', { class: 'none' }, fetching ? '찾는 중…' : '찾는 글이 없어요.'));
-    else if (ids.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${ids.length - MAX_HITS}개 더 있어요. 조금 더 적어 주세요.`));
+    if (!ids.length) list.append(el('li', { class: 'none' }, fetching ? 'Searching…' : 'No posts found.'));
+    else if (ids.length > MAX_HITS) list.append(el('li', { class: 'none' }, `${ids.length - MAX_HITS} more. Refine your search.`));
   };
   find.addEventListener('focus', loadBodies, { once: true });   // 글자를 치기 전에 미리 받아 둬요
-  find.addEventListener('input', () => { loadBodies(); draw(); });   // 받기를 먼저 시작해야 draw가 '찾는 중…'을 알아요
+  find.addEventListener('input', () => { loadBodies(); draw(); });   // 받기를 먼저 시작해야 draw가 'Searching…'을 알아요
   find.addEventListener('keydown', (e) => {      // Enter: 맨 위 글로. 한글을 조합하는 중이면 기다려요
     if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
     const a = find.value.trim() && list.querySelector('a');
@@ -371,12 +371,12 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   findAgain = () => { if (find.value.trim()) draw(); };
   const tools = el('div', { class: admin ? 'tools admin-tools' : 'tools' });
   if (admin) tools.append(
-    menuTool(el('a', { href: '#/new/' }, '글쓰기'), 'M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8 M10 14l.7-3.3 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8Z'),
-    menuTool(el('a', { href: '#/toc' }, '목차'), 'M4 5.5h.6M4 12h.6M4 18.5h.6M9 5.5h11M9 12h11M9 18.5h11'),
-    menuTool(el('a', { href: '#/box' }, '보관함'), 'M3 4h18v4H3z M4.5 8v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8 M10 12h4'),
-    menuTool(act('로그아웃', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
+    menuTool(el('a', { href: '#/new/' }, 'Write'), 'M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8 M10 14l.7-3.3 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8Z'),
+    menuTool(el('a', { href: '#/toc' }, 'Edit menu'), 'M4 5.5h.6M4 12h.6M4 18.5h.6M9 5.5h11M9 12h11M9 18.5h11'),
+    menuTool(el('a', { href: '#/box' }, 'Archive'), 'M3 4h18v4H3z M4.5 8v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8 M10 12h4'),
+    menuTool(act('Log out', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
   );
-  else tools.append(el('a', { href: '#/login' }, '로그인'));
+  else tools.append(el('a', { href: '#/login' }, 'Log in'));
   menu.replaceChildren(find, list, tools);
   draw();
 }
@@ -436,7 +436,7 @@ function showHome() {
 function crumbs(path) {
   if (!path.length) return [];
   const links = path.map((g) => el('a', { class: 'crumb', href: `#/g/${g.id}` }, g.title));
-  return [el('nav', { class: 'crumbs', 'aria-label': '상위 묶음' }, ...links)];
+  return [el('nav', { class: 'crumbs', 'aria-label': 'Parent categories' }, ...links)];
 }
 
 function showGroup(gid) {
@@ -444,16 +444,16 @@ function showGroup(gid) {
   const seen = (id) => docs[id] && !docs[id].hidden;
   const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
   const g = tree.order.find((x) => x.id === gid);
-  if (!g) return message('없는 묶음이에요.');
+  if (!g) return message('Category not found.');
   const ids = groupIds(g), children = tree.children(g);
   const count = [];
-  if (children.length) count.push(`하위 묶음 ${children.length}개`);
-  if (ids.length || !children.length) count.push(`글 ${ids.length}개`);
+  if (children.length) count.push(`${children.length} ${children.length === 1 ? 'subcategory' : 'subcategories'}`);
+  if (ids.length || !children.length) count.push(`${ids.length} ${ids.length === 1 ? 'post' : 'posts'}`);
   const meta = el('p', { class: 'meta' }, el('span', {}, count.join(' · ')));
   if (ids.length > 1) {
     const order = el('span', { class: 'order' });
-    const key = sortKey(g), choices = [['가나다순', 'name'], ['최신순', 'new']];
-    if (g.manualOrder) choices.unshift(['목차순', 'toc']);
+    const key = sortKey(g), choices = [['A–Z', 'name'], ['Newest', 'new']];
+    if (g.manualOrder) choices.unshift(['Menu order', 'toc']);
     for (const [label, v] of choices) {
       const b = el('button', { type: 'button', 'aria-pressed': String(orders[key] === v) }, label);
       b.addEventListener('click', () => { if (orders[key] !== v) { setOrder(key, v); showGroup(gid); $('.order [aria-pressed="true"]')?.focus(); } });   // 다시 그려도 누른 단추에 머물러요 (키보드)
@@ -461,11 +461,11 @@ function showGroup(gid) {
     }
     meta.append(order);
   }
-  if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, '글쓰기'));
+  if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, 'Write'));
   const rows = children.map((child) => el('li', {}, el('a', { class: 'subgroup', href: `#/g/${child.id}` },
-    el('span', {}, child.title), el('small', {}, '하위 묶음'))));
+    el('span', {}, child.title), el('small', {}, 'Subcategory'))));
   rows.push(...ids.map((id) => row(id, written(docs[id]))));
-  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, '아직 글이 없어요.')));
+  main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, 'No posts yet.')));
   document.title = `${g.title} · kiryuine`;
   scrollTo(0, 0);
 }
@@ -477,20 +477,20 @@ const cardOf = (id) => {                         // 카드(d/<id>/)가 있는 �
   return d && !d.hidden && !d.link && groups.some((g) => g.docs.includes(id)) ? `${location.origin}/d/${id}/` : null;
 };
 async function copy(url, done) {
-  try { await navigator.clipboard.writeText(url); toast(done); } catch { toast('주소창의 주소를 복사해 주세요.'); }
+  try { await navigator.clipboard.writeText(url); toast(done); } catch { toast('Copy the URL from the address bar.'); }
 }
 async function share(title, url) {              // 공유 창이 있으면 공유 창, 없으면 링크 복사
   if (navigator.share) {
     try { return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; }   // 닫은 건 그대로 둬요
   }
-  copy(url, '링크를 복사했어요.');
+  copy(url, 'Link copied.');
 }
 
 function headLinks(body, id) {                   // 제목 끝 # 단추: 누르면 그 제목 주소를 복사해요. 손가락 · 마우스용이라 Tab · 화면 읽기에서는 빠져요 (목차 링크가 주소를 바꿔 줘요)
   const c = cardOf(id);
   for (const h of body.querySelectorAll(':scope > h2, :scope > h3')) {
     const hash = `#/d/${id}/${h.id}`;
-    h.append(act('#', () => { history.replaceState(null, '', hash); copy(c ? `${c}#${h.id}` : urlOf(hash), '이 제목의 링크를 복사했어요.'); }, { class: 'hl', tabIndex: -1, 'aria-hidden': 'true' }));
+    h.append(act('#', () => { history.replaceState(null, '', hash); copy(c ? `${c}#${h.id}` : urlOf(hash), 'Section link copied.'); }, { class: 'hl', tabIndex: -1, 'aria-hidden': 'true' }));
   }
 }
 
@@ -500,32 +500,32 @@ function prevNext(id) {                          // 같은 묶음의 앞뒤 글:
   const i = ids.indexOf(id);
   if (i < 0 || ids.length < 2) return null;
   const side = (x, label, cls) => x && el('a', { class: cls, href: hrefOf(x) }, el('small', {}, label), el('span', {}, docs[x].title));
-  return el('nav', { class: 'pn', 'aria-label': '이전 글과 다음 글' }, ...[side(ids[i - 1], '이전 글', 'prev'), side(ids[i + 1], '다음 글', 'next')].filter(Boolean));
+  return el('nav', { class: 'pn', 'aria-label': 'Post navigation' }, ...[side(ids[i - 1], 'Previous', 'prev'), side(ids[i + 1], 'Next', 'next')].filter(Boolean));
 }
 
 async function showDoc(id, anchor, seq) {
   const d = ID.test(id) && state.site.docs[id];
-  if (!d || (d.hidden && !isAdmin())) return message('없는 글이에요.');
+  if (!d || (d.hidden && !isAdmin())) return message('Post not found.');
   if (hrefOf(id) !== `#/d/${id}`) return location.replace(hrefOf(id));
   const html = await getDoc(id);
   if (seq !== routeSeq) return;                  // 늦게 온 답이 다른 화면을 덮지 않게
-  const body = el('div', { class: 'body' });
+  const body = el('div', { class: 'body', lang: 'ko' });
   body.append(clean(html));
   state.admin?.patchImages(body);
-  const meta = el('p', { class: 'meta' }, el('span', {}, `작성 ${written(d)}${d.hidden ? ' · 숨김' : ''}`));
-  if (!d.hidden) meta.append(act('공유', () => share(d.title, cardOf(id) || urlOf(`#/d/${id}`))));
+  const meta = el('p', { class: 'meta' }, el('span', {}, `Published ${written(d)}${d.hidden ? ' · Hidden' : ''}`));
+  if (!d.hidden) meta.append(act('Share', () => share(d.title, cardOf(id) || urlOf(`#/d/${id}`))));
   if (isAdmin()) {
-    const hide = el('button', { type: 'button' }, d.hidden ? '보이기' : '숨기기');
+    const hide = el('button', { type: 'button' }, d.hidden ? 'Show' : 'Hide');
     hide.addEventListener('click', async () => { hide.disabled = true; await state.admin.setHidden(id, !d.hidden); hide.disabled = false; });   // 저장하는 동안 두 번 누르지 않게
-    meta.append(el('a', { href: `#/e/${id}` }, '편집'), ...(d.link ? [] : [el('a', { href: `#/h/${id}` }, '지난 판')]), hide);   // 지난 판: 본문이 있는 글만
+    meta.append(el('a', { href: `#/e/${id}` }, 'Edit'), ...(d.link ? [] : [el('a', { href: `#/h/${id}` }, 'History')]), hide);   // 지난 판: 본문이 있는 글만
   }
   const g = groupOf(id);
-  const trail = d.hidden ? [el('a', { class: 'crumb', href: '#/box' }, '보관함')] : crumbs(groupTree(state.site.groups).path(g));
+  const trail = d.hidden ? [el('a', { class: 'crumb', href: '#/box' }, 'Archive')] : crumbs(groupTree(state.site.groups).path(g));
   const page = el('article', { class: 'page' }, ...trail, el('h1', {}, d.title), meta);
   const toc = outline(body, `#/d/${id}`);
   if (toc) page.append(toc);
   headLinks(body, id);                           // 목차를 만든 뒤에 붙여야 목차 글자에 #이 섞이지 않아요
-  page.append(body.childNodes.length ? body : el('p', { class: 'note' }, '아직 내용이 없어요.'));
+  page.append(body.childNodes.length ? body : el('p', { class: 'note' }, 'No content yet.'));
   const pn = prevNext(id);
   if (pn) page.append(pn);
   main.replaceChildren(page);
@@ -547,12 +547,12 @@ export async function route() {
     if (ADMIN.has(kind)) { const a = await loadAdmin(); if (seq === routeSeq) await a.show(kind, id, sub); return; }
     await state.admin?.leave();
     if (seq !== routeSeq) return;
-    if (!loaded) return message('불러오지 못했어요. 잠시 뒤 다시 해 주세요.');
+    if (!loaded) return message('Unable to load. Please try again.');
     if (kind === 'd') return await showDoc(id, sub, seq);
     if (kind === 'g') return showGroup(id);
     showHome();
   } catch (e) {
-    if (seq === routeSeq) message(e.userMessage || '불러오지 못했어요. 잠시 뒤 다시 해 주세요.');
+    if (seq === routeSeq) message(e.userMessage || 'Unable to load. Please try again.');
   }
 }
 
