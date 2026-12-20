@@ -1,18 +1,19 @@
 {
  "groups": [
   {
-   "id": "gmxkoocb3",
-   "title": "Presentation",
-   "docs": [
-    "sop"
-   ]
-  },
-  {
    "id": "g1",
    "title": "Teambutfit",
    "docs": [
     "dmxvbauak"
    ]
+  },
+  {
+   "id": "gmxkoocb3",
+   "title": "Presentation",
+   "docs": [
+    "sop"
+   ],
+   "parent": "g1"
   },
   {
    "id": "gmxusvh9h",
@@ -27,12 +28,14 @@
     "vm",
     "voc"
    ],
-   "manualOrder": true
+   "manualOrder": true,
+   "parent": "g1"
   },
   {
    "id": "gmxvar70h",
    "title": "Discarded",
-   "docs": []
+   "docs": [],
+   "parent": "g1"
   }
  ],
  "docs": {
