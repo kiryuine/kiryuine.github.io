@@ -18,8 +18,6 @@
 </head>
 <body data-mode="coach">
 <div id="boot" class="choosing">
-  <canvas id="ropeLoader" width="160" height="72" aria-hidden="true"></canvas>
-  <div class="openingTitle">Project YouGo</div>
   <form id="qualityPicker" aria-label="Project You Go 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
   <a href="../" class="homeReturn">‹&nbsp; 지점 목록</a><div class="launch">
@@ -260,94 +258,6 @@
   <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
   <div id="bootLine"><span id="bootStep">마포점 2F</span><span id="percent">0%</span></div>
 </div>
-<script>// Small monochrome side-view sprite. The gym's renderer is still loading.
-function ropeLoop(canvas,listen){
- const c=canvas.getContext('2d'),{round,sin,PI,min,max}=Math
- c.fillStyle='#fff'
- const mix=(a,b,t)=>a+(b-a)*t
- const ease=x=>{const a=min(1,max(0,x));return a*a*(3-2*a)}
- function pixel(x,y,w=1,h=1){c.fillRect(round(x),round(y),w,h)}
- function stroke(x,y,a,b,w=1){
-   const n=max(1,Math.ceil(max(Math.abs(a-x),Math.abs(b-y))))
-   for(let i=0;i<=n;i++)pixel(mix(x,a,i/n)-(w>>1),mix(y,b,i/n)-(w>>1),w,w)
- }
- // Poses explicitly specify the elbow and wrist relative to the shoulder.
- const poses=[
-   [7,8,18,4],[8,6,18,-1],[9,4,17,-5],[9,3,16,-7],
-   [9,4,17,-6],[8,6,18,-2],[6,8,17,4],[5,9,15,10],
-   [4,10,12,15],[4,10,10,17],[5,10,12,15],[6,9,15,10]]
- const head=[[2,5],[1,7],[0,9],[0,10],[0,10],[0,10],[1,8],[2,6],[4,3]]
- let cycle=.22,progress=0,speed=.95,finish=null,last=0
- function draw(now){
-   const dt=min(.07,(now-last)/1000);last=now
-   const t=finish===null?-1:(now-finish)/1000
-   speed+=(.94+.88*progress-speed)*dt*4
-   cycle=(cycle+dt*speed*(1-ease(t/.48)))%1
-   const frame=round(cycle*12)%12,rest=ease(t/.44)
-   const pant=round(1.2*sin(t*16)*ease((t-.35)/.15))
-   const bob=round((1-rest)*[1,0,-1,-2,-1,0][frame%6])
-   c.clearRect(0,0,160,72)
-   const x=21-round(3*rest),y=39+bob+round(3*rest)
-   const sx=x+9+round(6*rest),sy=y-17+round(6*rest)+pant
-   // Feet stay planted as the hips absorb each downstroke.
-   for(const far of [true,false]){
-     const kx=x+(far?17:7),ky=far?46:50,foot=far?37:9
-     stroke(x,y,kx,ky,4);stroke(x,y,mix(x,kx,.65),mix(y,ky,.65),5)
-     stroke(kx,ky,foot,63,3)
-     stroke(kx,ky,mix(kx,foot,.48),mix(ky,63,.48),4)
-     pixel(foot-2,63,6,3);pixel(foot+3,64,4,2)
-   }
-   stroke(x,y,sx,sy,6);stroke(x,y-1,x+2,y-5,7)
-   stroke(sx,sy,mix(sx,x,.35),mix(sy,y,.35),8)
-   stroke(sx,sy,sx+3,sy-6,3)
-   head.forEach(([start,w],i)=>pixel(sx+start+round(rest*2),sy-13+i,w))
-   for(const side of [0,1]){
-     const [ex,ey,hx,hy]=poses[(frame+6*side)%12]
-     const ax=sx+side*2,ay=sy+side
-     const elbowX=round(ax+mix(ex,2,rest)),elbowY=round(ay+mix(ey,11,rest))
-     const handX=round(ax+mix(hx,6+side*2,rest)),handY=round(ay+mix(hy,21,rest))
-     stroke(ax,ay,elbowX,elbowY,3);stroke(elbowX,elbowY,handX,handY,3)
-     pixel(handX-1,handY-2,4,5)
-     let py=handY+1
-     const start=handX+2
-     for(let j=start+1;j<=155;j++){
-       const u=(j-start)/(155-start),tail=1-u
-       const wave=sin(2*PI*(cycle-1.78*u)+side*PI)
-       const height=(34*tail*tail+10*sin(PI*u)+12*wave*tail)*(1-ease((t-.44*u)/.43))
-       const next=round(mix(handY+1,65-max(0,height),ease(u/.13)))
-       stroke(j-1,py,j,next);py=next
-     }
-   }
-   if(t<1.55)requestAnimationFrame(draw)
- }
- listen(value=>{progress=value/100;if(value===100&&finish===null)finish=performance.now()})
- requestAnimationFrame(draw)
-}
-(()=>{
- const boot=document.getElementById('boot'),meter=document.getElementById('meter'),canvas=document.getElementById('ropeLoader')
- let worker,send
- const observer=new MutationObserver(()=>{
-   if(boot.classList.contains('choosing'))return
-   if(boot.classList.contains('done')||!boot.isConnected){
-     worker?.terminate();observer.disconnect();return
-   }
-   if(!send){
-     if(canvas.transferControlToOffscreen&&typeof Worker!=='undefined'){
-       const url=URL.createObjectURL(new Blob(['onmessage=e=>('+ropeLoop.toString()+')(e.data,cb=>onmessage=msg=>cb(msg.data))'],{type:'text/javascript'}))
-       try{
-         worker=new Worker(url)
-         const off=canvas.transferControlToOffscreen()
-         worker.postMessage(off,[off]);send=n=>worker.postMessage(n)
-       }finally{URL.revokeObjectURL(url)}
-     }else ropeLoop(canvas,cb=>{send=cb})
-   }
-   send(Number(meter.getAttribute('aria-valuenow')))
- })
- observer.observe(boot,{attributes:true,attributeFilter:['class']})
- observer.observe(boot.parentNode,{childList:true})
- observer.observe(meter,{attributes:true,attributeFilter:['aria-valuenow']})
-})()
-</script>
 <div id="game" inert>
 <main id="stage">
   <canvas id="view" tabindex="0" aria-label="마포점 2층 입체 공간, 드래그로 시점 회전"></canvas>
@@ -515,8 +425,6 @@ body.dragOnly[data-mode=coach] #view:not(:active){cursor:grab}
 #speaker[aria-pressed=false]{color:#b7c3bd}
 #boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
 #boot.done{opacity:0;pointer-events:none}
-#ropeLoader{image-rendering:pixelated;width:min(82vw,320px,82svh);height:auto;display:block}
-.openingTitle{position:absolute;bottom:max(6svh,20px);font:500 14px system-ui,sans-serif;letter-spacing:.025em;color:#bfc3c5}
 #caption:not([hidden]){position:fixed;z-index:4;bottom:max(6vh,24px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(36em,65vw);display:flex;align-items:baseline;gap:.76em;pointer-events:none;font:400 clamp(16px,1.44vw,26px)/1.45 TB,system-ui;letter-spacing:-.025em;text-shadow:0 1px 2px #000,0 0 3px #000b,0 2px 7px #0009;word-break:keep-all;text-wrap:balance}
 #caption b{font-weight:400;color:#8bf2b3;font-size:.88em;letter-spacing:.015em}
 @media(max-width:680px){#caption:not([hidden]){bottom:122px;max-width:94vw;font-size:15px}}
@@ -537,7 +445,7 @@ dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-heig
 .hubBack:hover{text-decoration:underline}
 #cancelLoad{position:absolute;top:18px;left:4vw;color:#e0eeeb}
 #meter,#bootStep{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#bootLine{margin-top:min(4vh,32px);color:white;font:500 15px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#bootLine{color:white;font:500 15px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 #percent button{background:#fff;color:black;padding:8px 16px;border-radius:8px}
 #boot.failed #bootStep{position:static;width:auto;height:auto;display:block;clip-path:none;margin-bottom:10px}
 #boot.failed #bootLine{text-align:center}
