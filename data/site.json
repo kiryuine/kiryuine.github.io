@@ -1,11 +1,17 @@
 {
  "groups": [
   {
+   "id": "gmxvtxlgf",
+   "title": "버핏서울",
+   "docs": []
+  },
+  {
    "id": "g1",
    "title": "팀버핏",
    "docs": [
     "dmxvbauak"
-   ]
+   ],
+   "parent": "gmxvtxlgf"
   },
   {
    "id": "gmxkoocb3",
@@ -17,7 +23,7 @@
   },
   {
    "id": "gmxusvh9h",
-   "title": "팀버핏 SOP",
+   "title": "SOP",
    "docs": [
     "equipment",
     "supplies",
@@ -36,11 +42,6 @@
    "title": "폐기",
    "docs": [],
    "parent": "g1"
-  },
-  {
-   "id": "gmxvtxlgf",
-   "title": "버핏서울",
-   "docs": []
   }
  ],
  "docs": {
