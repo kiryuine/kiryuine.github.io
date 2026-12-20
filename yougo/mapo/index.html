@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Project You Go · MAPO 2F · STUDIO</title>
+<title>Project YouGo · MAPO 2F · STUDIO</title>
  <link rel="canonical" href="https://kiryuine.github.io/yougo/mapo/">
  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
  <meta name="description" content="마포점 2층 스튜디오에서 휴고와 함께 운동해 보세요.">
  <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
- <meta property="og:title" content="Project You Go · MAPO 2F · STUDIO"><meta property="og:url" content="https://kiryuine.github.io/yougo/mapo/">
+ <meta property="og:title" content="Project YouGo · MAPO 2F · STUDIO"><meta property="og:url" content="https://kiryuine.github.io/yougo/mapo/">
  <meta property="og:description" content="마포점 2층 스튜디오에서 휴고와 함께 운동해 보세요.">
  <meta property="og:image" content="https://kiryuine.github.io/yougo/mapo/hello.jpg">
  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -18,9 +18,8 @@
 </head>
 <body data-mode="coach">
 <div id="boot" class="choosing">
-  <div class="openingScene" aria-hidden="true"></div>
-  <div id="spinner" role="img" aria-label="Project You Go 불러오는 중"><div id="wing"><img alt="" src="wing-15c6e5ec0a.webp" draggable="false"></div></div>
-  <div class="openingTitle"><span>Project You Go</span><b>MAPO</b><span>2F</span></div>
+  <canvas id="ropeLoader" width="960" height="432" aria-hidden="true"></canvas>
+  <div class="openingTitle">Project YouGo</div>
   <form id="qualityPicker" aria-label="Project You Go 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
   <a href="../" class="homeReturn">‹&nbsp; 지점 목록</a><div class="launch">
@@ -261,6 +260,146 @@
   <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
   <div id="bootLine"><span id="bootStep">마포점 2F</span><span id="percent">0%</span></div>
 </div>
+<script>// Draw independently of the WebGL scene, including while its shaders compile.
+function ropeLoop(canvas,listen){
+ const ctx=canvas.getContext('2d'),{sin,cos,PI,min,max,sqrt,hypot}=Math
+ const dots=new Array(160*72)
+ const clamp=x=>max(0,min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
+ const mix=(x,y,t)=>x+(y-x)*t
+ function hinge(a,b,r,l,side){
+   const x=b[0]-a[0],y=b[1]-a[1],d=hypot(x,y),u=(r*r-l*l+d*d)/(2*d),v=side*sqrt(max(0,r*r-u*u))
+   return [a[0]+(x*u-y*v)/d,a[1]+(y*u+x*v)/d]
+ }
+ const palette={W:'#fbffff',S:'#c9d4da',G:'#82919d',D:'#44505b',B:'#141b22',K:'#000',M:'#66ffe0',T:'#20786d'}
+ const round=Math.round
+ function block(x,y,w,h,c){
+   x=round(x);y=round(y)
+   for(let row=y;row<y+h;row++)for(let col=x;col<x+w;col++)dots[row*160+col]=c
+ }
+ // Each lit position is a discrete LED with a black gap around it.
+ function display(){
+   ctx.clearRect(0,0,canvas.width,canvas.height)
+   for(let i=0;i<dots.length;i++){
+     const c=dots[i]
+     if(!c||c==='K'||c==='B')continue
+     ctx.fillStyle=palette[c]
+     ctx.beginPath()
+     ctx.arc((i%160)*6+2,Math.floor(i/160)*6+2,2.22,0,PI*2)
+     ctx.fill()
+   }
+ }
+ function sprite(x,y,rows,back=false,tilt=0){
+   rows.forEach((row,j)=>{
+     for(let i=0;i<row.length;i++){
+       const c=row[i]
+       if(c!=='.')block(x+i,y+j+round((i-10)*tilt),1,1,back?({W:'G',S:'D',G:'B'}[c]||c):c)
+     }
+   })
+ }
+ const helmet=[
+ '......SSWWWWWWSS......',
+ '....SSWWWWWWWWWWSS....',
+ '...SWWWWWWWWWWWWWWG...',
+ '..SWWWWWWWWWWWWWWWWG..',
+ '.SWWWWWWWWWWWWWWWWWWS.',
+ '.SGGGSSSSSSSSSSSSSSSG.',
+ 'GBBBBBBBBBBBBBBBBBBBBG.',
+ 'GGBGGGBBBDDDDDBBBBBBBG.',
+ 'GBGWWWGBBBBBBBBBBBBBBD.',
+ 'DBGWBWGBBBBBBTTTTTTTBD.',
+ 'DBGWWWGBBBBBTMMMMMMTBD.',
+ 'DGBGGGBBBBBBTMMMMMMTBD.',
+ '.GGBBBGBBBBBBTTTTTTBBD.',
+ '..GGSSGBBBBBBBBBBBBBG..',
+ '...GSSSSGGGGGGGGGGGS..',
+ '....DGSSWWWWWWWWWWS...',
+ '......DGSSSWWGBBWS....',
+ '........DGGSSSSSG.....']
+ const pivot=['.SSS.','SWGGG','SGBWG','SGGGD','.GGD.']
+ const fist=['..WWW..','.WSGGG.','WSGWWWG','WGBGBGB','.GWSWSG','..GGGG.']
+ const shoe=['.GSSG......','.WSSWWG....','SWWWWWWSGG.','SWWWWWWWWWS','DGGGGGGGGGG']
+ function bar(a,b,w,color){
+   const dx=b[0]-a[0],dy=b[1]-a[1],n=max(1,Math.ceil(max(Math.abs(dx),Math.abs(dy))))
+   for(let i=0;i<=n;i++)block(a[0]+dx*i/n-(w>>1),a[1]+dy*i/n-(w>>1),w,w,color)
+ }
+ function segment(a,b,back,w){
+   bar(a,b,w+2,'K');bar(a,b,w,back?'D':'G')
+   bar(a,[mix(a[0],b[0],.65),mix(a[1],b[1],.65)],w-1,back?'G':'W')
+ }
+ function joint(a,back){sprite(a[0]-2,a[1]-2,pivot,back)}
+ let phase=.7,progress=0,speed=.95,finish=null,last=0
+ function draw(now){
+   const dt=min(.06,(now-last)/1000);last=now
+   speed+=(.94+.88*progress-speed)*dt*4
+   const t=finish===null?-1:(now-finish)/1000
+   phase+=dt*PI*2*speed*(1-smooth(t/.46))
+   const stop=smooth(t/.42),breath=sin(16*t)*smooth((t-.31)/.17)
+   dots.fill(null)
+   const hip=[19-2*stop,40+cos(2*phase)*(1-stop)+3*stop]
+   const shoulder=[hip[0]+6+5*stop,hip[1]-15+3*stop+1.3*breath]
+   function leg(back){
+     const ankle=[back?31:12,62],knee=hinge(hip,ankle,14,15,-1)
+     segment(hip,knee,back,6);segment(knee,ankle,back,5)
+     joint(knee,back);sprite(ankle[0]-3,61,shoe,back)
+   }
+   function arm(back){
+     const sign=back?-1:1,a=[shoulder[0]+(back?4:-2),shoulder[1]]
+     const hand=[round(mix(a[0]+18+sign*cos(phase),36+(back?6:0),stop)),round(mix(31-sign*11*sin(phase),52+breath,stop))]
+     const elbow=hinge(a,hand,12,14,1)
+     segment(a,elbow,back,5);segment(elbow,hand,back,4);joint(elbow,back);joint(a,back)
+     const [x,y]=hand,end=[x+6,y+2],c=back?'G':'W'
+     let prev=end
+     for(let j=end[0]+1;j<=155;j++){
+       const u=(j-end[0])/(155-end[0]),angle=phase-2*PI*2.15*u
+       const settle=smooth((t-u*.39)/.44)
+       const h=32*(1-u)**2+sign*11*sin(angle)*(1-u)**.62+8*sin(PI*u)
+       const next=[j,mix(end[1],64-max(0,h)*(1-settle),smooth(u/.09))]
+       bar(prev,next,2,c);prev=next
+     }
+     bar([x-4,y-2],end,3,'B')
+     bar([x-4,y-2],end,2,back?'D':'G')
+     block(x+4,y,1,3,back?'G':'S')
+     sprite(x-3,y-3,fist,back)
+   }
+   leg(true);leg(false);arm(true)
+   const [x,y]=shoulder
+   bar(hip,shoulder,6,'G')
+   for(let i=0;i<3;i++)block(hip[0]-3+i,hip[1]-3-i*2,8,1,'B')
+   sprite(x-6,y-3,['.GGSSSSSSSSG.','GWWWWWWWWWWWS','SWWWWWWWWWWWS','SWWWWWWWWWSSG','GSSSSSSSSSSSG','.GSSSSWWWWWS.','..GSSSSSSSG..','..GGDDDDDG...'])
+   sprite(x-7+3*stop,y-21+stop*2,helmet,false,.22*stop)
+   arm(false)
+   block(152,64,6,2,'G');block(154,62,2,2,'S')
+   display()
+   if(t<1.55)requestAnimationFrame(draw)
+ }
+ listen(value=>{progress=value/100;if(value===100&&finish===null)finish=performance.now()})
+ requestAnimationFrame(draw)
+}
+(()=>{
+ const boot=document.getElementById('boot'),meter=document.getElementById('meter'),canvas=document.getElementById('ropeLoader')
+ let worker,send
+ const observer=new MutationObserver(()=>{
+   if(boot.classList.contains('choosing'))return
+   if(boot.classList.contains('done')||!boot.isConnected){
+     worker?.terminate();observer.disconnect();return
+   }
+   if(!send){
+     if(canvas.transferControlToOffscreen&&typeof Worker!=='undefined'){
+       const url=URL.createObjectURL(new Blob(['onmessage=e=>('+ropeLoop.toString()+')(e.data,cb=>onmessage=msg=>cb(msg.data))'],{type:'text/javascript'}))
+       try{
+         worker=new Worker(url)
+         const off=canvas.transferControlToOffscreen()
+         worker.postMessage(off,[off]);send=n=>worker.postMessage(n)
+       }finally{URL.revokeObjectURL(url)}
+     }else ropeLoop(canvas,cb=>{send=cb})
+   }
+   send(Number(meter.getAttribute('aria-valuenow')))
+ })
+ observer.observe(boot,{attributes:true,attributeFilter:['class']})
+ observer.observe(boot.parentNode,{childList:true})
+ observer.observe(meter,{attributes:true,attributeFilter:['aria-valuenow']})
+})()
+</script>
 <div id="game" inert>
 <main id="stage">
   <canvas id="view" tabindex="0" aria-label="마포점 2층 입체 공간, 드래그로 시점 회전"></canvas>
@@ -268,7 +407,7 @@
   
 </main>
 <header class="ui">
-  <div class="brand"><strong>Project You Go</strong> <span class="divider">|</span> <span>마포점 <b>2F</b> · STUDIO</span></div>
+  <div class="brand"><strong>Project YouGo</strong> <span class="divider">|</span> <span>마포점 <b>2F</b> · STUDIO</span></div>
   <div class="tools">
     <button id="speaker" aria-pressed="true" aria-label="소리 끄기" title="소리 끄기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="playing" d="M15.5 8.8a5 5 0 0 1 0 6.4M18.6 5.8a9 9 0 0 1 0 12.4"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>
     <button id="guide" aria-label="조작 설정과 사용법" title="조작 설정과 사용법  I"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v5.6M12 7.4v.3" stroke-width="2.2"/></svg></button>
@@ -426,24 +565,10 @@ body.dragOnly #look{opacity:1;cursor:default;pointer-events:none}
 body.dragOnly[data-mode=coach] #view:not(:active){cursor:grab}
 #speaker[aria-pressed=true] .muted,#speaker[aria-pressed=false] .playing{display:none}
 #speaker[aria-pressed=false]{color:#b7c3bd}
-#boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#070d0d;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
+#boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
 #boot.done{opacity:0;pointer-events:none}
-.openingScene,.openingScene::before,.openingScene::after{content:"";position:absolute;inset:0;pointer-events:none}
-.openingScene,#qualityPicker.standalone:has(input[value=tour]:checked) .panorama{background:#111715 url("R-a2b1118275.webp") center/cover no-repeat}
-#qualityPicker.standalone:has(input[value=tour]:checked) .panorama img{display:none}
-.openingScene{z-index:-1;animation:enterRoom 14s ease-out both}
-.openingScene::before{background:radial-gradient(ellipse at 59% 48%,#0714116a 0,#070f10b5 38%,#050b0bec 92%),linear-gradient(0deg,#050a0ae6 0%,#050b0db0 38%,#0b141365 79%,#05090988 100%);backdrop-filter:blur(3px) saturate(.81)}
-.openingScene::after{background:radial-gradient(ellipse 30% 39% at 55% 43%,#ffffe214,transparent),linear-gradient(119deg,transparent 43%,#fff3c008,transparent 54%)}
-@keyframes enterRoom{from{transform:scale(1.022)}to{transform:scale(1.14)}}
-#spinner{position:relative;overflow:hidden;width:clamp(190px,min(26vw,36vh),292px);aspect-ratio:400/238;filter:drop-shadow(0 9px 15px #0005)}
-#wing{position:absolute;inset:0;animation:turnRows 3.6s steps(10,end) infinite;will-change:transform}
-#wing img{display:block;width:1000%;height:1000%;max-width:none;animation:turnCols .36s steps(10,end) infinite;will-change:transform}
-@keyframes turnRows{to{transform:translateY(-1000%)}}
-@keyframes turnCols{to{transform:translateX(-100%)}}
-.openingTitle{font:600 11px TB,system-ui;display:flex;gap:11px;align-items:center;letter-spacing:.22em;color:#f5f9f8;text-shadow:0 1px 3px #0008}
-.openingTitle b{font:inherit;display:flex;gap:11px;align-items:center}
-.openingTitle b::before{content:'';width:1px;height:9px;background:#e5fff57a}
-.openingTitle span:last-child{color:#b4e3cf}
+#ropeLoader{width:min(76vw,320px,82svh);height:auto;display:block}
+.openingTitle{position:absolute;bottom:max(6svh,20px);font:500 14px system-ui,sans-serif;letter-spacing:.025em;color:#bfc3c5}
 #caption:not([hidden]){position:fixed;z-index:4;bottom:max(6vh,24px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(36em,65vw);display:flex;align-items:baseline;gap:.76em;pointer-events:none;font:400 clamp(16px,1.44vw,26px)/1.45 TB,system-ui;letter-spacing:-.025em;text-shadow:0 1px 2px #000,0 0 3px #000b,0 2px 7px #0009;word-break:keep-all;text-wrap:balance}
 #caption b{font-weight:400;color:#8bf2b3;font-size:.88em;letter-spacing:.015em}
 @media(max-width:680px){#caption:not([hidden]){bottom:122px;max-width:94vw;font-size:15px}}
@@ -451,13 +576,6 @@ body.dragOnly[data-mode=coach] #view:not(:active){cursor:grab}
 body:not(.tour) :is(.tourOnly,.tourOnly+dd),body.tour :is(.coachPicker,.playOnly,.playOnly+dd,label[for=sprintMode],#sprintMode,label[for=crouchMode],#crouchMode,label:has(#sway),label:has(#steady)){display:none}
 #fps{font-variant-numeric:tabular-nums;max-width:calc(100vw - 2 * var(--edge))}
 dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-height:1.55;word-break:keep-all}
-#meter,#bootLine{width:min(314px,70vw)}
-#meter{height:2px;margin-top:clamp(24px,5.5vh,62px);background:#eafff82e;border-radius:8px}
-#meter div{background:linear-gradient(90deg,#6ef8ad,#c2ffdd);height:100%;transform-origin:left;transform:scaleX(0);transition:transform .15s ease-out;box-shadow:0 0 10px #7dfca954;border-radius:8px}
-#bootLine{margin-top:14px;display:flex;justify-content:space-between;color:#d5dddb;font:500 13px TB,system-ui}
-#percent{font:500 13px ui-monospace,monospace;color:#d3ffe1}
-@media(prefers-reduced-motion:reduce){#wing,#wing img,.openingScene{animation:none}#boot,#meter div{transition:none}}
-@media(max-height:440px){#spinner{width:156px}}
 @media(max-width:430px){.tools button{width:31px}.brand{font-size:14px}}
 
 
@@ -465,12 +583,16 @@ dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-heig
 @media(max-width:460px){.brand{display:block;line-height:1.38}.brand strong{display:block}.brand .divider{display:none}.brand span{font-size:12px}}
 @media(max-width:342px){.tools button{width:27px}.brand{font-size:13px}}
 
-.openingTitle span:first-child{font:700 15px system-ui,sans-serif;letter-spacing:-.035em}
 #boot.choosing>:not(#qualityPicker){display:none}
 .hubBack{display:inline-block;cursor:pointer;font-size:14px;text-decoration:none;color:var(--green);padding:10px 0}
 .hubBack[hidden]{display:none}
 .hubBack:hover{text-decoration:underline}
 #cancelLoad{position:absolute;top:18px;left:4vw;color:#e0eeeb}
+#meter,#bootStep{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#bootLine{margin-top:min(4vh,32px);color:white;font:500 15px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#percent button{background:#fff;color:black;padding:8px 16px;border-radius:8px}
+#boot.failed #bootStep{position:static;width:auto;height:auto;display:block;clip-path:none;margin-bottom:10px}
+#boot.failed #bootLine{text-align:center}
 
 @font-face{font-family:TB;src:url("tb-9599f12fd4.woff2") format("woff2");font-weight:100 950;font-display:swap}</style>
    <script>// The same menu drives the directory and a standalone branch file.
@@ -835,7 +957,7 @@ form.addEventListener('change',closeFloors)
   addEventListener('pageshow',()=>{form.reset();seek(0,0);settle();mode();playback()})
 }
 
-createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"hugo-677888ded9.mp4","views":[["햇살 아래 배틀로프를 하는 휴고","R-a2b1118275.webp","69%"]]}],false,true)
+createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"hugo-a4902caa1f.mp4","views":[["햇살 아래 배틀로프를 하는 휴고","R-14f898f8bd.webp","69%"]]}],false,true)
    // HTTP only. Start after the menu, without downloading the offline archive.
 // The renderer accepts both packed offline data and native buffer views.
 function loadBranch(files,engine){
@@ -908,6 +1030,7 @@ function loadBranch(files,engine){
      observer.observe(meter,{attributes:true,attributeFilter:['aria-valuenow']})
      await player()
    }catch(e){
+     el('boot').classList.add('failed')
      stop.abort()
      urls.forEach(url=>URL.revokeObjectURL(url))
      el('bootStep').textContent='다운로드가 중단됐어요.'
@@ -923,7 +1046,7 @@ function loadBranch(files,engine){
  if(form.hidden)launch()
 }
 
-   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-48c77eb5e0.js")
+   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-a59bc3d254.js")
    </script></body></html>
 <!--
 MIT License
