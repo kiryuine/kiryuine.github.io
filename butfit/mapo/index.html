@@ -12,7 +12,7 @@
  <meta property="og:description" content="팀버핏 마포점을 둘러보거나 휴고와 운동해 보세요.">
  <meta property="og:image" content="https://kiryuine.github.io/butfit/mapo/hello.jpg">
  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
- <meta property="og:image:alt" content="팀버핏 마포점에서 손을 흔드는 휴고">
+ <meta property="og:image:alt" content="팀버핏 마포점에서 배틀로프를 하는 휴고">
  <meta name="twitter:card" content="summary_large_image">
 <style>html,body{background:#0c1010;color:#fff;margin:0}body{visibility:hidden}</style>
 </head>
@@ -30,17 +30,17 @@
     <button type="button" id="nextPlaces" aria-label="뒤쪽 지점 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6"/></svg></button>
   </nav>
     <div class="pickers">
-      <div role="radiogroup" aria-label="그래픽 사양">
-        <label><input type="radio" name="preset" value="low">저사양</label>
-        <label><input type="radio" name="preset" value="high" checked>고사양</label>
+      <div role="radiogroup" aria-label="그래픽 사양"><span aria-hidden="true">QUALITY</span>
+        <label><input type="radio" name="preset" value="low">LOW</label>
+        <label><input type="radio" name="preset" value="high" checked>HIGH</label>
       </div>
-      <div role="radiogroup" aria-label="모드 선택">
+      <div role="radiogroup" aria-label="모드 선택"><span aria-hidden="true">MODE</span>
         <label><input type="radio" name="mode" value="tour" aria-label="TOUR · 둘러보기">TOUR</label>
         <label><input type="radio" name="mode" value="play" checked aria-label="PLAY · 1인칭 게임">PLAY</label>
       </div>
     </div>
     <button id="startGame" type="submit" aria-describedby="playMode" disabled>
-      <strong>시작</strong>
+      <strong>START</strong>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5l7 7-7 7"/></svg>
     </button>
     <p id="playMode" role="status" aria-atomic="true"></p>
@@ -49,7 +49,6 @@
     <div class="homeCredit">
       <a href="https://kiryuine.github.io/" aria-label="kiryuine.github.io 새 창에서 열기" target="_blank" rel="noopener noreferrer"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg><span>kiryuine.github.io</span></a>
     </div>
-    <div id="viewPicker" role="group" aria-label="마포점 미리보기"></div>
   </div>
 </form>
 <style>#qualityPicker {
@@ -73,14 +72,14 @@
 #qualityPicker .panorama:after {
   content:"";background:linear-gradient(0deg,rgba(3,6,7,.92),rgba(3,6,7,.4) 22%,transparent 51%,transparent 78%,rgba(3,6,7,.83)),radial-gradient(ellipse 58% 70% at 5% 75%,#030506e8,transparent)
 }
-#qualityPicker :is(.mast,#viewPicker,.homeCredit,.pickers,.pickers>div,.pickers label,#startGame,#branches,.mast button){display:flex;align-items:center}
+#qualityPicker :is(.mast,.homeCredit,.pickers,.pickers>div,.pickers label,#startGame,#branches,.mast button){display:flex;align-items:center}
 #qualityPicker .mast {position:relative;width:100%;margin:0 0 clamp(16px,3.6vh,34px);user-select:none;-webkit-user-select:none}
 #qualityPicker .mast>button{position:absolute;top:0;bottom:0;width:36px;justify-content:center;opacity:.9}
 #qualityPicker #prevPlaces{right:100%}
 #qualityPicker #nextPlaces{left:100%}
 #qualityPicker .mast>button:disabled{cursor:default;opacity:.26}
 #qualityPicker .mast svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 1px 3px #000)}
-#qualityPicker #branches{width:calc(100% + 8px);margin:0 -4px;flex:none;position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;cursor:grab;gap:14px;padding:4px;scroll-snap-type:x mandatory;scroll-padding-inline:4px}
+#qualityPicker #branches{width:calc(100% + 8px);margin:0 -4px;flex:none;position:relative;overflow:clip;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom;cursor:grab;gap:14px;padding:4px;scroll-snap-type:none;scroll-padding-inline:4px}
 #qualityPicker #branches::-webkit-scrollbar{display:none}
 #qualityPicker #branches.dragging{cursor:grabbing;scroll-snap-type:none}
 #qualityPicker #branches button{position:relative;isolation:isolate;overflow:hidden;flex:0 0 calc((100% - 14px)/2);height:clamp(101px,14.6vh,144px);border-radius:9px;background:#161819;text-align:left;white-space:nowrap;scroll-snap-align:start;padding:0 12px 11px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px}
@@ -88,9 +87,8 @@
 #qualityPicker #branches img,#qualityPicker #branches button:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;pointer-events:none}
 #qualityPicker #branches button:before{content:"";z-index:-1;background:linear-gradient(transparent 25%,#0002 49%,rgba(2,4,6,.92));border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff32}
 #qualityPicker #branches button:disabled img{filter:grayscale(1) brightness(.65)}
-#qualityPicker #branches button[aria-current=true]{outline:1.5px solid #fff;outline-offset:2px}
-#qualityPicker #branches button[aria-current=true]:after{content:"";position:absolute;right:10px;top:10px;width:7px;height:7px;border-radius:100%;background:#7efbc0;box-shadow:0 0 0 3px #00140a66}
-#qualityPicker #branches button:focus-visible{box-shadow:inset 0 0 0 2px #fff}
+#qualityPicker #branches button[data-cursor]{outline:1.5px solid #fff;outline-offset:2px}
+#qualityPicker #branches button:not([data-cursor]):focus-visible{outline:none}
 #qualityPicker #branches span{font-size:16px;letter-spacing:-.03em;font-weight:600;line-height:1.4}
 #qualityPicker #branches button:disabled span{color:#ececee;font-size:14px;font-weight:500}
 #qualityPicker #branches small{font:500 9px/1.4 system-ui;letter-spacing:.12em;color:#c3c4c6}
@@ -102,8 +100,8 @@
 #qualityPicker .pickers label:hover,#qualityPicker .pickers label:has(:checked){color:#fff;font-weight:550}
 #qualityPicker .pickers input {appearance:none;cursor:pointer;margin:0;width:13px;height:13px;border-radius:50%;border:1.25px solid currentColor;display:grid;place-items:center}
 #qualityPicker .pickers input:checked:after {content:'';width:7px;height:7px;border-radius:50%;background:#fff}
-#qualityPicker #startGame {margin-top:10px;background:var(--paper);color:#1d1d1f;height:54px;width:100%;border-radius:9px;padding:0 22px;justify-content:space-between;transition:background .15s}
-#qualityPicker #startGame:hover {background:white}
+#qualityPicker #startGame {margin-top:10px;height:54px}
+
 #qualityPicker #startGame:disabled{cursor:progress}
 #qualityPicker #startGame strong{font-size:17px;font-weight:600;letter-spacing:-.035em}
 #qualityPicker #startGame svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
@@ -114,16 +112,10 @@
 #qualityPicker .homeCredit a {color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;min-height:42px}
 #qualityPicker .homeCredit a:hover{color:white;text-decoration:underline;text-underline-offset:3px}
 #qualityPicker .homeCredit svg{width:23px;height:23px}
-#qualityPicker #viewPicker{grid-column:3;justify-self:end;gap:9px}
-#qualityPicker #viewPicker button{position:relative;width:clamp(54px,5.1vw,78px);height:44px}
-#qualityPicker #viewPicker img {display:block;object-fit:cover;width:100%;height:100%;border-radius:5px;opacity:.6;transition:opacity .15s}
-#qualityPicker #viewPicker button:is(:hover,[aria-pressed=true]) img {opacity:1}
-#qualityPicker #viewPicker button[aria-pressed=true] img {outline:1px solid white;outline-offset:2px}
 @media(max-width:850px),(orientation:portrait){
   #qualityPicker{--gutter:5vw;padding-block:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
   #qualityPicker .mast>button{width:28px}
   #qualityPicker .launch{margin-bottom:6svh}
-  #qualityPicker #viewPicker button{width:53px;height:34px}
   #qualityPicker .homeCredit{font-size:13px}
 }
 @media(orientation:portrait){
@@ -134,9 +126,6 @@
   #qualityPicker .panorama:after{background:linear-gradient(to bottom,#070a0c66,transparent 12%,transparent 36%,#090d0e min(96%,118vw))}
   #qualityPicker .homeFoot{grid-template-columns:1fr;row-gap:clamp(12px,4svh,52px)}
   #qualityPicker .homeCredit{grid-column:1}
-  #qualityPicker #viewPicker{grid-row:1;grid-column:1;justify-self:center;gap:12px}
-  #qualityPicker #viewPicker:empty {display:none}
-  #qualityPicker #viewPicker button {width:62px;height:38px}
 }
 @media(max-width:365px),(max-height:520px) {
   #qualityPicker .pickers>div{gap:9px}
@@ -151,11 +140,122 @@
   #qualityPicker{--gutter:4vw;padding-block:10px}
   #qualityPicker .launch{width:min(274px,45vw);margin-left:8px;margin-bottom:4svh;padding-top:10px}
   #qualityPicker .homeCredit{font-size:12px}
-  #qualityPicker #viewPicker{gap:6px}
-  #qualityPicker #viewPicker button{width:42px;height:29px}
 }
 #qualityPicker .homeReturn {margin:0 auto;display:flex;align-items:center;color:inherit;min-height:42px;font-size:14px;text-decoration:none}
 #qualityPicker .homeReturn:hover{text-decoration:underline;text-underline-offset:5px}
+
+#qualityPicker .launch{width:min(100%,clamp(444px,33vw,540px));margin-bottom:clamp(48px,9svh,120px)}
+#qualityPicker .mast{margin-bottom:clamp(12px,2.5vh,24px)}
+#qualityPicker .mast>button:disabled{visibility:hidden}
+#qualityPicker #branches{--gap:12px;gap:var(--gap)}
+#qualityPicker #branches button{flex-basis:calc((100% - 2 * var(--gap))/3);min-width:0;height:clamp(104px,14vh,138px);padding:0 11px 10px;white-space:normal;word-break:keep-all}
+#qualityPicker #branches button[aria-current=true] img{filter:brightness(1.16)}
+#qualityPicker #branches button:disabled img{filter:grayscale(1) brightness(.78)}
+#qualityPicker #branches button:before{background:linear-gradient(0deg,#010406f5,#02040845 62%,transparent 90%);box-shadow:inset 0 0 0 1px #ffffff33}
+#qualityPicker #branches small{white-space:nowrap;color:#ddd}
+#qualityPicker #startGame,#qualityPicker #startGame:hover{background:transparent;border:0;color:#fff;padding:0;width:fit-content;min-width:108px;border-radius:0;justify-content:flex-start}
+#qualityPicker #startGame strong{font:600 clamp(23px,1.85vw,30px)/1.1 system-ui;letter-spacing:.055em;text-shadow:0 1px 8px #0009;transition:opacity .15s}
+#qualityPicker #startGame:hover strong{opacity:.84}
+#qualityPicker .homeFoot{display:flex;justify-content:center}
+#qualityPicker .pickers{justify-content:flex-start;gap:48px}
+#qualityPicker .pickers>div{gap:20px}
+@media(orientation:portrait),(max-width:950px){
+ #qualityPicker .launch{width:min(84vw,470px);margin-bottom:5svh}
+ #qualityPicker .pickers{justify-content:space-between;gap:0}
+ #qualityPicker .pickers>div{gap:12px}
+}
+@media(orientation:landscape) and (max-width:950px){
+ #qualityPicker .launch{width:min(48vw,408px)}
+}
+@media(max-width:560px),(max-height:540px){
+ #qualityPicker #branches{--gap:9px}
+ #qualityPicker #branches button{padding:0 7px 8px;height:clamp(89px,12svh,110px)}
+ #qualityPicker #branches span{font-size:14px}
+ #qualityPicker #branches button:disabled span{font-size:12px}
+ #qualityPicker #branches small{font-size:8px;letter-spacing:.055em}
+ #qualityPicker .mast>button{width:24px}
+ #qualityPicker .mast{margin-bottom:10px}
+ #qualityPicker .pickers>div{gap:9px}
+}
+@media(max-width:360px),(max-height:540px){
+ #qualityPicker #branches button{padding:0 5px 7px}
+ #qualityPicker #branches small{font-size:7px}
+ #qualityPicker .pickers label,#qualityPicker .pickers>div+div label{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #qualityPicker .launch{width:clamp(300px,46vw,414px);margin-bottom:4svh}
+}
+#qualityPicker .pickers{align-items:flex-start!important;flex-direction:column;align-items:flex-start;gap:0}
+#qualityPicker .pickers>div{display:grid!important;grid-template-columns:8em 6.2em 5em;gap:0;font:500 clamp(13px,1vw,16px)/1.3 system-ui;letter-spacing:.05em}
+#qualityPicker .pickers span{display:flex;justify-content:space-between;margin-right:1.35em;color:#eee}
+#qualityPicker .pickers span:after{content:":"}
+#qualityPicker .pickers label,#qualityPicker .pickers>div+div label{font:inherit;letter-spacing:inherit;gap:8px;min-height:36px}
+#qualityPicker .pickers label:has(:checked){font-weight:650;color:white}
+#qualityPicker .pickers label:has(:not(:checked)){color:#bababe}
+#qualityPicker #startGame svg{margin-left:14px;width:26px;height:26px;stroke-width:1.65}
+@media(max-width:360px),(max-height:540px){
+ #qualityPicker .pickers>div{font-size:12px}
+ #qualityPicker .pickers label,#qualityPicker .pickers>div+div label{min-height:32px}
+}
+#qualityPicker #branches button{container-type:inline-size}
+#qualityPicker #branches button span,#qualityPicker #branches button:disabled span{font:600 clamp(10px,11cqw,14px)/1.15 system-ui;letter-spacing:.035em;text-shadow:0 1px 4px #000}
+#qualityPicker #branches button span[data-branch=gwanghwamun]{font-size:min(11px,11.4cqw);letter-spacing:0}
+#qualityPicker #branches button span[data-branch=magok],#qualityPicker #branches button span[data-branch=yeoksam]{font-size:min(11px,10.7cqw);letter-spacing:0}
+#qualityPicker #branches button:disabled small{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font:600 min(10px,10cqw)/1 system-ui;letter-spacing:.09em;text-shadow:0 1px 4px black}
+#qualityPicker #branches button:disabled img{filter:grayscale(1) brightness(.48)}
+
+#qualityPicker #branches button:first-child img{filter:brightness(.42)}
+#qualityPicker #branches .wing{position:absolute;top:46%;left:50%;width:54%;aspect-ratio:400/238;transform:translate(-50%,-50%);overflow:hidden;pointer-events:none}
+#qualityPicker #branches .wing i{position:absolute;inset:0;background:var(--wing) 0 0/1000% 1000%;animation:wx .36s steps(10,end) infinite,wy 3.6s steps(10,end) infinite}
+@keyframes wx{to{background-position-x:111.111111%}}@keyframes wy{to{background-position-y:111.111111%}}
+#qualityPicker #floors{position:absolute;bottom:calc(100% + 7px);left:0;container-type:inline-size;overflow-x:hidden;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;z-index:3;scrollbar-width:thin;scrollbar-color:#aaa #141719;display:grid;gap:3px;isolation:isolate}
+#qualityPicker #floors[hidden]{display:none}
+#qualityPicker #floors button{display:flex;align-items:center;gap:10px;border-radius:6px;padding:0 12px;font:550 10px system-ui;letter-spacing:.05em;color:#979da0;background:#111517f5;box-shadow:inset 0 0 0 1px #ffffff12;cursor:default;animation:rise .29s ease-out backwards;animation-delay:calc(var(--order)*30ms)}
+#qualityPicker #floors b{width:29px;text-align:left;font-weight:650;font-size:11px}
+#qualityPicker #floors button:enabled{color:#89ffcc;background:#092b22;cursor:pointer;box-shadow:inset 0 0 0 1px #6cfbc4b5;text-shadow:0 0 10px #43fba682}
+#qualityPicker #floors button{padding:0 6cqw;gap:3cqw;font-size:clamp(8px,7cqw,10px);letter-spacing:.02em;white-space:nowrap}
+#qualityPicker #floors b{width:21cqw;font-size:clamp(8px,8cqw,11px)}
+@container (max-width:117px){
+ #qualityPicker #floors button{padding:0 4cqw;gap:3cqw;font-size:min(9px,9cqw)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(17px)}}
+
+#qualityPicker #branches button{background:#030303}
+#qualityPicker #branches button:before{background:none;box-shadow:inset 0 0 0 1px #ffffff29}
+#qualityPicker #branches button:disabled small{color:#aaa}
+#qualityPicker #branches button:first-child{align-items:center;padding-inline:0}
+#qualityPicker #branches button:first-child span{font:600 min(11px,9.1cqw) system-ui;letter-spacing:.07em}
+#qualityPicker #branches .wing{top:42%;width:56%}
+ 
+#qualityPicker #branches button:first-child{background:#15372d}
+#qualityPicker #branches button:first-child img{filter:brightness(.82) saturate(1.05)}
+#qualityPicker #branches button:first-child:before{background:linear-gradient(to top,#030c0df5,rgba(6,23,20,.12) 65%,#02161726)}
+#qualityPicker #branches .wing{filter:drop-shadow(0 2px 6px #000a)}
+#qualityPicker #branches button:disabled{align-items:center;padding:0 0 11px}
+#qualityPicker #branches button:disabled span{font:500 min(10px,6.85cqw)/1.15 system-ui;letter-spacing:.01em;color:#b9babc;text-align:center;max-width:98%;text-wrap:balance}
+#qualityPicker #branches button:disabled small{font-size:min(11px,9cqw);color:#e8e8ec}
+#qualityPicker #floors b{flex:none}
+#qualityPicker #floors button:disabled{font-size:min(9px,6.7cqw);letter-spacing:.025em}
+#qualityPicker #floors{scrollbar-width:none}
+#qualityPicker #floors::-webkit-scrollbar{display:none}
+@container(max-width:117px){
+ #qualityPicker #branches button:disabled span{font-size:8px}
+ #qualityPicker #floors button:disabled{font-size:7px;letter-spacing:0}
+}
+#qualityPicker #branches{overflow:clip}
+#qualityPicker #branches button:disabled span{font-size:min(10px,7cqw);line-height:1.2}
+@container(max-width:128px){
+ #qualityPicker #branches button:disabled span{font-size:8px;max-width:90%}
+ #qualityPicker #branches button:disabled{padding-bottom:6px}
+}
+#qualityPicker #branches:focus-visible{outline:none}
+#qualityPicker #floors button:focus-visible{outline:1px solid white;outline-offset:-2px}
+#qualityPicker #startGame:focus-visible{outline:none;text-decoration:underline;text-underline-offset:6px}
+#qualityPicker #branches button[data-beta]{padding:0 0 10px;align-items:center}
+#qualityPicker #branches button[data-beta]:before{background:linear-gradient(transparent,#030a0add)}
+#qualityPicker #branches button[data-beta] span{font-size:min(10px,6.85cqw);max-width:96%;text-align:center;overflow-wrap:anywhere}
+#qualityPicker #branches button[data-beta] small{position:absolute;top:10%;left:8%;background:#081915de;color:#b3ffe3;letter-spacing:.11em;padding:2px 6px;border-radius:4px;font-weight:650}
+#qualityPicker .mast:not([hidden])~#startGame:disabled,#qualityPicker .pickers label:has(input:disabled){opacity:.38;cursor:default}
 </style>
   <a id="cancelLoad" class="hubBack" hidden>‹ 지점 선택으로</a>
   <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
@@ -329,7 +429,7 @@ body.dragOnly[data-mode=coach] #view:not(:active){cursor:grab}
 #boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#070d0d;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
 #boot.done{opacity:0;pointer-events:none}
 .openingScene,.openingScene::before,.openingScene::after{content:"";position:absolute;inset:0;pointer-events:none}
-.openingScene,#qualityPicker.standalone:has(input[value=tour]:checked) .panorama{background:#111715 url("wide-6276fa32be.webp") center/cover no-repeat}
+.openingScene,#qualityPicker.standalone:has(input[value=tour]:checked) .panorama{background:#111715 url("R-a2b1118275.webp") center/cover no-repeat}
 #qualityPicker.standalone:has(input[value=tour]:checked) .panorama img{display:none}
 .openingScene{z-index:-1;animation:enterRoom 14s ease-out both}
 .openingScene::before{background:radial-gradient(ellipse at 59% 48%,#0714116a 0,#070f10b5 38%,#050b0bec 92%),linear-gradient(0deg,#050a0ae6 0%,#050b0db0 38%,#0b141365 79%,#05090988 100%);backdrop-filter:blur(3px) saturate(.81)}
@@ -377,7 +477,7 @@ dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-heig
 // The directory only knows cover images and sibling filenames.
 function createHome(places, directory, web=false){
   const el=id=>document.getElementById(id)
-  const form=el('qualityPicker'),pictures=form.querySelector('.panorama'),thumbs=el('viewPicker')
+  const form=el('qualityPicker'),pictures=form.querySelector('.panorama')
   // Pass launch settings once. Keep them on this entry for reload, but
   // never put them in the link people copy from a running game.
   const params=new URLSearchParams(location.search)
@@ -398,7 +498,7 @@ function createHome(places, directory, web=false){
   const requested=legacy?(hugo==='on'?'play':hugo==='off'?'tour':null):params.get('mode')
   const auto=!directory&&['high','low'].includes(preset)&&['tour','play'].includes(requested)
   const title=p=>p.space+' '+p.location
-  let active,slide=0,film
+  let active,slide=0,film,mapoMode='play'
   function playback(){
     if(!film)return
     if(form.hidden||document.hidden||slide!==0)film.pause()
@@ -409,7 +509,6 @@ function createHome(places, directory, web=false){
     playback()
     for(let i=0;i<pictures.children.length;i++){
       pictures.children[i].classList.toggle('shown',i===slide)
-      thumbs.children[i]?.setAttribute('aria-pressed',String(i===slide))
     }
   }
   function image([alt,src,position]){
@@ -420,17 +519,20 @@ function createHome(places, directory, web=false){
   function mode(){
     const tour=form.elements.mode.value==='tour'
     el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':'코치가 되어 휴고와 함께 공간을 경험하세요.'
-    if(active.views.length>1||!directory)show(tour?1:0)
+    if(active.id==='mapo')mapoMode=form.elements.mode.value
   }
   function select(place){
     film?.pause()
     film=null
     active=place
+    if(directory){
+      el('startGame').disabled=!!place.locked
+      form.querySelector('input[value=play]').disabled=!!place.beta
+      form.elements.mode.value=place.beta?'tour':mapoMode
+    }
     form.setAttribute('aria-label',title(place)+' 시작 설정')
-    el('startGame').setAttribute('aria-label',title(place)+' 시작')
+    el('startGame').setAttribute('aria-label',title(place)+' START')
     pictures.replaceChildren()
-    thumbs.replaceChildren()
-    thumbs.setAttribute('aria-label',place.location+' 미리보기')
     place.views.forEach((view,i)=>{
       const still=image(view)
       if(!i&&place.motion){
@@ -444,12 +546,6 @@ function createHome(places, directory, web=false){
         film.src=place.motion
         pictures.append(film)
       }else pictures.append(still)
-      if(place.views.length===1)return
-      const button=document.createElement('button')
-      button.type='button';button.title=view[0];button.setAttribute('aria-label',view[0])
-      button.append(image(view))
-      button.onclick=()=>show(i)
-      thumbs.append(button)
     })
     show(0);mode()
   }
@@ -460,7 +556,7 @@ function createHome(places, directory, web=false){
     document.getElementById('boot').classList.remove('choosing')
   }else{
     form.reset()
-    select(places.find(p=>!p.locked&&p.id===location.hash.slice(1))||places.find(p=>!p.locked))
+    select(places.find(p=>p.id==='mapo')||places.find(p=>!p.locked))
     document.addEventListener('visibilitychange',playback)
     window.addEventListener('pagehide',()=>film?.pause())
     for(const input of form.elements.mode)input.onchange=mode
@@ -470,93 +566,191 @@ function createHome(places, directory, web=false){
     if(!web)form.classList.add('standalone')
     return
   }
-  // Locked locations have a thumbnail but no route. Keep the current playable
-  // place while browsing their names. Only an open entry can launch.
+  // Preview any venue, but only allow launch for implemented spaces.
   const list=el('branches'),prev=el('prevPlaces'),next=el('nextPlaces')
   form.querySelector('.mast').hidden=places.length<2
   for(const place of places){
     const item=document.createElement('button')
     item.type='button'
-    const cover=new Image()
-    cover.draggable=false;cover.alt='';cover.src=place.cover
+    if(place.cover){
+      const cover=new Image()
+      cover.alt='';cover.draggable=false;cover.src=place.cover
+      item.append(cover)
+    }
     const name=document.createElement('span')
-    name.textContent=place.location
-    item.append(cover,name)
+    name.textContent=place.locked?place.label.replace('·','·\u200b'):place.label
+    item.append(name)
+    if(place.beta){
+      item.dataset.beta=''
+      const badge=document.createElement('small')
+      badge.textContent='BETA'
+      item.append(badge)
+    }
     if(place.locked){
       const soon=document.createElement('small')
       soon.textContent='COMING SOON'
       item.append(soon)
     }
     item.disabled=place.locked
-    item.setAttribute('aria-label',title(place)+(place.locked?' · 준비 중':''))
-    item.title=title(place)+(place.locked?' · 준비 중':'')
-    if(!place.locked)item.onclick=()=>choose(place)
+    item.setAttribute('aria-label',title(place)+(place.locked?' · 준비 중':place.beta?' · BETA':''))
+    item.title=title(place)+(place.locked?' · 준비 중':place.beta?' · BETA':'')
+    if(place.beta)item.onclick=()=>highlight(mod(places.indexOf(place)-goal))
     list.append(item)
   }
   function mark(){
     places.forEach((place,i)=>list.children[i].setAttribute('aria-current',String(place===active)))
   }
   function choose(place){
-    if(!place||place.locked||active===place)return
+    if(!place||active===place)return
     select(place)
-    mark();limits()
-    if(!web)history.replaceState(null,'','#'+place.id)
-  }
-  function limits(){
-    prev.disabled=list.scrollLeft<=1
-    next.disabled=list.scrollLeft+list.clientWidth>=list.scrollWidth-1
-    list.classList.toggle('atStart',prev.disabled)
-    list.classList.toggle('atEnd',next.disabled)
-    const current=list.querySelector('[aria-current=true]')
-    if(current){
-      const box=current.getBoundingClientRect(),rail=list.getBoundingClientRect()
-      const visible=(box.left+box.right)/2
-      el('startGame').querySelector('strong').textContent=visible<rail.left||visible>rail.right?active.location+' 시작':'시작'
-    }
-  }
-  function step(dir){
-    list.scrollBy({left:dir*(list.children[1].offsetLeft-list.children[0].offsetLeft),behavior:'smooth'})
+    mark()
+
   }
   mark()
-  list.children[places.indexOf(active)].scrollIntoView({inline:'nearest',block:'nearest'})
-  limits()
-  list.onscroll=limits
-  window.addEventListener('resize',limits)
+  // Reorder a single set of cards. There is only one live wing and floor picker.
+  const cards=Array.from(list.children),count=cards.length
+  let position=places.indexOf(active),goal=position,cursor=0,frame=0,drag=null,wheelAt=-Infinity
+  const mod=n=>(n%count+count)%count
+  const pitch=()=>cards[0].getBoundingClientRect().width+parseFloat(getComputedStyle(list).columnGap)
+  function paint(){
+    const first=Math.floor(position), offset=-(position-first+1)*pitch()
+    cards.forEach((card,i)=>{
+      const slot=mod(i-first+1)
+      card.style.order=slot
+      card.style.transform='translateX('+offset+'px)'
+      card.tabIndex=slot>=1&&slot<=3?0:-1
+    })
+  }
+  function animate(){
+    position+=(goal-position)*.27
+    if(Math.abs(goal-position)<.002)position=goal
+    paint()
+    frame=position===goal?0:requestAnimationFrame(animate)
+  }
+
+  function highlight(slot){
+    cursor=slot
+    const index=mod(goal+cursor)
+    choose(places[index])
+    cards.forEach((card,i)=>card.toggleAttribute('data-cursor',i===index))
+    list.setAttribute('aria-label','지점 목록 · '+cards[index].getAttribute('aria-label'))
+  }
+  function seek(n,slot=cursor){
+    list.dispatchEvent(new Event('slide'))
+    goal=n
+    highlight(slot)
+    if(!frame&&position!==goal)frame=requestAnimationFrame(animate)
+  }
+  function step(dir){
+    const slot=cursor+dir
+    if(slot<0||slot>2)seek(goal+dir)
+    else seek(goal,slot)
+  }
+  cards.forEach((card,i)=>card.addEventListener('focus',()=>{
+    const slot=mod(i-goal)
+    if(slot<3)highlight(slot)
+  }))
+  highlight(0)
+  paint()
+  window.addEventListener('resize',paint)
   prev.onclick=()=>step(-1)
   next.onclick=()=>step(1)
-  list.onkeydown=e=>{
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  list.addEventListener('wheel',e=>{
+    if(e.ctrlKey||drag)return
+    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY
+    if(!delta)return
     e.preventDefault()
-    if(e.key==='Home'||e.key==='End')list.scrollLeft=e.key==='Home'?0:list.scrollWidth
-    else step(e.key==='ArrowLeft'?-1:1)
+    if(e.timeStamp-wheelAt<145)return
+    wheelAt=e.timeStamp
+    step(Math.sign(delta))
+  },{passive:false})
+
+  function settle(){
+    cancelAnimationFrame(frame);frame=0;position=goal;paint()
   }
-  let drag
+  function toRail(){
+    list.focus({preventScroll:true})
+  }
+  function focusSetting(i){
+    const control=i===2?el('startGame'):form.querySelector('input[name="'+(i?'mode':'preset')+'"]:checked')
+    control.focus({preventScroll:true})
+  }
+  document.addEventListener('keydown',e=>{
+    if(form.hidden||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||drag)return
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter'].includes(e.key))return
+    const target=document.activeElement
+    if(target!==document.body&&!form.contains(target))return
+    const row=target.name==='preset'?0:target.name==='mode'?1:target===el('startGame')?2:-1
+    const side=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
+    const up=e.key==='ArrowUp',down=e.key==='ArrowDown'
+    const floors=form.querySelector('#floors:not([hidden])')
+    if(row>=0){
+      if(up||down){
+        e.preventDefault()
+        const nextRow=row+(up?-1:1)
+        if(nextRow<0)toRail()
+        else focusSetting(Math.min(2,nextRow))
+      }else if(side&&row<2){
+        e.preventDefault()
+        const option=form.querySelectorAll('input[name="'+target.name+'"]')[side<0?0:1]
+        if(option.disabled)return
+        option.focus();if(!option.checked)option.click()
+      }else if(e.key==='Enter'&&row<2){
+        e.preventDefault();focusSetting(row+1)
+      }
+      return
+    }
+    if(e.key==='Enter'&&target!==list&&target!==document.body)return
+    e.preventDefault()
+    if(side||e.key==='Home'||e.key==='End'){
+      if(side)step(side)
+      else if(e.key==='Home')seek(goal-mod(goal),0)
+      else seek(goal-mod(goal)+count-3,2)
+      toRail()
+      return
+    }
+    if(floors){
+      if(e.key==='Enter'){floors.querySelector(':enabled')?.click();return}
+      const options=Array.from(floors.querySelectorAll(':enabled'))
+      const i=options.indexOf(target)
+      if(down&&i===options.length-1){list.dispatchEvent(new Event('slide'));toRail()}
+      else options[Math.max(0,i+(up?-1:1))]?.focus()
+      return
+    }
+    if(down){focusSetting(0);return}
+    settle()
+    const card=cards[mod(goal+cursor)]
+    if(card.disabled){toRail();return}
+    card.click()
+    form.querySelector('#floors:not([hidden]) button:enabled')?.focus({preventScroll:true})
+  })
   list.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
-    drag={x:e.clientX,left:list.scrollLeft,id:e.pointerId,moved:false}
+    drag={x:e.clientX,start:position,id:e.pointerId,moved:false}
   }
   list.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return
     const dx=e.clientX-drag.x
     if(!drag.moved){
       if(Math.abs(dx)<5)return
+      cancelAnimationFrame(frame);frame=0
       list.setPointerCapture(e.pointerId)
       list.classList.add('dragging')
+      list.dispatchEvent(new Event('slide'))
       drag.moved=true
     }
-    list.scrollLeft=drag.left-dx
+    position=drag.start-dx/pitch()
+    paint()
   }
   function finishDrag(e){
     if(e.pointerId!==drag?.id)return
-    // Snap the name nearest the initial grab point under the pointer's
-    // original position. Clicks on a tab use its ordinary click handler.
-    if(drag.moved&&e.type==='pointerup'){
-      let nearest=Infinity,index=0
-      Array.from(list.children).forEach((button,i)=>{
-        const box=button.getBoundingClientRect(),dist=Math.abs(drag.x-box.left-box.width/2)
-        if(dist<nearest){nearest=dist;index=i}
+    if(drag.moved)seek(Math.round(position))
+    else if(e.type==='pointerup'&&!frame){
+      const i=cards.findIndex(c=>{
+        const b=c.getBoundingClientRect()
+        return e.clientX>=b.left&&e.clientX<=b.right
       })
-      choose(places[index])
+      if(i>=0&&mod(i-goal)<3)highlight(mod(i-goal))
     }
     drag=null
     list.classList.remove('dragging')
@@ -565,8 +759,15 @@ function createHome(places, directory, web=false){
   list.onpointerleave=e=>{if(!drag?.moved)finishDrag(e)}
   form.onsubmit=event=>{
     event.preventDefault()
+    if(active.locked)return
     film?.pause()
     const target=new URL(active.page,location.href)
+    if(active.beta){
+      target.searchParams.set('quality',form.elements.preset.value)
+      target.searchParams.set('from',web||location.pathname.endsWith('/index.html')?'index':'hub')
+      location.assign(target.href)
+      return
+    }
     if(web){
       target.hash=form.elements.preset.value+'-'+form.elements.mode.value
       location.assign(target.href)
@@ -577,11 +778,64 @@ function createHome(places, directory, web=false){
     target.searchParams.set('from','hub')
     location.assign(target.href)
   }
-  el('startGame').disabled=false
-  addEventListener('pageshow',()=>{form.reset();mode()})
+  
+for(const [placeIndex,locationInfo] of places.entries()){
+if(!locationInfo.floors||locationInfo.locked)continue
+const anchor=list.children[placeIndex]
+anchor.style.setProperty('--wing','url("'+locationInfo.wing+'")')
+const spin=document.createElement('div')
+spin.className='wing'
+spin.innerHTML='<i></i>'
+spin.setAttribute('aria-hidden','true')
+anchor.append(spin)
+const floorList=document.createElement('div')
+floorList.id='floors'
+floorList.hidden=true
+floorList.setAttribute('role','group')
+floorList.setAttribute('aria-label',locationInfo.label+' 층 선택')
+anchor.setAttribute('aria-controls','floors')
+anchor.setAttribute('aria-expanded','false')
+anchor.setAttribute('aria-label',locationInfo.label+' 층 선택')
+list.parentNode.append(floorList)
+function closeFloors(){floorList.hidden=true;anchor.setAttribute('aria-expanded','false')}
+const rows=locationInfo.floors
+for(const [i,[id,name]] of rows.entries()){
+ const tile=document.createElement('button')
+ tile.type='button'
+ tile.disabled=!name
+
+ const number=document.createElement('b');number.textContent=id;tile.append(number,name||'COMING SOON')
+ tile.style.setProperty('--order',rows.length-1-i)
+ tile.onclick=()=>{choose(locationInfo);closeFloors();anchor.focus({preventScroll:true})}
+ floorList.append(tile)
+}
+function alignFloors(){
+ if(floorList.hidden)return
+ const rect=anchor.getBoundingClientRect()
+ floorList.style.left=(rect.left-list.parentNode.getBoundingClientRect().left)+'px'
+ floorList.style.width=rect.width+'px'
+ const room=list.getBoundingClientRect().top-20
+ floorList.style.maxHeight=Math.max(72,room)+'px'
+ floorList.style.gridAutoRows=Math.min(38,Math.max(26,Math.floor((room-3*(rows.length-1))/rows.length)))+'px'
+ floorList.scrollTop=floorList.scrollHeight
+}
+anchor.onclick=()=>{
+ if(frame)return
+ highlight(mod(placeIndex-goal))
+ if(!floorList.hidden)return closeFloors()
+ floorList.hidden=false;anchor.setAttribute('aria-expanded','true');alignFloors()
+}
+document.addEventListener('pointerdown',e=>{if(!floorList.contains(e.target)&&!anchor.contains(e.target))closeFloors()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!floorList.hidden){closeFloors();anchor.focus()}})
+list.addEventListener('slide',closeFloors)
+window.addEventListener('resize',alignFloors)
+form.addEventListener('change',closeFloors)
 }
 
-createHome([{"id":"mapo","location":"마포점","space":"팀버핏","motion":"hugo-bbc00f4c0a.mp4","views":[["휴고","R-cfa6ebb83f.webp","64%"],["팀버핏 스튜디오","wide-6276fa32be.webp","50%"],["하이록스 존","hyrox-ec4ee7d1e1.webp","57%"]]}],false,true)
+  addEventListener('pageshow',()=>{form.reset();seek(0,0);settle();mode();playback()})
+}
+
+createHome([{"id":"mapo","location":"마포점","space":"팀버핏","motion":"hugo-677888ded9.mp4","views":[["햇살 아래 배틀로프를 하는 휴고","R-a2b1118275.webp","69%"]]}],false,true)
    // HTTP only. Start after the menu, without downloading the offline archive.
 // The renderer accepts both packed offline data and native buffer views.
 function loadBranch(files,engine){
@@ -669,7 +923,7 @@ function loadBranch(files,engine){
  if(form.hidden)launch()
 }
 
-   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-5a0dfcca31.js")
+   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-73e8dca096.js")
    </script></body></html>
 <!--
 MIT License
