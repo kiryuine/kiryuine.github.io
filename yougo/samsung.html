@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>Project: You, Go! · SAMSEONG BETA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Project: You, Go! · SAMSEONG BETA"><meta property="og:image" content="https://kiryuine.github.io/yougo/cards/samsung.webp">
+<style>*{box-sizing:border-box}
+body{background:#101517;color:white;overflow:hidden;margin:0;user-select:none;font:500 13px system-ui,sans-serif;letter-spacing:.02em}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+nav,aside,header,#loading{position:fixed;z-index:1;display:flex;align-items:center}
+header{inset:0 0 auto;justify-content:space-between;background:linear-gradient(#060c10a8,transparent);padding:clamp(20px,4vh,48px) 4vw 7vh;pointer-events:none;font-weight:700;letter-spacing:.1em}
+a{pointer-events:auto;color:inherit;text-decoration:none;line-height:2.5}
+small{color:#96ffd7;margin-left:.6em}
+#loading{inset:0;justify-content:center;font-size:15px;background:#101517;z-index:0}
+nav{left:0;bottom:0;width:100%;justify-content:center;gap:4px clamp(10px,2.3vw,38px);flex-wrap:wrap;padding:8vh 3vw max(6vh,42px);background:linear-gradient(transparent,#050b0ee6);pointer-events:none}
+button{position:relative;border:0;padding:10px 0;color:#fffd;background:none;font:inherit;text-shadow:0 1px 5px #000;cursor:pointer;pointer-events:auto}
+button:hover,button[aria-current=true]{color:#94ffd4}
+button[aria-current=true]:after{content:'';position:absolute;bottom:0;left:0;right:0;background:currentColor;height:2px}
+button b{font:600 10px system-ui;opacity:.7;margin-right:.6em}
+aside{inset:auto 0 max(2vh,12px);justify-content:center;font-size:11px;color:#c5cccc;pointer-events:none}
+body.quiet :is(header,nav,aside),[hidden]{display:none}
+@media(max-width:700px),(pointer:coarse){nav{font-size:12px;padding-bottom:38px}button b{display:none}aside{font-size:0}aside:after{content:'추정 배치　·　왼쪽 드래그 이동　 오른쪽 드래그 회전';font-size:11px}}
+
+#levels{position:fixed;top:calc(clamp(20px,4vh,48px) + 33px);right:4vw;display:flex;gap:16px;z-index:2}
+#levels a{font-size:12px;text-shadow:0 1px 5px black;font-weight:650}
+#levels a[aria-current],#levels a:hover{color:#a4ffda;border-bottom:2px solid}
+body.quiet #levels{display:none}
+@media(max-width:490px){header{font-size:11px;letter-spacing:.025em}small{font-size:9px}#levels a{font-size:11px}nav{gap:2px 12px}}
+</style><body><script>window.coachFiles={"coach":"mapo/coach-2b9aa3b686.glb","f_idle_neutral_01":"mapo/f_idle_neutral_01-29968b6b80.glb","f_walk_neutral_01":"mapo/f_walk_neutral_01-a0a7f473d2.glb","f_run_neutral_01":"mapo/f_run_neutral_01-ac2e21b83d.glb","f_idle_look_around_01":"mapo/f_idle_look_around_01-25be2283ac.glb"}</script>
+<header><a href="index.html" id="home">← HOME</a><span>SAMSEONG <small>BETA</small></span></header><div id="levels" role="group" aria-label="층 이동"></div>
+<div id="loading" role="status">삼성점 공간 준비 중</div>
+<nav aria-label="공간 이동"></nav><aside>도면·사진 기반 추정 배치　·　WASD 이동　 드래그로 회전　 H 메뉴</aside>
+<script>if(new URLSearchParams(location.search).get('from')==='hub'||(location.protocol==='file:'&&new URLSearchParams(location.search).get('from')!=='index'))document.getElementById('home').href='Project YouGo.html'</script>
+<script src="tours-b41ba28475.js"></script>
+<script>var venue=(()=>{var P=Object.defineProperty;var J=Object.getOwnPropertyDescriptor;var Q=Object.getOwnPropertyNames;var V=Object.prototype.hasOwnProperty;var X=(t,r)=>()=>(t&&(r=t(t=0)),r);var U=(t,r)=>{for(var T in r)P(t,T,{get:r[T],enumerable:!0})},Z=(t,r,T,M)=>{if(r&&typeof r=="object"||typeof r=="function")for(let d of Q(r))!V.call(t,d)&&d!==T&&P(t,d,{get:()=>r[d],enumerable:!(M=J(r,d))||M.enumerable});return t};var m=t=>Z(P({},"__esModule",{value:!0}),t);var O={};U(O,{default:()=>_});var S,k,n,N,h,_,j=X(()=>{S=Math.PI/2,k=Math.PI,n=2370092,N=479550,h=11450040,_={height:3.65,floor:"B1",bounds:[-5.8,-4.3,14.5,14.6],views:[["\uB300\uAE30\uC11D",1.86,13.98,-1.84,9.38],["\uC2A4\uD29C\uB514\uC624",-4.82,2.2,14.5,2.2],["\uC6E8\uC774\uD2B8 \uB799",-1.35,-1.55,12.9,2.85],["\uC18C\uB3C4\uAD6C",-.4,4.25,5.37,8.47]],build({box:t,wall:r,glass:T,mirror:M,floor:d,track:q,station:x,sign:u,logo:v,screen:y,light:A,desk:C,shadow:D,solid:G,ceiling:B,ball:H,dumbbells:K}){d(4.35,2.2,20.3,13),B(4.35,2.2,20.3,13,n),r(14.5,2.2,.16,13,7633013),r(-5.8,2.2,.16,13,n),r(4.35,-4.3,20.3,.16,n),r(7.62,8.7,13.76,.16,4278092),r(7.6,8.27,2.68,.75,5593945),T(-3.64,8.7,4.32,.1),r(-1.14,8.7,.68,.65,4278092),t(-.03,3.14,8.7,1.54,1.02,.15,n),u("TEAMBUTFIT",-.03,2.93,8.8,1.48,0,"#ffffff","transparent");for(let f=-3.8;f<=8.2;f+=2)t(14.41,1.49,f,.014,2.98,.014,h);t(14.28,3.32,2.2,.28,.66,12.84,n),t(14.125,3,2.2,.03,.065,12.84,"mint");for(let f of[-1,1])t(4.35,3.32,2.2+f*6.27,20.12,.66,.3,n),t(4.35,3,2.2+f*6.11,20.12,.065,.024,"mint");v(14.35,1.71,2.2,3.62,-S),u("SAMSEONG",14.35,.65,2.2,1.67,-S,"#14191c","transparent",7),A(13.18,2.6,2.2,9,5,4849604),A(8.85,2.73,7.54,9,6,1703853),q(4.35,2.2,20.1,3.52,1),M(4.35,-4.195,19.95);for(let f of[-3.87,-.77,2.33,5.43,8.53,11.63])x("rack",f,-4.09);for(let f of[-3.87,2.33,8.53])y(f,2.62,-3.46,1.65);for(let f of[13.52,12.56,11.6,10.64])x("ski",f,7.79,k);x("bike",9.6,7.73,k),r(6.83,7.53,.82,.67,n,.065);for(let f=0;f<4;f++){let o=6.55+f*.185;t(o,1.13,7.53,.033,2.15,.033,h);for(let c of[.24,2])t(o,c,7.53,.055,.42,.055,h);t(o,.169,7.53,.084,.23,.084,n)}for(let f of[5.04,2.73]){K(f,8.15,k),t(f,1.45,8.15,2.28,.045,.57,n);for(let o of[-1.06,1.06])t(f+o,.73,8.36,.05,1.46,.05,n);for(let o=0;o<5;o++)H(f-.89+o*.445,8.15,.185,2633520,1.658)}d(-1.15,11.65,9.3,5.9,"concrete"),B(-1.15,11.65,9.3,5.9,n),r(-5.8,11.65,.14,5.9,5330778),r(-1.15,14.6,9.3,.15,6252651),T(3.5,11.65,.12,5.9),A(-2.4,2.75,11.25,12,6,16773599),C(-1.12,9.47,1.16),t(2.08,2.26,8.82,2.51,.86,.1,1185305),u("DYNAFIT",1.46,2.25,8.88,1.01,0,"#ffffff","transparent"),u("TEAM BUTFIT",2.68,2.25,8.88,1.08,0,"#ffffff","transparent"),r(-3.73,9.15,3.68,.62,h,.94),t(-3.73,.96,9.15,3.7,.04,.65,n);for(let f=0;f<3;f++){let o=-4.17+f*.68;t(o,.79,9.466,.58,.19,.02,n),u(["WASTE","PLASTIC","OUR KITS"][f],o,.59,9.48,.43,0,"#ffffff","transparent")}t(-2.15,1.31,9.15,.41,.66,.43,14672351),t(-2.15,1.23,9.37,.32,.27,.012,n);function E(f,o,c,i){let e=Math.cos(c),a=Math.sin(c);G(f,o,e?1.72:.56,e?.56:1.72),D(f,o,e?2.3:1.05,e?1.05:2.3);let p=(s,I,F,L,R,W,Y)=>t(f+s*e+F*a,I,o-s*a+F*e,L,R,W,Y,c);p(0,.372,0,1.71,.085,.078,n);for(let s of[-.63,.63])p(s,.19,0,.063,.36,.065,n),p(s,.028,0,.068,.056,.54,n);for(let s=0;s<3;s++){let I=(s-1)*.56;p(I,.44,0,.515,.058,.49,N),p(I,.641,-.217,.515,.37,.056,N),u(String(i+s).padStart(2,"0"),f+I*e-.184*a,.735,o-I*a-.184*e,.118,c,"#ffffff","transparent",1.5)}}E(-3.27,10.58,0,9),E(-1.87,11.96,-S,12),E(-4.67,11.96,S,6);for(let f=0;f<2;f++)for(let o=0;o<3;o++){let c=-3.48+f*.413,i=11.47+o*.46,e=o===2?n:1392441;r(c,i,.4,.447,e,.57);for(let a of[.18,.47])for(let p of[-1,1])t(c+.201*p,a,i,.008,.054,.146,1054744),t(c,a,i+.225*p,.146,.054,.008,1054744);for(let a of[.271,.556])t(c,a,i,.41,.027,.453,e)}}}});var z={};U(z,{default:()=>$});var $=[[null,(j(),m(O)).default]];return m(z);})();
+
+const route=new URL(location.href)
+const choices=venue.default
+const selected=choices.find(([,s])=>s.floor===route.searchParams.get('floor'))||choices.find(([,s])=>s.floor===null)||choices[0]
+if(choices.length>1){
+ for(const [name,spec] of choices){
+   const link=document.createElement('a')
+   link.textContent=spec.floor+' '+name
+   route.searchParams.set('floor',spec.floor)
+   link.href=route.href
+   if(selected[1]===spec)link.setAttribute('aria-current','page')
+   document.getElementById('levels').append(link)
+ }
+}
+visit.start(selected[1],"SAMSEONG").catch(e=>{document.getElementById('loading').textContent='공간을 열지 못했어요. 새로고침해 주세요.';console.error(e);throw e})</script></body></html>

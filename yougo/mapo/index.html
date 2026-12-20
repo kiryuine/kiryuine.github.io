@@ -206,15 +206,15 @@
 #qualityPicker #branches .wing{position:absolute;top:46%;left:50%;width:54%;aspect-ratio:400/238;transform:translate(-50%,-50%);overflow:hidden;pointer-events:none}
 #qualityPicker #branches .wing i{position:absolute;inset:0;background:var(--wing) 0 0/1000% 1000%;animation:wx .36s steps(10,end) infinite,wy 3.6s steps(10,end) infinite}
 @keyframes wx{to{background-position-x:111.111111%}}@keyframes wy{to{background-position-y:111.111111%}}
-#qualityPicker #floors{position:absolute;bottom:calc(100% + 7px);left:0;container-type:inline-size;overflow-x:hidden;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;z-index:3;scrollbar-width:thin;scrollbar-color:#aaa #141719;display:grid;gap:3px;isolation:isolate}
-#qualityPicker #floors[hidden]{display:none}
-#qualityPicker #floors button{display:flex;align-items:center;gap:10px;border-radius:6px;padding:0 12px;font:550 10px system-ui;letter-spacing:.05em;color:#979da0;background:#111517f5;box-shadow:inset 0 0 0 1px #ffffff12;cursor:default;animation:rise .29s ease-out backwards;animation-delay:calc(var(--order)*30ms)}
-#qualityPicker #floors b{width:29px;text-align:left;font-weight:650;font-size:11px}
-#qualityPicker #floors button:enabled{color:#89ffcc;background:#092b22;cursor:pointer;box-shadow:inset 0 0 0 1px #6cfbc4b5;text-shadow:0 0 10px #43fba682}
-#qualityPicker #floors button{padding:0 6cqw;gap:3cqw;font-size:clamp(8px,7cqw,10px);letter-spacing:.02em;white-space:nowrap}
-#qualityPicker #floors b{width:21cqw;font-size:clamp(8px,8cqw,11px)}
+#qualityPicker .floors{position:absolute;bottom:calc(100% + 7px);left:0;container-type:inline-size;overflow-x:hidden;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;z-index:3;scrollbar-width:thin;scrollbar-color:#aaa #141719;display:grid;gap:3px;isolation:isolate}
+#qualityPicker .floors[hidden]{display:none}
+#qualityPicker .floors button{display:flex;align-items:center;gap:10px;border-radius:6px;padding:0 12px;font:550 10px system-ui;letter-spacing:.05em;color:#979da0;background:#111517f5;box-shadow:inset 0 0 0 1px #ffffff12;cursor:default;animation:rise .29s ease-out backwards;animation-delay:calc(var(--order)*30ms)}
+#qualityPicker .floors b{width:29px;text-align:left;font-weight:650;font-size:11px}
+#qualityPicker .floors button:enabled{color:#89ffcc;background:#092b22;cursor:pointer;box-shadow:inset 0 0 0 1px #6cfbc4b5;text-shadow:0 0 10px #43fba682}
+#qualityPicker .floors button{padding:0 6cqw;gap:3cqw;font-size:clamp(8px,7cqw,10px);letter-spacing:.02em;white-space:nowrap}
+#qualityPicker .floors b{width:21cqw;font-size:clamp(8px,8cqw,11px)}
 @container (max-width:117px){
- #qualityPicker #floors button{padding:0 4cqw;gap:3cqw;font-size:min(9px,9cqw)}
+ #qualityPicker .floors button{padding:0 4cqw;gap:3cqw;font-size:min(9px,9cqw)}
 }
 @keyframes rise{from{opacity:0;transform:translateY(17px)}}
 
@@ -232,13 +232,13 @@
 #qualityPicker #branches button:disabled{align-items:center;padding:0 0 11px}
 #qualityPicker #branches button:disabled span{font:500 min(10px,6.85cqw)/1.15 system-ui;letter-spacing:.01em;color:#b9babc;text-align:center;max-width:98%;text-wrap:balance}
 #qualityPicker #branches button:disabled small{font-size:min(11px,9cqw);color:#e8e8ec}
-#qualityPicker #floors b{flex:none}
-#qualityPicker #floors button:disabled{font-size:min(9px,6.7cqw);letter-spacing:.025em}
-#qualityPicker #floors{scrollbar-width:none}
-#qualityPicker #floors::-webkit-scrollbar{display:none}
+#qualityPicker .floors b{flex:none}
+#qualityPicker .floors button:disabled{font-size:min(9px,6.7cqw);letter-spacing:.025em}
+#qualityPicker .floors{scrollbar-width:none}
+#qualityPicker .floors::-webkit-scrollbar{display:none}
 @container(max-width:117px){
  #qualityPicker #branches button:disabled span{font-size:8px}
- #qualityPicker #floors button:disabled{font-size:7px;letter-spacing:0}
+ #qualityPicker .floors button:disabled{font-size:7px;letter-spacing:0}
 }
 #qualityPicker #branches{overflow:clip}
 #qualityPicker #branches button:disabled span{font-size:min(10px,7cqw);line-height:1.2}
@@ -247,7 +247,7 @@
  #qualityPicker #branches button:disabled{padding-bottom:6px}
 }
 #qualityPicker #branches:focus-visible{outline:none}
-#qualityPicker #floors button:focus-visible{outline:1px solid white;outline-offset:-2px}
+#qualityPicker .floors button:focus-visible{outline:1px solid white;outline-offset:-2px}
 #qualityPicker #startGame:focus-visible{outline:none;text-decoration:underline;text-underline-offset:6px}
 #qualityPicker #branches button[data-beta]{padding:0 0 10px;align-items:center}
 #qualityPicker #branches button[data-beta]:before{background:linear-gradient(transparent,#030a0add)}
@@ -261,7 +261,7 @@
   font:350 clamp(34px,min(4.6vw,7svh),78px)/1.06 system-ui,sans-serif;
   letter-spacing:-.055em;text-shadow:0 2px 18px #0006;
 }
-#qualityPicker:has(#floors:not([hidden])) .projectTitle{opacity:0}
+#qualityPicker:has(.floors:not([hidden])) .projectTitle{opacity:0}
 #qualityPicker .projectTitle strong{font-weight:750}
 #qualityPicker #branches{padding-top:25px;margin-top:-21px}
 #qualityPicker #branches button[aria-expanded=false]{overflow:visible}
@@ -281,9 +281,13 @@
 }
 
 @media(orientation:landscape) and (max-height:450px){
-  #qualityPicker:has(#floors:not([hidden])) .homeFoot{display:none}
-  #qualityPicker:has(#floors:not([hidden])) .launch{margin-bottom:0}
+  #qualityPicker:has(.floors:not([hidden])) .homeFoot{display:none}
+  #qualityPicker:has(.floors:not([hidden])) .launch{margin-bottom:0}
 }
+
+#qualityPicker .floors button[aria-pressed=false]{background:#102322;color:#d0e3df;box-shadow:inset 0 0 0 1px #748c8b70;text-shadow:none}
+#qualityPicker .floors button:hover:enabled{color:#fff}
+#qualityPicker #branches button[data-beta][aria-expanded] small{font-size:min(9px,7cqw);padding:2px 4px}
 </style>
   <a id="cancelLoad" class="hubBack" hidden>‹ 지점 선택으로</a>
   <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
@@ -507,9 +511,9 @@ function createHome(places, directory, web=false){
   const hugo=params.get('hugo')
   const requested=legacy?(hugo==='on'?'play':hugo==='off'?'tour':null):params.get('mode')
   const auto=!directory&&['high','low'].includes(preset)&&['tour','play'].includes(requested)
-  const title=p=>p.location+(p.floors?' 2F STUDIO':'')
+  const title=p=>p.location+(p.id==='mapo'?' 2F STUDIO':'')
   const introduced=new Set()
-  let active,slide=0,film,mapoMode='play'
+  let active,slide=0,film
   function playback(){
     if(!film)return
     if(form.hidden||document.hidden||slide!==0)film.pause()
@@ -529,8 +533,8 @@ function createHome(places, directory, web=false){
   }
   function mode(){
     const tour=form.elements.mode.value==='tour'
-    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':'코치가 되어 휴고와 함께 공간을 경험하세요.'
-    if(active.id==='mapo')mapoMode=form.elements.mode.value
+    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':active.id==='mapo'?'코치가 되어 휴고와 함께 공간을 경험하세요.':'코치의 시점으로 공간을 둘러보세요.'
+
   }
   function select(place){
     film?.pause()
@@ -538,8 +542,7 @@ function createHome(places, directory, web=false){
     active=place
     if(directory){
       el('startGame').disabled=!!place.locked
-      form.querySelector('input[value=play]').disabled=!!place.beta
-      form.elements.mode.value=place.beta?'tour':mapoMode
+
     }
     form.setAttribute('aria-label',title(place)+' 시작 설정')
     el('startGame').setAttribute('aria-label',title(place)+' START')
@@ -592,6 +595,7 @@ function createHome(places, directory, web=false){
     if(target!==document.body&&!form.contains(target))return
     if(target.closest('a,#prevPlaces,#nextPlaces'))return
     e.preventDefault()
+    if(target.closest('.floors:not([hidden])'))target.click()
     if(e.repeat||el('startGame').disabled||form.querySelector('.dragging'))return
     el('startGame').click()
   })
@@ -608,7 +612,8 @@ function createHome(places, directory, web=false){
     item.type='button'
     if(place.cover){
       const cover=new Image()
-      cover.alt='';cover.draggable=false;cover.src=place.cover
+      cover.alt='';cover.draggable=false
+      if(!place.beta)cover.src=place.cover
       item.append(cover)
     }
     const name=document.createElement('span')
@@ -617,7 +622,7 @@ function createHome(places, directory, web=false){
     if(place.beta){
       item.dataset.beta=''
       const badge=document.createElement('small')
-      badge.textContent='BETA'
+      badge.textContent='BETA'+(place.entry?' · '+place.entry:'')
       item.append(badge)
     }
     if(place.locked){
@@ -650,6 +655,10 @@ function createHome(places, directory, web=false){
     const first=Math.floor(position), offset=-(position-first+1)*pitch()
     cards.forEach((card,i)=>{
       const slot=mod(i-first+1)
+      if(slot<=4 && places[i].beta){
+        const cover=card.querySelector('img')
+        if(cover&&!cover.hasAttribute('src'))cover.src=places[i].views[0][1]
+      }
       card.style.order=slot
       card.style.transform='translateX('+offset+'px)'
       card.tabIndex=slot>=1&&slot<=3?0:-1
@@ -717,7 +726,7 @@ function createHome(places, directory, web=false){
     const row=target.name==='preset'?0:target.name==='mode'?1:target===el('startGame')?2:-1
     const side=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
     const up=e.key==='ArrowUp',down=e.key==='ArrowDown'
-    const floors=form.querySelector('#floors:not([hidden])')
+    const floors=form.querySelector('.floors:not([hidden])')
     if(row>=0){
       if(up||down){
         e.preventDefault()
@@ -752,7 +761,8 @@ function createHome(places, directory, web=false){
     const card=cards[mod(goal+cursor)]
     if(card.disabled){toRail();return}
     card.click()
-    form.querySelector('#floors:not([hidden]) button:enabled')?.focus({preventScroll:true})
+    const activeList=form.querySelector('.floors:not([hidden])')
+    if(activeList)(activeList.querySelector('[aria-pressed=true]')||activeList.querySelector(':enabled'))?.focus({preventScroll:true})
   })
   list.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
@@ -793,12 +803,15 @@ function createHome(places, directory, web=false){
     film?.pause()
     const target=new URL(active.page,location.href)
     if(active.beta){
+      target.searchParams.set('mode',form.elements.mode.value)
+      if(active.entry)target.searchParams.set('floor',active.entry)
       target.searchParams.set('quality',form.elements.preset.value)
       target.searchParams.set('from',web||location.pathname.endsWith('/index.html')?'index':'hub')
       location.assign(target.href)
       return
     }
     if(web){
+      if(form.enterMapo?.())return
       target.hash=form.elements.preset.value+'-'+form.elements.mode.value
       location.assign(target.href)
       return
@@ -812,18 +825,21 @@ function createHome(places, directory, web=false){
 for(const [placeIndex,locationInfo] of places.entries()){
 if(!locationInfo.floors||locationInfo.locked)continue
 const anchor=list.children[placeIndex]
+if(locationInfo.wing){
 anchor.style.setProperty('--wing','url("'+locationInfo.wing+'")')
 const spin=document.createElement('div')
 spin.className='wing'
 spin.innerHTML='<i></i>'
 spin.setAttribute('aria-hidden','true')
 anchor.append(spin)
+}
 const floorList=document.createElement('div')
-floorList.id='floors'
+floorList.className='floors'
+floorList.id=locationInfo.id==='mapo'?'floors':'floors-'+locationInfo.id
 floorList.hidden=true
 floorList.setAttribute('role','group')
 floorList.setAttribute('aria-label',locationInfo.label+' 층 선택')
-anchor.setAttribute('aria-controls','floors')
+anchor.setAttribute('aria-controls',floorList.id)
 anchor.setAttribute('aria-expanded','false')
 anchor.setAttribute('aria-label',locationInfo.label+' 층 선택')
 list.parentNode.append(floorList)
@@ -836,7 +852,16 @@ for(const [i,[id,name]] of rows.entries()){
 
  const number=document.createElement('b');number.textContent=id;tile.append(number,name||'COMING SOON')
  tile.style.setProperty('--order',rows.length-1-i)
- tile.onclick=()=>{choose(locationInfo);closeFloors();anchor.focus({preventScroll:true})}
+ if(locationInfo.entry)tile.setAttribute('aria-pressed',String(id===locationInfo.entry))
+ tile.onclick=()=>{
+   if(locationInfo.entry){
+     locationInfo.entry=id
+     for(const row of floorList.children)row.setAttribute('aria-pressed',String(row===tile))
+     anchor.querySelector('small').textContent='BETA · '+id
+     anchor.setAttribute('aria-label',locationInfo.label+' '+id+' '+name+' 층 선택')
+   }
+   choose(locationInfo);closeFloors();anchor.focus({preventScroll:true})
+ }
  floorList.append(tile)
 }
 function alignFloors(){
@@ -848,13 +873,14 @@ function alignFloors(){
  const room=list.parentNode.getBoundingClientRect().top-top-19
  floorList.style.maxHeight=Math.max(28,room)+'px'
  floorList.style.gridAutoRows=Math.min(38,Math.max(26,Math.floor((room-3*(rows.length-1))/rows.length)))+'px'
- const available=floorList.querySelector('button:enabled')
+ const available=floorList.querySelector('[aria-pressed=true]')||floorList.querySelector('button:enabled')
  if(available)floorList.scrollTop=available.offsetTop-(floorList.clientHeight-available.offsetHeight)/2
 }
 anchor.onclick=()=>{
  if(frame)return
  highlight(mod(placeIndex-goal))
  if(!floorList.hidden)return closeFloors()
+ list.dispatchEvent(new Event('slide'))
  floorList.hidden=false;anchor.setAttribute('aria-expanded','true');alignFloors()
 }
 document.addEventListener('pointerdown',e=>{if(!floorList.contains(e.target)&&!anchor.contains(e.target))closeFloors()})
@@ -864,7 +890,10 @@ window.addEventListener('resize',alignFloors)
 form.addEventListener('change',closeFloors)
 }
 
-  addEventListener('pageshow',()=>{form.reset();seek(0,0);settle();mode();playback()})
+  addEventListener('pageshow',event=>{
+    if(event.persisted){form.reset();seek(0,0);settle();mode()}
+    playback()
+  })
 }
 
 createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"hugo-792bfe6305.mp4","loopStart":6,"views":[["햇살 아래 배틀로프를 하는 휴고","R-c239b69aa7.webp","69%"]]}],false,true)
@@ -875,6 +904,7 @@ function loadBranch(files,engine){
  form.dataset.web='true'
  for(const link of document.querySelectorAll('.hubBack')){
    link.href='../'
+   if(window.frameElement?.dataset.preparing)link.target='_top'
    link.hidden=false
  }
  const submit=el('startGame')
@@ -913,7 +943,7 @@ function loadBranch(files,engine){
    }
    try{
      await Promise.all(tasks.map(async ({kind,key,src,size})=>{
-       const response=await fetch(src,{signal:stop.signal})
+       const response=await fetch(src,{signal:stop.signal,cache:'force-cache'})
        if(!response.ok)throw Error('Unavailable '+src)
        const bytes=await response.arrayBuffer()
        if(bytes.byteLength!==size)throw Error('Incomplete '+src)
@@ -940,6 +970,7 @@ function loadBranch(files,engine){
      observer.observe(meter,{attributes:true,attributeFilter:['aria-valuenow']})
      await player()
    }catch(e){
+     if(window.frameElement?.dataset.preparing)window.frameElement.dataset.failed='true'
      el('boot').classList.add('failed')
      stop.abort()
      urls.forEach(url=>URL.revokeObjectURL(url))
@@ -956,7 +987,7 @@ function loadBranch(files,engine){
  if(form.hidden)launch()
 }
 
-   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-45e389351a.js")
+   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-0f76c4d4e9.js")
    </script></body></html>
 <!--
 MIT License

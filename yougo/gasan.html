@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>Project: You, Go! · GASAN BETA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Project: You, Go! · GASAN BETA"><meta property="og:image" content="https://kiryuine.github.io/yougo/cards/gasan.webp">
+<style>*{box-sizing:border-box}
+body{background:#101517;color:white;overflow:hidden;margin:0;user-select:none;font:500 13px system-ui,sans-serif;letter-spacing:.02em}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+nav,aside,header,#loading{position:fixed;z-index:1;display:flex;align-items:center}
+header{inset:0 0 auto;justify-content:space-between;background:linear-gradient(#060c10a8,transparent);padding:clamp(20px,4vh,48px) 4vw 7vh;pointer-events:none;font-weight:700;letter-spacing:.1em}
+a{pointer-events:auto;color:inherit;text-decoration:none;line-height:2.5}
+small{color:#96ffd7;margin-left:.6em}
+#loading{inset:0;justify-content:center;font-size:15px;background:#101517;z-index:0}
+nav{left:0;bottom:0;width:100%;justify-content:center;gap:4px clamp(10px,2.3vw,38px);flex-wrap:wrap;padding:8vh 3vw max(6vh,42px);background:linear-gradient(transparent,#050b0ee6);pointer-events:none}
+button{position:relative;border:0;padding:10px 0;color:#fffd;background:none;font:inherit;text-shadow:0 1px 5px #000;cursor:pointer;pointer-events:auto}
+button:hover,button[aria-current=true]{color:#94ffd4}
+button[aria-current=true]:after{content:'';position:absolute;bottom:0;left:0;right:0;background:currentColor;height:2px}
+button b{font:600 10px system-ui;opacity:.7;margin-right:.6em}
+aside{inset:auto 0 max(2vh,12px);justify-content:center;font-size:11px;color:#c5cccc;pointer-events:none}
+body.quiet :is(header,nav,aside),[hidden]{display:none}
+@media(max-width:700px),(pointer:coarse){nav{font-size:12px;padding-bottom:38px}button b{display:none}aside{font-size:0}aside:after{content:'추정 배치　·　왼쪽 드래그 이동　 오른쪽 드래그 회전';font-size:11px}}
+
+#levels{position:fixed;top:calc(clamp(20px,4vh,48px) + 33px);right:4vw;display:flex;gap:16px;z-index:2}
+#levels a{font-size:12px;text-shadow:0 1px 5px black;font-weight:650}
+#levels a[aria-current],#levels a:hover{color:#a4ffda;border-bottom:2px solid}
+body.quiet #levels{display:none}
+@media(max-width:490px){header{font-size:11px;letter-spacing:.025em}small{font-size:9px}#levels a{font-size:11px}nav{gap:2px 12px}}
+</style><body><script>window.coachFiles={"coach":"mapo/coach-2b9aa3b686.glb","f_idle_neutral_01":"mapo/f_idle_neutral_01-29968b6b80.glb","f_walk_neutral_01":"mapo/f_walk_neutral_01-a0a7f473d2.glb","f_run_neutral_01":"mapo/f_run_neutral_01-ac2e21b83d.glb","f_idle_look_around_01":"mapo/f_idle_look_around_01-25be2283ac.glb"}</script>
+<header><a href="index.html" id="home">← HOME</a><span>GASAN <small>BETA</small></span></header><div id="levels" role="group" aria-label="층 이동"></div>
+<div id="loading" role="status">가산점 공간 준비 중</div>
+<nav aria-label="공간 이동"></nav><aside>도면·사진 기반 추정 배치　·　WASD 이동　 드래그로 회전　 H 메뉴</aside>
+<script>if(new URLSearchParams(location.search).get('from')==='hub'||(location.protocol==='file:'&&new URLSearchParams(location.search).get('from')!=='index'))document.getElementById('home').href='Project YouGo.html'</script>
+<script src="tours-b41ba28475.js"></script>
+<script>var venue=(()=>{var A=Object.defineProperty;var F=Object.getOwnPropertyDescriptor;var G=Object.getOwnPropertyNames;var S=Object.prototype.hasOwnProperty;var k=(t,r)=>()=>(t&&(r=t(t=0)),r);var T=(t,r)=>{for(var o in r)A(t,o,{get:r[o],enumerable:!0})},q=(t,r,o,a)=>{if(r&&typeof r=="object"||typeof r=="function")for(let n of G(r))!S.call(t,n)&&n!==o&&A(t,n,{get:()=>r[n],enumerable:!(a=F(r,n))||a.enumerable});return t};var p=t=>q(A({},"__esModule",{value:!0}),t);var h={};T(h,{default:()=>L});var L,z=k(()=>{L={floor:"B1",height:3.75,bounds:[0,0,16.8,15.7],views:[["\uC785\uAD6C",12.85,15.1,12.85,10],["\uD2B8\uB799",1.55,5.65,16.8,5.65],["\uB799",11.6,4.3,6.1,1.1],["\uB85C\uC789",13,7.55,5.8,10.45],["\uB85C\uACE0 \uC6D4",15.75,5.65,1,5.65]],build({box:t,wall:r,glass:o,mirror:a,floor:n,track:j,station:x,sign:d,logo:m,screen:v,light:I,shadow:B,solid:E,ceiling:M,ball:N,dumbbells:P}){let i=Math.PI/2,c=2501938,s=12239293;n(8.4,5.6,16.8,11.2),M(8.4,5.6,16.8,11.2,1448220),r(8.4,0,16.8,.16,c),r(0,5.6,.16,11.2,c),r(16.8,5.6,.16,11.2,s),r(5.1,11.2,10.2,.15,4804686);for(let e of[1.8,3.6,5.4,7.2,9])t(16.707,1.8,e,.018,3.6,.018,8489864);t(16.64,3.21,5.6,.21,.44,11.2,6911348),t(16.57,2.985,5.6,.06,.036,11.2,"mint"),t(8.4,3.05,.19,16.45,.045,.09,"mint"),t(8.4,3.05,11.08,16.45,.045,.065,"mint"),m(16.53,1.67,5.65,3.82,-i),d("GASAN",16.5,.58,5.65,1.42,-i,"#0e1c19","transparent"),I(15.7,2.78,5.7,13,6,4652950),j(8.41,5.65,16.52,2.45,1),a(8.4,.1,16.45);for(let e=0;e<6;e++){let f=1.55+e*2.73;x("rack",f,.27),v(f,2.83,.35,1.94)}t(.84,1.1,11.104,1.1,2.2,.04,c),t(.84,1.07,11.069,1.023,2.14,.034,6778475),t(1.21,.994,11.02,.18,.033,.084,s);for(let e of[2.8,8.75]){t(4.8,3.49,e,1.09,.29,1.09,6712688),t(4.8,3.317,e,1.17,.083,1.17,s);for(let f of[-1,1])t(4.8+.48*f,3.268,e,.079,.021,.82,c),t(4.8,3.268,e+.48*f,.82,.021,.079,c);for(let f=-6;f<=6;f++)t(4.8+f*.055,3.264,e,.026,.023,.703,5594465)}for(let e of[2.15,3.15])x("rower",e,9.62);for(let e of[5.13,7.6]){P(e,10.56,Math.PI);for(let f=-2;f<=2;f++)N(e+f*.41,9.88,.178,2701624)}r(9.56,10.58,1.14,1.22,7503481);for(let e=0;e<9;e++)t(9.56,.23+e*.084,9.956,.72,.035,.032,c);for(let e of[14.82,15.66])r(e,10.54,.8,.83,c,.75),d("B",e,.39,10.11,.25,Math.PI,"#e4f0ef","transparent",1);n(13.5,13.45,6.6,4.5,"concrete"),M(13.5,13.45,6.6,4.5,2106407,"z"),r(10.2,13.45,.15,4.5,7633015),r(16.8,13.45,.16,4.5,9475733),r(13.5,15.7,6.6,.15,8160645),o(11.02,11.2,1.64,.075),o(15.28,11.2,3.04,.075),t(12.8,2.9,11.2,1.96,1.08,.12,c),d("TEAMBUTFIT",13.35,2.87,11.33,3.35,0,"#bedfff","#122333",6.8),I(13.3,2.83,11.8,6,4,9554687);for(let e of[11.85,13.75])t(e,1.2,11.2,.05,2.4,.09,c),t(e,1.11,11.33,.035,.68,.07,s);for(let e=0;e<5;e++){let f=14.1+e*.528;t(f,.445,11.7,.5,.08,.46,296276),t(f,.625,11.48,.5,.37,.06,492880,0,-.16),t(f,.215,11.66,.055,.43,.07,c),t(f,.022,11.66,.07,.042,.49,c)}E(15.155,11.69,2.65,.54),B(15.155,11.69,2.7,.67);for(let e=0;e<7;e++)for(let f=0;f<8;f++)t(10.3,1.08+f*.132,11.55+e*.245,.015,.104,.224,(e+f)%3?1674852:9816769),t(10.31,1.08+f*.132,11.55+e*.245,.012,.021,.15,14019298);r(10.62,13.75,.58,.53,14804451,1.28),t(10.92,1,13.75,.022,.34,.38,c),d("TEAM  /  GASAN",16.704,2.19,13.5,2.46,-i,"#21302c","#a3c8b5");for(let e=0;e<3;e++){let f=12.63+e*.85;t(16.7,1.37,f,.04,.99,.73,c),d(["TRAIN","MOVE","LIFT"][e],16.66,1.55,f,.57,-i,"#52efaa","transparent",3.7);for(let u=0;u<4;u++)t(16.66,1.34-.058*u,f,.01,.016,.5-.044*u,s)}}}});var R={};T(R,{default:()=>O});var O=[[null,(z(),p(h)).default]];return p(R);})();
+
+const route=new URL(location.href)
+const choices=venue.default
+const selected=choices.find(([,s])=>s.floor===route.searchParams.get('floor'))||choices.find(([,s])=>s.floor===null)||choices[0]
+if(choices.length>1){
+ for(const [name,spec] of choices){
+   const link=document.createElement('a')
+   link.textContent=spec.floor+' '+name
+   route.searchParams.set('floor',spec.floor)
+   link.href=route.href
+   if(selected[1]===spec)link.setAttribute('aria-current','page')
+   document.getElementById('levels').append(link)
+ }
+}
+visit.start(selected[1],"GASAN").catch(e=>{document.getElementById('loading').textContent='공간을 열지 못했어요. 새로고침해 주세요.';console.error(e);throw e})</script></body></html>

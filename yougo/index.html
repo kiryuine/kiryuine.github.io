@@ -3,10 +3,10 @@
  <meta name="color-scheme" content="dark"><title>Project: You, Go!</title>
  <link rel="canonical" href="https://kiryuine.github.io/yougo/">
  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
- <meta name="description" content="마포와 판교의 운동 공간을 3D로 둘러보세요.">
+ <meta name="description" content="마포에서 휴고와 운동하고, 판교를 비롯한 10개 지점의 공간을 3D로 둘러보세요.">
  <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
  <meta property="og:title" content="Project: You, Go!"><meta property="og:url" content="https://kiryuine.github.io/yougo/">
- <meta property="og:description" content="마포와 판교의 운동 공간을 3D로 둘러보세요.">
+ <meta property="og:description" content="마포에서 휴고와 운동하고, 판교를 비롯한 10개 지점의 공간을 3D로 둘러보세요.">
  <meta property="og:image" content="https://kiryuine.github.io/yougo/mapo/hello.jpg">
  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
  <meta property="og:image:alt" content="마포점에서 배틀로프를 하는 휴고">
@@ -168,15 +168,15 @@
 #qualityPicker #branches .wing{position:absolute;top:46%;left:50%;width:54%;aspect-ratio:400/238;transform:translate(-50%,-50%);overflow:hidden;pointer-events:none}
 #qualityPicker #branches .wing i{position:absolute;inset:0;background:var(--wing) 0 0/1000% 1000%;animation:wx .36s steps(10,end) infinite,wy 3.6s steps(10,end) infinite}
 @keyframes wx{to{background-position-x:111.111111%}}@keyframes wy{to{background-position-y:111.111111%}}
-#qualityPicker #floors{position:absolute;bottom:calc(100% + 7px);left:0;container-type:inline-size;overflow-x:hidden;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;z-index:3;scrollbar-width:thin;scrollbar-color:#aaa #141719;display:grid;gap:3px;isolation:isolate}
-#qualityPicker #floors[hidden]{display:none}
-#qualityPicker #floors button{display:flex;align-items:center;gap:10px;border-radius:6px;padding:0 12px;font:550 10px system-ui;letter-spacing:.05em;color:#979da0;background:#111517f5;box-shadow:inset 0 0 0 1px #ffffff12;cursor:default;animation:rise .29s ease-out backwards;animation-delay:calc(var(--order)*30ms)}
-#qualityPicker #floors b{width:29px;text-align:left;font-weight:650;font-size:11px}
-#qualityPicker #floors button:enabled{color:#89ffcc;background:#092b22;cursor:pointer;box-shadow:inset 0 0 0 1px #6cfbc4b5;text-shadow:0 0 10px #43fba682}
-#qualityPicker #floors button{padding:0 6cqw;gap:3cqw;font-size:clamp(8px,7cqw,10px);letter-spacing:.02em;white-space:nowrap}
-#qualityPicker #floors b{width:21cqw;font-size:clamp(8px,8cqw,11px)}
+#qualityPicker .floors{position:absolute;bottom:calc(100% + 7px);left:0;container-type:inline-size;overflow-x:hidden;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;z-index:3;scrollbar-width:thin;scrollbar-color:#aaa #141719;display:grid;gap:3px;isolation:isolate}
+#qualityPicker .floors[hidden]{display:none}
+#qualityPicker .floors button{display:flex;align-items:center;gap:10px;border-radius:6px;padding:0 12px;font:550 10px system-ui;letter-spacing:.05em;color:#979da0;background:#111517f5;box-shadow:inset 0 0 0 1px #ffffff12;cursor:default;animation:rise .29s ease-out backwards;animation-delay:calc(var(--order)*30ms)}
+#qualityPicker .floors b{width:29px;text-align:left;font-weight:650;font-size:11px}
+#qualityPicker .floors button:enabled{color:#89ffcc;background:#092b22;cursor:pointer;box-shadow:inset 0 0 0 1px #6cfbc4b5;text-shadow:0 0 10px #43fba682}
+#qualityPicker .floors button{padding:0 6cqw;gap:3cqw;font-size:clamp(8px,7cqw,10px);letter-spacing:.02em;white-space:nowrap}
+#qualityPicker .floors b{width:21cqw;font-size:clamp(8px,8cqw,11px)}
 @container (max-width:117px){
- #qualityPicker #floors button{padding:0 4cqw;gap:3cqw;font-size:min(9px,9cqw)}
+ #qualityPicker .floors button{padding:0 4cqw;gap:3cqw;font-size:min(9px,9cqw)}
 }
 @keyframes rise{from{opacity:0;transform:translateY(17px)}}
 
@@ -194,13 +194,13 @@
 #qualityPicker #branches button:disabled{align-items:center;padding:0 0 11px}
 #qualityPicker #branches button:disabled span{font:500 min(10px,6.85cqw)/1.15 system-ui;letter-spacing:.01em;color:#b9babc;text-align:center;max-width:98%;text-wrap:balance}
 #qualityPicker #branches button:disabled small{font-size:min(11px,9cqw);color:#e8e8ec}
-#qualityPicker #floors b{flex:none}
-#qualityPicker #floors button:disabled{font-size:min(9px,6.7cqw);letter-spacing:.025em}
-#qualityPicker #floors{scrollbar-width:none}
-#qualityPicker #floors::-webkit-scrollbar{display:none}
+#qualityPicker .floors b{flex:none}
+#qualityPicker .floors button:disabled{font-size:min(9px,6.7cqw);letter-spacing:.025em}
+#qualityPicker .floors{scrollbar-width:none}
+#qualityPicker .floors::-webkit-scrollbar{display:none}
 @container(max-width:117px){
  #qualityPicker #branches button:disabled span{font-size:8px}
- #qualityPicker #floors button:disabled{font-size:7px;letter-spacing:0}
+ #qualityPicker .floors button:disabled{font-size:7px;letter-spacing:0}
 }
 #qualityPicker #branches{overflow:clip}
 #qualityPicker #branches button:disabled span{font-size:min(10px,7cqw);line-height:1.2}
@@ -209,7 +209,7 @@
  #qualityPicker #branches button:disabled{padding-bottom:6px}
 }
 #qualityPicker #branches:focus-visible{outline:none}
-#qualityPicker #floors button:focus-visible{outline:1px solid white;outline-offset:-2px}
+#qualityPicker .floors button:focus-visible{outline:1px solid white;outline-offset:-2px}
 #qualityPicker #startGame:focus-visible{outline:none;text-decoration:underline;text-underline-offset:6px}
 #qualityPicker #branches button[data-beta]{padding:0 0 10px;align-items:center}
 #qualityPicker #branches button[data-beta]:before{background:linear-gradient(transparent,#030a0add)}
@@ -223,7 +223,7 @@
   font:350 clamp(34px,min(4.6vw,7svh),78px)/1.06 system-ui,sans-serif;
   letter-spacing:-.055em;text-shadow:0 2px 18px #0006;
 }
-#qualityPicker:has(#floors:not([hidden])) .projectTitle{opacity:0}
+#qualityPicker:has(.floors:not([hidden])) .projectTitle{opacity:0}
 #qualityPicker .projectTitle strong{font-weight:750}
 #qualityPicker #branches{padding-top:25px;margin-top:-21px}
 #qualityPicker #branches button[aria-expanded=false]{overflow:visible}
@@ -243,9 +243,13 @@
 }
 
 @media(orientation:landscape) and (max-height:450px){
-  #qualityPicker:has(#floors:not([hidden])) .homeFoot{display:none}
-  #qualityPicker:has(#floors:not([hidden])) .launch{margin-bottom:0}
+  #qualityPicker:has(.floors:not([hidden])) .homeFoot{display:none}
+  #qualityPicker:has(.floors:not([hidden])) .launch{margin-bottom:0}
 }
+
+#qualityPicker .floors button[aria-pressed=false]{background:#102322;color:#d0e3df;box-shadow:inset 0 0 0 1px #748c8b70;text-shadow:none}
+#qualityPicker .floors button:hover:enabled{color:#fff}
+#qualityPicker #branches button[data-beta][aria-expanded] small{font-size:min(9px,7cqw);padding:2px 4px}
 </style></head><body><form id="qualityPicker" aria-label="Project: You, Go! 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
   <h1 class="projectTitle">Project: <strong>You, Go!</strong></h1>
@@ -304,9 +308,9 @@ function createHome(places, directory, web=false){
   const hugo=params.get('hugo')
   const requested=legacy?(hugo==='on'?'play':hugo==='off'?'tour':null):params.get('mode')
   const auto=!directory&&['high','low'].includes(preset)&&['tour','play'].includes(requested)
-  const title=p=>p.location+(p.floors?' 2F STUDIO':'')
+  const title=p=>p.location+(p.id==='mapo'?' 2F STUDIO':'')
   const introduced=new Set()
-  let active,slide=0,film,mapoMode='play'
+  let active,slide=0,film
   function playback(){
     if(!film)return
     if(form.hidden||document.hidden||slide!==0)film.pause()
@@ -326,8 +330,8 @@ function createHome(places, directory, web=false){
   }
   function mode(){
     const tour=form.elements.mode.value==='tour'
-    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':'코치가 되어 휴고와 함께 공간을 경험하세요.'
-    if(active.id==='mapo')mapoMode=form.elements.mode.value
+    el('playMode').textContent=tour?'자유로운 시점으로 공간을 둘러보세요.':active.id==='mapo'?'코치가 되어 휴고와 함께 공간을 경험하세요.':'코치의 시점으로 공간을 둘러보세요.'
+
   }
   function select(place){
     film?.pause()
@@ -335,8 +339,7 @@ function createHome(places, directory, web=false){
     active=place
     if(directory){
       el('startGame').disabled=!!place.locked
-      form.querySelector('input[value=play]').disabled=!!place.beta
-      form.elements.mode.value=place.beta?'tour':mapoMode
+
     }
     form.setAttribute('aria-label',title(place)+' 시작 설정')
     el('startGame').setAttribute('aria-label',title(place)+' START')
@@ -389,6 +392,7 @@ function createHome(places, directory, web=false){
     if(target!==document.body&&!form.contains(target))return
     if(target.closest('a,#prevPlaces,#nextPlaces'))return
     e.preventDefault()
+    if(target.closest('.floors:not([hidden])'))target.click()
     if(e.repeat||el('startGame').disabled||form.querySelector('.dragging'))return
     el('startGame').click()
   })
@@ -405,7 +409,8 @@ function createHome(places, directory, web=false){
     item.type='button'
     if(place.cover){
       const cover=new Image()
-      cover.alt='';cover.draggable=false;cover.src=place.cover
+      cover.alt='';cover.draggable=false
+      if(!place.beta)cover.src=place.cover
       item.append(cover)
     }
     const name=document.createElement('span')
@@ -414,7 +419,7 @@ function createHome(places, directory, web=false){
     if(place.beta){
       item.dataset.beta=''
       const badge=document.createElement('small')
-      badge.textContent='BETA'
+      badge.textContent='BETA'+(place.entry?' · '+place.entry:'')
       item.append(badge)
     }
     if(place.locked){
@@ -447,6 +452,10 @@ function createHome(places, directory, web=false){
     const first=Math.floor(position), offset=-(position-first+1)*pitch()
     cards.forEach((card,i)=>{
       const slot=mod(i-first+1)
+      if(slot<=4 && places[i].beta){
+        const cover=card.querySelector('img')
+        if(cover&&!cover.hasAttribute('src'))cover.src=places[i].views[0][1]
+      }
       card.style.order=slot
       card.style.transform='translateX('+offset+'px)'
       card.tabIndex=slot>=1&&slot<=3?0:-1
@@ -514,7 +523,7 @@ function createHome(places, directory, web=false){
     const row=target.name==='preset'?0:target.name==='mode'?1:target===el('startGame')?2:-1
     const side=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0
     const up=e.key==='ArrowUp',down=e.key==='ArrowDown'
-    const floors=form.querySelector('#floors:not([hidden])')
+    const floors=form.querySelector('.floors:not([hidden])')
     if(row>=0){
       if(up||down){
         e.preventDefault()
@@ -549,7 +558,8 @@ function createHome(places, directory, web=false){
     const card=cards[mod(goal+cursor)]
     if(card.disabled){toRail();return}
     card.click()
-    form.querySelector('#floors:not([hidden]) button:enabled')?.focus({preventScroll:true})
+    const activeList=form.querySelector('.floors:not([hidden])')
+    if(activeList)(activeList.querySelector('[aria-pressed=true]')||activeList.querySelector(':enabled'))?.focus({preventScroll:true})
   })
   list.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
@@ -590,12 +600,15 @@ function createHome(places, directory, web=false){
     film?.pause()
     const target=new URL(active.page,location.href)
     if(active.beta){
+      target.searchParams.set('mode',form.elements.mode.value)
+      if(active.entry)target.searchParams.set('floor',active.entry)
       target.searchParams.set('quality',form.elements.preset.value)
       target.searchParams.set('from',web||location.pathname.endsWith('/index.html')?'index':'hub')
       location.assign(target.href)
       return
     }
     if(web){
+      if(form.enterMapo?.())return
       target.hash=form.elements.preset.value+'-'+form.elements.mode.value
       location.assign(target.href)
       return
@@ -609,18 +622,21 @@ function createHome(places, directory, web=false){
 for(const [placeIndex,locationInfo] of places.entries()){
 if(!locationInfo.floors||locationInfo.locked)continue
 const anchor=list.children[placeIndex]
+if(locationInfo.wing){
 anchor.style.setProperty('--wing','url("'+locationInfo.wing+'")')
 const spin=document.createElement('div')
 spin.className='wing'
 spin.innerHTML='<i></i>'
 spin.setAttribute('aria-hidden','true')
 anchor.append(spin)
+}
 const floorList=document.createElement('div')
-floorList.id='floors'
+floorList.className='floors'
+floorList.id=locationInfo.id==='mapo'?'floors':'floors-'+locationInfo.id
 floorList.hidden=true
 floorList.setAttribute('role','group')
 floorList.setAttribute('aria-label',locationInfo.label+' 층 선택')
-anchor.setAttribute('aria-controls','floors')
+anchor.setAttribute('aria-controls',floorList.id)
 anchor.setAttribute('aria-expanded','false')
 anchor.setAttribute('aria-label',locationInfo.label+' 층 선택')
 list.parentNode.append(floorList)
@@ -633,7 +649,16 @@ for(const [i,[id,name]] of rows.entries()){
 
  const number=document.createElement('b');number.textContent=id;tile.append(number,name||'COMING SOON')
  tile.style.setProperty('--order',rows.length-1-i)
- tile.onclick=()=>{choose(locationInfo);closeFloors();anchor.focus({preventScroll:true})}
+ if(locationInfo.entry)tile.setAttribute('aria-pressed',String(id===locationInfo.entry))
+ tile.onclick=()=>{
+   if(locationInfo.entry){
+     locationInfo.entry=id
+     for(const row of floorList.children)row.setAttribute('aria-pressed',String(row===tile))
+     anchor.querySelector('small').textContent='BETA · '+id
+     anchor.setAttribute('aria-label',locationInfo.label+' '+id+' '+name+' 층 선택')
+   }
+   choose(locationInfo);closeFloors();anchor.focus({preventScroll:true})
+ }
  floorList.append(tile)
 }
 function alignFloors(){
@@ -645,13 +670,14 @@ function alignFloors(){
  const room=list.parentNode.getBoundingClientRect().top-top-19
  floorList.style.maxHeight=Math.max(28,room)+'px'
  floorList.style.gridAutoRows=Math.min(38,Math.max(26,Math.floor((room-3*(rows.length-1))/rows.length)))+'px'
- const available=floorList.querySelector('button:enabled')
+ const available=floorList.querySelector('[aria-pressed=true]')||floorList.querySelector('button:enabled')
  if(available)floorList.scrollTop=available.offsetTop-(floorList.clientHeight-available.offsetHeight)/2
 }
 anchor.onclick=()=>{
  if(frame)return
  highlight(mod(placeIndex-goal))
  if(!floorList.hidden)return closeFloors()
+ list.dispatchEvent(new Event('slide'))
  floorList.hidden=false;anchor.setAttribute('aria-expanded','true');alignFloors()
 }
 document.addEventListener('pointerdown',e=>{if(!floorList.contains(e.target)&&!anchor.contains(e.target))closeFloors()})
@@ -661,60 +687,79 @@ window.addEventListener('resize',alignFloors)
 form.addEventListener('change',closeFloors)
 }
 
-  addEventListener('pageshow',()=>{form.reset();seek(0,0);settle();mode();playback()})
+  addEventListener('pageshow',event=>{
+    if(event.persisted){form.reset();seek(0,0);settle();mode()}
+    playback()
+  })
 }
 
-createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"mapo/hugo-792bfe6305.mp4","loopStart":6,"views":[["햇살 아래 배틀로프를 하는 휴고","mapo/R-c239b69aa7.webp","69%"]],"cover":"cards/mapo.webp","label":"MAPO","floors":[["RF"],["7TH"],["6TH"],["5TH"],["4TH"],["3RD"],["2ND","STUDIO"],["1ST"],["B1"],["B2"]],"wing":"mapo/wing-15c6e5ec0a.webp","page":"mapo/"},{"id":"dogok","space":"공간","location":"도곡점","locked":true,"label":"DOGOK","views":[["도곡점","cards/dogok.webp","50%"]]},{"id":"gasan","space":"공간","location":"가산점","locked":true,"label":"GASAN","views":[["가산점","cards/gasan.webp","50%"]]},{"id":"samsung","space":"공간","location":"삼성점","locked":true,"label":"SAMSEONG","views":[["삼성점","cards/samsung.webp","50%"]]},{"id":"sangdo","space":"공간","location":"상도점","locked":true,"label":"SANGDO","views":[["상도점","cards/sangdo.webp","50%"]]},{"id":"pangyo","space":"공간","location":"판교점","locked":false,"label":"PANGYO","beta":true,"page":"pangyo.html","cover":"cards/pangyo.webp","views":[["판교점","cards/pangyo.webp","50%"]]},{"id":"hapjeong","space":"공간","location":"합정점","locked":true,"label":"HAPJEONG","views":[["합정점","cards/hapjeong.webp","50%"]]},{"id":"magok","space":"공간","location":"마곡 원그로브점","locked":true,"label":"MAGOK ONE GROVE","views":[["마곡 원그로브점","cards/magok.webp","50%"]]},{"id":"gwanghwamun","space":"공간","location":"광화문점","locked":true,"label":"GWANGHWAMUN","views":[["광화문점","cards/gwanghwamun.webp","50%"]]},{"id":"sindorim","space":"공간","location":"신도림점","locked":true,"label":"SINDORIM","views":[["신도림점","cards/sindorim.webp","50%"]]},{"id":"yeoksam","space":"공간","location":"역삼GFC점","locked":true,"label":"YEOKSAM GFC","views":[["역삼GFC점","cards/yeoksam.webp","50%"]]}],true,true);(function warmMapo(queue){
+createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"mapo/hugo-792bfe6305.mp4","loopStart":6,"views":[["햇살 아래 배틀로프를 하는 휴고","mapo/R-c239b69aa7.webp","69%"]],"cover":"cards/mapo.webp","label":"MAPO","floors":[["RF"],["7TH"],["6TH"],["5TH"],["4TH"],["3RD"],["2ND","STUDIO"],["1ST"],["B1"],["B2"]],"wing":"mapo/wing-15c6e5ec0a.webp","page":"mapo/"},{"id":"pangyo","space":"공간","location":"판교점","locked":false,"label":"PANGYO","beta":true,"page":"pangyo.html","cover":"cards/pangyo.webp","views":[["판교점","cards/pangyo.webp","50%"]]},{"id":"dogok","space":"공간","location":"도곡점","locked":false,"label":"DOGOK","beta":true,"page":"dogok.html","cover":"cards/dogok.webp","views":[["도곡점","cards/dogok.webp","50%"]]},{"id":"gasan","space":"공간","location":"가산점","locked":false,"label":"GASAN","beta":true,"page":"gasan.html","cover":"cards/gasan.webp","views":[["가산점","cards/gasan.webp","50%"]]},{"id":"samsung","space":"공간","location":"삼성점","locked":false,"label":"SAMSEONG","beta":true,"page":"samsung.html","cover":"cards/samsung.webp","views":[["삼성점","cards/samsung.webp","50%"]]},{"id":"sangdo","space":"공간","location":"상도점","locked":false,"label":"SANGDO","beta":true,"page":"sangdo.html","cover":"cards/sangdo.webp","entry":"4F","floors":[["5F","STUDIO","수업실"],["4F","LOUNGE","라운지","sangdo-ground"],["3F","WEIGHTS","웨이트","sangdo-weights"]],"views":[["상도점","cards/sangdo.webp","50%"]]},{"id":"hapjeong","space":"공간","location":"합정점","locked":false,"label":"HAPJEONG","beta":true,"page":"hapjeong.html","cover":"cards/hapjeong.webp","views":[["합정점","cards/hapjeong.webp","50%"]]},{"id":"magok","space":"공간","location":"마곡 원그로브점","locked":false,"label":"MAGOK ONE GROVE","beta":true,"page":"magok.html","cover":"cards/magok.webp","views":[["마곡 원그로브점","cards/magok.webp","50%"]]},{"id":"gwanghwamun","space":"공간","location":"광화문점","locked":false,"label":"GWANGHWAMUN","beta":true,"page":"gwanghwamun.html","cover":"cards/gwanghwamun.webp","views":[["광화문점","cards/gwanghwamun.webp","50%"]]},{"id":"sindorim","space":"공간","location":"신도림점","locked":false,"label":"SINDORIM","beta":true,"page":"sindorim.html","cover":"cards/sindorim.webp","entry":"28F","floors":[["28F","STUDIO","수업실"],["27F","GYM","헬스장","sindorim-gym"]],"views":[["신도림점","cards/sindorim.webp","50%"]]},{"id":"yeoksam","space":"공간","location":"역삼GFC점","locked":false,"label":"YEOKSAM GFC","beta":true,"page":"yeoksam.html","cover":"cards/yeoksam.webp","views":[["역삼GFC점","cards/yeoksam.webp","50%"]]}],true,true);(function warmMapo(queue,shared){
  const form=document.getElementById('qualityPicker'),done=new Set()
- let timer,controller
- function stop(){
-   clearTimeout(timer)
-   controller?.abort()
+ const settings=()=>[form.elements.preset.value,form.elements.mode.value]
+ const network=navigator.connection
+ let timer,controller,stage,launched=false
+ function clear(){
+   clearTimeout(timer);controller?.abort()
+   if(stage&&!launched){stage.remove();stage=null}
  }
  function schedule(){
-   stop()
-   const net=navigator.connection
-   if(document.hidden||net?.saveData||/2g|3g/.test(net?.effectiveType))return
+   if(launched)return
+   clear()
+   if(document.hidden||network?.saveData||/2g|3g/.test(network?.effectiveType))return
    controller=new AbortController()
    const {signal}=controller
    timer=setTimeout(()=>{
-     const video=form.querySelector('video')
-     const start=()=>{
-       if(signal.aborted)return
-       const choices=['all',form.elements.preset.value,mapoMode]
-       const jobs=queue.filter(([file,when])=>choices.includes(when)&&!done.has(file))
-       async function worker(){
-         while(jobs.length&&!signal.aborted){
-           const [file]=jobs.shift()
-           try{
-             const r=await fetch('mapo/'+file,{signal,priority:'low',cache:'force-cache'})
-             if(!r.ok)return
-             await r.arrayBuffer()
-             done.add(file)
-           }catch{return} // The normal loader handles a cache miss or retry.
-         }
+     const [quality,mode]=settings()
+     const key=quality+'-'+mode
+     const desktop=matchMedia('(pointer:fine)').matches
+     if(desktop){
+       const frame=document.createElement('iframe')
+       frame.title='MAPO 2F'
+       frame.tabIndex=-1;frame.inert=true
+       frame.allow='fullscreen; autoplay'
+       frame.dataset.preparing=key
+       frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;z-index:-1'
+       frame.src='mapo/#'+key
+       stage=frame;document.body.append(frame)
+     }
+     // Include coach GLBs even in TOUR and both sets of Mapo lighting maps.
+     // These small or shared files are the only ones outside the active scene.
+     const jobs=[shared,...queue.filter(([,when])=>!desktop||!['all',quality,mode].includes(when)).map(([file])=>'mapo/'+file)]
+     async function worker(){
+       while(jobs.length&&!signal.aborted){
+         const file=jobs.shift()
+         if(done.has(file))continue
+         try{
+           const r=await fetch(file,{signal,priority:'low',cache:'force-cache'})
+           if(r.ok){await r.arrayBuffer();done.add(file)}
+         }catch{if(signal.aborted)return}
        }
-       worker();worker()
      }
-     if(video&&video.readyState<4&&!video.error&&!video.paused){
-       // Changing cards can remove this video before it finishes buffering.
-       let started=false
-       const ready=()=>{if(!started){started=true;start()}}
-       video.addEventListener('canplaythrough',ready,{once:true,signal})
-       video.addEventListener('pause',ready,{once:true,signal})
-       video.addEventListener('error',ready,{once:true,signal})
-     }
-     else start()
+     worker();worker()
    },900)
  }
- let mapoMode=form.elements.mode.value
- form.addEventListener('change',e=>{
-   if(e.target.name==='mode')mapoMode=e.target.value
-   schedule()
- })
- form.addEventListener('submit',stop)
- document.addEventListener('visibilitychange',schedule)
- window.addEventListener('pagehide',stop)
- window.addEventListener('pageshow',e=>{if(e.persisted){mapoMode=form.elements.mode.value;schedule()}})
+ form.enterMapo=()=>{
+   const [quality,mode]=settings()
+   if(!stage||stage.dataset.preparing!==quality+'-'+mode||stage.dataset.failed)return false
+   const page=stage.contentWindow
+   launched=true
+   const base=document.createElement('base')
+   base.href=location.href;document.head.prepend(base)
+   history.pushState({butfit:{quality,mode}},'',new URL('mapo/',location.href))
+   form.hidden=true
+   document.title='Project: You, Go! · MAPO 2F · STUDIO'
+   stage.inert=false;stage.removeAttribute('tabindex')
+   Object.assign(stage.style,{opacity:1,pointerEvents:'auto',zIndex:1})
+   stage.dataset.launched='true'
+   page.dispatchEvent(new Event('enterMapo'))
+   page.focus()
+   return true
+ }
+ form.addEventListener('change',schedule)
+ form.addEventListener('submit',()=>{if(!launched)clear()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stage)schedule()})
+ window.addEventListener('pagehide',clear)
+ window.addEventListener('pageshow',e=>{if(e.persisted){if(launched)location.reload();else schedule()}})
+ window.addEventListener('popstate',()=>{if(launched)location.reload()})
  schedule()
-})([["player-45e389351a.js","all"],["meshrgb-86143772f2.png","all"],["meshfield-62343db3ed.png","all"],["screens-b07102d41d.mp4","all"],["white-luxury-suv-4a1b2e7ec2.glb","all"],["silver-sedan-car-2d8ddf500d.glb","all"],["block-f27e1e5a13.png","all"],["contact-fbe7b58453.png","all"],["surface-13e690279b.png","all"],["skyline-1b7d5b7562.webp","all"],["mapoink-2c40718495.webp","all"],["walllight-8aa69f86cf.png","all"],["roomfield-4f909bd957.png","all"],["kerblight-d663944d00.png","all"],["groundrgb-1cb98b36bb.png","all"],["vmdec-a012ad8e37.jpg","all"],["curb-1bc5329127.webp","all"],["elevation-9cf21dbe46.png","all"],["soffit-52e70457d8.png","all"],["yscard4-fe97b7972d.webp","all"],["yscard3-7c32399d75.webp","all"],["yscard5-9a63650ebb.webp","all"],["yscard1-7d3c90a851.webp","all"],["air-8af4174645.png","all"],["yscard2-a15e763c0c.webp","all"],["yscard0-28eaa31257.webp","all"],["streetsun-76ab454269.png","all"],["mark-64d5286709.png","all"],["art3-874eda957d.png","all"],["art1-49d311a4de.png","all"],["art4-508933a761.png","all"],["art0-1fd6753981.png","all"],["p10-6ce85a51d7.jpg","all"],["p0-f315a32d8e.jpg","all"],["p11-74d9387996.jpg","all"],["p2-f47caaa6d5.jpg","all"],["art2-d51b5d06c3.png","all"],["type-78c63a386c.png","all"],["atrium2-f299f59394.bin","high"],["studio2-7cc33e7dc3.bin","high"],["foyer2-e2482a301d.bin","high"],["coach-2b9aa3b686.glb","play"],["studio0-5a0baccda4.bin","low"],["atrium0-066367b200.bin","low"],["foyer0-4a0243d751.bin","low"],["f_idle_neutral_01-29968b6b80.glb","play"],["f_idle_look_around_01-25be2283ac.glb","play"],["f_run_neutral_01-ac2e21b83d.glb","play"],["f_walk_neutral_01-a0a7f473d2.glb","play"]])</script></body></html>
+})([["player-0f76c4d4e9.js","all"],["meshrgb-86143772f2.png","all"],["meshfield-62343db3ed.png","all"],["screens-b07102d41d.mp4","all"],["white-luxury-suv-4a1b2e7ec2.glb","all"],["silver-sedan-car-2d8ddf500d.glb","all"],["block-f27e1e5a13.png","all"],["contact-fbe7b58453.png","all"],["surface-13e690279b.png","all"],["skyline-1b7d5b7562.webp","all"],["mapoink-2c40718495.webp","all"],["walllight-8aa69f86cf.png","all"],["roomfield-4f909bd957.png","all"],["kerblight-d663944d00.png","all"],["groundrgb-1cb98b36bb.png","all"],["vmdec-a012ad8e37.jpg","all"],["curb-1bc5329127.webp","all"],["elevation-9cf21dbe46.png","all"],["soffit-52e70457d8.png","all"],["yscard4-fe97b7972d.webp","all"],["yscard3-7c32399d75.webp","all"],["yscard5-9a63650ebb.webp","all"],["yscard1-7d3c90a851.webp","all"],["air-8af4174645.png","all"],["yscard2-a15e763c0c.webp","all"],["yscard0-28eaa31257.webp","all"],["streetsun-76ab454269.png","all"],["mark-64d5286709.png","all"],["art3-874eda957d.png","all"],["art1-49d311a4de.png","all"],["art4-508933a761.png","all"],["art0-1fd6753981.png","all"],["p10-6ce85a51d7.jpg","all"],["p0-f315a32d8e.jpg","all"],["p11-74d9387996.jpg","all"],["p2-f47caaa6d5.jpg","all"],["art2-d51b5d06c3.png","all"],["type-78c63a386c.png","all"],["atrium2-f299f59394.bin","high"],["studio2-7cc33e7dc3.bin","high"],["foyer2-e2482a301d.bin","high"],["coach-2b9aa3b686.glb","play"],["studio0-5a0baccda4.bin","low"],["atrium0-066367b200.bin","low"],["foyer0-4a0243d751.bin","low"],["f_idle_neutral_01-29968b6b80.glb","play"],["f_idle_look_around_01-25be2283ac.glb","play"],["f_run_neutral_01-ac2e21b83d.glb","play"],["f_walk_neutral_01-a0a7f473d2.glb","play"]],"tours-b41ba28475.js")</script></body></html>
