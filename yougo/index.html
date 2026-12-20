@@ -216,8 +216,37 @@
 #qualityPicker #branches button[data-beta] span{font-size:min(10px,6.85cqw);max-width:96%;text-align:center;overflow-wrap:anywhere}
 #qualityPicker #branches button[data-beta] small{position:absolute;top:10%;left:8%;background:#081915de;color:#b3ffe3;letter-spacing:.11em;padding:2px 6px;border-radius:4px;font-weight:650}
 #qualityPicker .mast:not([hidden])~#startGame:disabled,#qualityPicker .pickers label:has(input:disabled){opacity:.38;cursor:default}
-</style></head><body><form id="qualityPicker" aria-label="Project You Go 시작 설정">
+
+#qualityPicker .projectTitle{
+  align-self:flex-start;margin:1.4svh 0 0;flex:none;color:white;
+  font:350 clamp(34px,min(4.6vw,7svh),78px)/1.06 system-ui,sans-serif;
+  letter-spacing:-.055em;text-shadow:0 2px 18px #0006;
+}
+#qualityPicker .projectTitle strong{font-weight:750}
+#qualityPicker #branches{padding-top:25px;margin-top:-21px}
+#qualityPicker #branches button[aria-expanded=false]{overflow:visible}
+#qualityPicker #branches button[aria-expanded] img{border-radius:inherit}
+#qualityPicker #branches button[aria-expanded=false]:after{
+  content:"";position:absolute;pointer-events:none;z-index:-3;
+  top:-11px;left:5%;right:5%;height:26px;border-radius:8px;
+  background:linear-gradient(#647471,#253230 45%);border-top:1px solid #b2bfba;
+  box-shadow:0 -12px 0 -5px #3c4948,0 -13px 0 -5px #899693;
+}
+@media(orientation:portrait){
+  #qualityPicker .projectTitle{align-self:center;width:min(84vw,470px);font-size:clamp(30px,8.6vw,48px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #qualityPicker .projectTitle{font-size:26px;margin:0 0 0 8px}
+  #qualityPicker .launch{padding-top:20px}
+}
+
+@media(orientation:landscape) and (max-height:450px){
+  #qualityPicker:has(#floors:not([hidden])) .homeFoot{display:none}
+  #qualityPicker:has(#floors:not([hidden])) .launch{margin-bottom:0}
+}
+</style></head><body><form id="qualityPicker" aria-label="Project YouGo 시작 설정">
   <div class="panorama" aria-hidden="true"></div>
+  <h1 class="projectTitle">Project <strong>YouGo</strong></h1>
   <div class="launch">
   <nav class="mast" aria-label="지점 둘러보기" hidden>
     <button type="button" id="prevPlaces" aria-label="앞쪽 지점 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg></button>
@@ -274,6 +303,7 @@ function createHome(places, directory, web=false){
   const requested=legacy?(hugo==='on'?'play':hugo==='off'?'tour':null):params.get('mode')
   const auto=!directory&&['high','low'].includes(preset)&&['tour','play'].includes(requested)
   const title=p=>p.location+(p.floors?' 2F STUDIO':'')
+  const introduced=new Set()
   let active,slide=0,film,mapoMode='play'
   function playback(){
     if(!film)return
@@ -314,7 +344,21 @@ function createHome(places, directory, web=false){
       if(!i&&place.motion){
         // The thumbnail also supplies a still during decode or autoplay denial.
         film=document.createElement('video')
-        film.muted=film.defaultMuted=film.loop=film.playsInline=true
+        film.muted=film.defaultMuted=film.playsInline=true
+        const video=film
+        video.loop=!place.loopStart
+        if(place.loopStart){
+          // The throw plays once. Seek directly to the first workout keyframe.
+          if(introduced.has(place.id)){
+            video.addEventListener('loadedmetadata',()=>{video.currentTime=place.loopStart},{once:true})
+          }
+          video.addEventListener('playing',()=>introduced.add(place.id),{once:true})
+          video.onended=()=>{
+            if(film!==video)return
+            video.currentTime=place.loopStart
+            playback()
+          }
+        }
         film.disablePictureInPicture=true
         film.preload='none'
         film.style.setProperty('--focus',view[2])
@@ -337,6 +381,15 @@ function createHome(places, directory, web=false){
     window.addEventListener('pagehide',()=>film?.pause())
     for(const input of form.elements.mode)input.onchange=mode
   }
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.isComposing||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||form.hidden)return
+    const target=document.activeElement
+    if(target!==document.body&&!form.contains(target))return
+    if(target.closest('a,#prevPlaces,#nextPlaces'))return
+    e.preventDefault()
+    if(e.repeat||el('startGame').disabled||form.querySelector('.dragging'))return
+    el('startGame').click()
+  })
   if(!directory){
     // Reuse the loading backdrop for a camera-only launch.
     if(!web)form.classList.add('standalone')
@@ -453,7 +506,7 @@ function createHome(places, directory, web=false){
   }
   document.addEventListener('keydown',e=>{
     if(form.hidden||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||drag)return
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter'].includes(e.key))return
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return
     const target=document.activeElement
     if(target!==document.body&&!form.contains(target))return
     const row=target.name==='preset'?0:target.name==='mode'?1:target===el('startGame')?2:-1
@@ -471,12 +524,9 @@ function createHome(places, directory, web=false){
         const option=form.querySelectorAll('input[name="'+target.name+'"]')[side<0?0:1]
         if(option.disabled)return
         option.focus();if(!option.checked)option.click()
-      }else if(e.key==='Enter'&&row<2){
-        e.preventDefault();focusSetting(row+1)
       }
       return
     }
-    if(e.key==='Enter'&&target!==list&&target!==document.body)return
     e.preventDefault()
     if(side||e.key==='Home'||e.key==='End'){
       if(side)step(side)
@@ -486,7 +536,6 @@ function createHome(places, directory, web=false){
       return
     }
     if(floors){
-      if(e.key==='Enter'){floors.querySelector(':enabled')?.click();return}
       const options=Array.from(floors.querySelectorAll(':enabled'))
       const i=options.indexOf(target)
       if(down&&i===options.length-1){list.dispatchEvent(new Event('slide'));toRail()}
@@ -590,8 +639,9 @@ function alignFloors(){
  const rect=anchor.getBoundingClientRect()
  floorList.style.left=(rect.left-list.parentNode.getBoundingClientRect().left)+'px'
  floorList.style.width=rect.width+'px'
- const room=list.getBoundingClientRect().top-20
- floorList.style.maxHeight=Math.max(72,room)+'px'
+ const top=form.querySelector('.projectTitle').getBoundingClientRect().bottom
+ const room=list.parentNode.getBoundingClientRect().top-top-19
+ floorList.style.maxHeight=Math.max(28,room)+'px'
  floorList.style.gridAutoRows=Math.min(38,Math.max(26,Math.floor((room-3*(rows.length-1))/rows.length)))+'px'
  floorList.scrollTop=floorList.scrollHeight
 }
@@ -611,4 +661,4 @@ form.addEventListener('change',closeFloors)
   addEventListener('pageshow',()=>{form.reset();seek(0,0);settle();mode();playback()})
 }
 
-createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"mapo/hugo-6a8fe46cca.mp4","views":[["햇살 아래 배틀로프를 하는 휴고","mapo/R-245ad61ef5.webp","69%"]],"cover":"cards/mapo.webp","label":"MAPO","floors":[["RF"],["7TH"],["6TH"],["5TH"],["4TH"],["3RD"],["2ND","STUDIO"],["1ST"],["B1"],["B2"]],"wing":"mapo/wing-15c6e5ec0a.webp","page":"mapo/"},{"id":"dogok","space":"공간","location":"도곡점","locked":true,"label":"DOGOK","views":[["도곡점","cards/dogok.webp","50%"]]},{"id":"gasan","space":"공간","location":"가산점","locked":true,"label":"GASAN","views":[["가산점","cards/gasan.webp","50%"]]},{"id":"samsung","space":"공간","location":"삼성점","locked":true,"label":"SAMSEONG","views":[["삼성점","cards/samsung.webp","50%"]]},{"id":"sangdo","space":"공간","location":"상도점","locked":true,"label":"SANGDO","views":[["상도점","cards/sangdo.webp","50%"]]},{"id":"pangyo","space":"공간","location":"판교점","locked":false,"label":"PANGYO","beta":true,"page":"pangyo.html","cover":"cards/pangyo.webp","views":[["판교점","cards/pangyo.webp","50%"]]},{"id":"hapjeong","space":"공간","location":"합정점","locked":true,"label":"HAPJEONG","views":[["합정점","cards/hapjeong.webp","50%"]]},{"id":"magok","space":"공간","location":"마곡 원그로브점","locked":true,"label":"MAGOK ONE GROVE","views":[["마곡 원그로브점","cards/magok.webp","50%"]]},{"id":"gwanghwamun","space":"공간","location":"광화문점","locked":true,"label":"GWANGHWAMUN","views":[["광화문점","cards/gwanghwamun.webp","50%"]]},{"id":"sindorim","space":"공간","location":"신도림점","locked":true,"label":"SINDORIM","views":[["신도림점","cards/sindorim.webp","50%"]]},{"id":"yeoksam","space":"공간","location":"역삼GFC점","locked":true,"label":"YEOKSAM GFC","views":[["역삼GFC점","cards/yeoksam.webp","50%"]]}],true,true)</script></body></html>
+createHome([{"id":"mapo","location":"마포점","space":"스튜디오","motion":"mapo/hugo-38ac0030f1.mp4","loopStart":6,"views":[["햇살 아래 배틀로프를 하는 휴고","mapo/R-7fb7cab3b8.webp","69%"]],"cover":"cards/mapo.webp","label":"MAPO","floors":[["RF"],["7TH"],["6TH"],["5TH"],["4TH"],["3RD"],["2ND","STUDIO"],["1ST"],["B1"],["B2"]],"wing":"mapo/wing-15c6e5ec0a.webp","page":"mapo/"},{"id":"dogok","space":"공간","location":"도곡점","locked":true,"label":"DOGOK","views":[["도곡점","cards/dogok.webp","50%"]]},{"id":"gasan","space":"공간","location":"가산점","locked":true,"label":"GASAN","views":[["가산점","cards/gasan.webp","50%"]]},{"id":"samsung","space":"공간","location":"삼성점","locked":true,"label":"SAMSEONG","views":[["삼성점","cards/samsung.webp","50%"]]},{"id":"sangdo","space":"공간","location":"상도점","locked":true,"label":"SANGDO","views":[["상도점","cards/sangdo.webp","50%"]]},{"id":"pangyo","space":"공간","location":"판교점","locked":false,"label":"PANGYO","beta":true,"page":"pangyo.html","cover":"cards/pangyo.webp","views":[["판교점","cards/pangyo.webp","50%"]]},{"id":"hapjeong","space":"공간","location":"합정점","locked":true,"label":"HAPJEONG","views":[["합정점","cards/hapjeong.webp","50%"]]},{"id":"magok","space":"공간","location":"마곡 원그로브점","locked":true,"label":"MAGOK ONE GROVE","views":[["마곡 원그로브점","cards/magok.webp","50%"]]},{"id":"gwanghwamun","space":"공간","location":"광화문점","locked":true,"label":"GWANGHWAMUN","views":[["광화문점","cards/gwanghwamun.webp","50%"]]},{"id":"sindorim","space":"공간","location":"신도림점","locked":true,"label":"SINDORIM","views":[["신도림점","cards/sindorim.webp","50%"]]},{"id":"yeoksam","space":"공간","location":"역삼GFC점","locked":true,"label":"YEOKSAM GFC","views":[["역삼GFC점","cards/yeoksam.webp","50%"]]}],true,true)</script></body></html>
