@@ -357,7 +357,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   clearFind = () => { if (find.value) { find.value = ''; draw(); } };
   findAgain = () => { if (find.value.trim()) draw(); };
   const tools = el('div', { class: 'tools' });
-  if (admin) tools.append(el('a', { href: '#/toc' }, '목차'), el('a', { href: '#/box' }, '보관함'), act('로그아웃', () => state.admin.logout()));
+  if (admin) tools.append(el('a', { href: '#/new/' }, '글쓰기'), el('a', { href: '#/toc' }, '목차'), el('a', { href: '#/box' }, '보관함'), act('로그아웃', () => state.admin.logout()));
   else tools.append(el('a', { href: '#/login' }, '로그인'));
   menu.replaceChildren(find, list, tools);
   draw();

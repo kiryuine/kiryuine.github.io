@@ -656,11 +656,34 @@ async function editor(id, gid, slot) {
 
   /* 저장 */
   const saveBtn = button(id ? '저장' : '올리기', () => save(meta ? meta.hidden : false), 'btn pri');
-  const hideBtn = id ? null : button('숨겨서 저장', async () => {   // 숨겨도 공개 저장소에는 올라가요: 먼저 묻고, 이 기기에만 두는 길도 알려요. 제목이 없으면 묻지 않고 save가 알려요
-    const msg = '숨긴 글도 공개 저장소에는 올라가요.' + (warned ? '' : ' 혼자 볼 글이면 저장하지 않고 나가도 보관함의 쓰던 글에 남아요.');   // 이 기기에 보관하지 못하고 있으면 남는다고 하지 않아요
-    if (titleBox.value.trim() && !(await ask(msg, '숨겨서 저장', '계속 쓰기'))) return;
-    save(true);
-  });
+  const hideBtn = id ? null : button('숨겨서 저장', () => save(true));
+
+  function chooseGroup(groups, hidden) {
+    const tree = groupTree(groups);
+    return new Promise((resolve) => {
+      const select = el('select', { 'aria-label': '저장할 묶음' },
+        el('option', { value: '', disabled: true }, '묶음 선택'),
+        ...tree.order.map((g) => el('option', { value: g.id }, tree.label(g))));
+      select.value = groups.some((g) => g.id === gid) ? gid : '';
+      const ok = button(hidden ? '숨겨서 저장' : '올리기', () => dialog.close(select.value), 'btn pri');
+      ok.disabled = !select.value;
+      select.addEventListener('change', () => { ok.disabled = !select.value; });
+      const cancel = () => dialog.close();
+      const dialog = el('dialog', { class: 'destination', 'aria-label': '저장할 묶음' },
+        el('label', { class: 'field' }, '저장할 묶음', select),
+        el('div', { class: 'row' }, button('취소', cancel), ok));
+      if (hidden) dialog.prepend(el('p', {}, '숨긴 글도 공개 저장소에는 올라가요.' +
+        (warned ? '' : ' 혼자 볼 글이면 저장하지 않고 나가도 보관함의 쓰던 글에 남아요.')));
+      dialog.addEventListener('close', () => {
+        removeEventListener('hashchange', cancel);
+        dialog.remove();
+        resolve(groups.find((g) => g.id === dialog.returnValue));
+      }, { once: true });
+      addEventListener('hashchange', cancel);
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
   async function save(hidden) {
     if (busy) return;
     const t = titleBox.value.trim();
@@ -668,6 +691,19 @@ async function editor(id, gid, slot) {
     busy = true; saveBtn.disabled = true; if (hideBtn) hideBtn.disabled = true;
     const label = saveBtn.textContent; saveBtn.textContent = '저장 중…';
     try {
+      const docId = id || newId('d');
+      const r = await read([SITE, docPath(docId), cardPath(docId)]);
+      if (id && base && r.files[1] && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
+      const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
+      if (!bar.isConnected) return;
+      if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
+      if (!id) {
+        saveBtn.textContent = label;
+        const destination = await chooseGroup(site.groups, hidden);
+        if (!destination || !bar.isConnected) return;
+        destination.docs.push(docId);
+        saveBtn.textContent = '저장 중…';
+      }
       const frag = clean(ed.innerHTML, { draft: true }), adds = [];
       for (const img of frag.querySelectorAll('img')) {       // 새 사진은 내용에서 이름을 지어 글과 한 번에 올려요
         const m = (img.getAttribute('src') || '').match(/^data:image\/(\w+);base64,(.+)$/);
@@ -679,16 +715,9 @@ async function editor(id, gid, slot) {
         if (!uploaded.has(path) && !adds.some((a) => a.path === path)) adds.push({ path, b64: m[2] });
         img.setAttribute('src', path);
       }
-      const docId = id || newId('d');
-      const r = await read([SITE, docPath(docId), cardPath(docId)]);
-      if (id && base && r.files[1] && r.files[1].oid !== base && !(await ask('다른 곳에서 바뀌었어요. 내 글로 덮어쓸까요?', '덮어쓰기'))) return;
-      const before = parseSite(r.files[0]), site = structuredClone(before), old = site.docs[docId], at = stamp();
       site.docs[docId] = old ? { ...old, title: t, updated: at.slice(0, 10), hidden: !!old.hidden }   // 처음 올린 때는 새 글일 때만 적고, 그 뒤로는 그대로 둬요
         : { title: t, created: at, updated: at.slice(0, 10), hidden };
-      if (!site.groups.some((g) => g.docs.includes(docId))) {
-        if (!site.groups.length) site.groups.push({ id: newId('g'), title: '글', docs: [] });
-        (site.groups.find((g) => g.id === gid) || site.groups[0]).docs.push(docId);
-      }
+      if (id && !site.groups.some((g) => g.docs.includes(id))) site.groups[0].docs.push(id);
       const text = toHTML(frag) + '\n', c = await cards(r, before, site, { [docId]: text });
       await commit(`글 저장: ${t}`, [{ path: docPath(docId), text }, siteFile(site), ...adds, ...c.adds], c.dels, r.head);
       for (const a of adds) uploaded.add(a.path);
@@ -839,7 +868,7 @@ async function tocScreen() {
   function drawBar() {
     const bar = $('.savebar', main);
     bar.hidden = !changes;
-    bar.replaceChildren(el('span', {}, '바뀐 곳이 있어요'), button('취소', () => tocScreen()), button('저장', () => save(bar), 'btn pri'));
+    bar.replaceChildren(button('취소', () => tocScreen()), button('저장', () => save(bar), 'btn pri'));
   }
   draw();
 }

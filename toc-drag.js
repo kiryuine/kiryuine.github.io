@@ -120,7 +120,8 @@ export function tocMoves(work, open, touch) {
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const lineSelector = '.grow, [data-doc]';
       const key = (el) => el.querySelector('.grip').id;
-      let slots, startScroll, origin, lifted;
+      let slots, startScroll, origin, lifted, guide;
+      const parent = !row && tree.parent(source);
       function lift() {
         // 이동 중인 줄의 화면 위치가 아니라 처음 배치를 기준으로 판정해 경계에서 떨리지 않게 해요.
         const lines = [...page.querySelectorAll(lineSelector)];
@@ -149,12 +150,39 @@ export function tocMoves(work, open, touch) {
         ghost.style.width = origin.width + 'px';
         ghost.style.height = origin.height + 'px';
         page.append(ghost);
+        if (parent) {
+          guide = document.createElement('div');
+          guide.className = 'outdent-guide';
+          guide.hidden = true;
+          page.append(guide);
+        }
       }
       function targetAt(x, y) {
         const hit = document.elementFromPoint(x, y);
-        if (!hit || !page.contains(hit) || hit.closest('.toc-status,.savebar')) return;
+        if (!hit || hit.closest('.toc-status,.savebar,header,.menu,dialog')) return;
         const pos = y + scrollY - startScroll;
         if (pos < slots[0].rect.top) return;
+        // 왼쪽으로 빼면 부모 바로 다음에, 목록 끝 아래에 놓으면 최상위 마지막에 놓아요.
+        if (parent) {
+          const lastSlot = slots.at(-1);
+          const bounds = page.getBoundingClientRect();
+          const bottom = pos > lastSlot.rect.bottom + 22 && x >= bounds.left && x <= bounds.right;
+          const left = x <= e.clientX - 26 && Math.abs(pos - origin.top - origin.height / 2) < 42;
+          if (left || bottom) {
+            const ref = bottom ? null : parent;
+            const base = bottom ? slots[0] : slots.find((s) => s.group === parent);
+            let index = slots.length;
+            if (ref) {
+              index = slots.indexOf(base) + 1;
+              while (index < slots.length && tree.path(slots[index].group).includes(ref)) index++;
+            }
+            const end = slots[index - 1];
+            return { el: base.el, zone: 'out', index, left: base.rect.left, width: base.rect.width,
+              top: end.rect.bottom + 10 - slots.reduce((sum, s) => sum + (s.held ? s.size : 0), 0),
+              apply: () => moveGroup(source, ref ? tree.parent(ref) : undefined, ref, true) };
+          }
+        }
+        if (!page.contains(hit)) return;
         let i = slots.findIndex((s) => pos >= s.rect.top && pos <= s.rect.bottom);
         if (i < 0) {
           // 줄 사이의 여백에서 가장 가까운 경계를 골라요.
@@ -204,7 +232,14 @@ export function tocMoves(work, open, touch) {
           makeRoom(next?.index);
         }
         drop = next;
-        const left = Math.max(6, Math.min(innerWidth - origin.width - 6, origin.left + x - e.clientX));
+        if (guide) {
+          guide.hidden = drop?.zone !== 'out';
+          if (!guide.hidden) {
+            guide.style.width = drop.width + 'px';
+            guide.style.transform = `translate(${drop.left}px, ${drop.top + startScroll - scrollY}px)`;
+          }
+        }
+        const left = drop?.left ?? Math.max(6, Math.min(innerWidth - origin.width - 6, origin.left + x - e.clientX));
         const top = origin.top + y - e.clientY - (touchTap ? 24 : 4);
         ghost.style.transform = `translate3d(${left}px,${top}px,0)`;
       }
@@ -233,6 +268,7 @@ export function tocMoves(work, open, touch) {
         }
         if (drop) delete drop.el.dataset.drop;
         ghost.remove();
+        guide?.remove();
         page.classList.remove('reordering');
         for (const s of slots) {
           s.el.classList.remove('in-flight');

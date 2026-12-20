@@ -66,9 +66,10 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .page > h1 + h2 { margin-top: 20px; }
 .page > h2 + .note { margin-top: 4px; }
 .ed .meta { margin: 16px 0 0; }                  /* 글쓰기: 이 기기에 쓰던 글 알림 한 줄 */
-.savebar { position: sticky; z-index: 2; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.savebar { justify-content: flex-end; position: sticky; z-index: 2; bottom: 0; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .savebar[hidden] { display: none; }
-.savebar span { flex: 1; }
+.destination .field { grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; }
+.destination select { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); text-overflow: ellipsis; }
 
 /* 지난 판: 줄마다 단추예요. 모양은 읽기 화면 .list의 링크와 같아요 */
 .list button { display: flex; align-items: baseline; gap: 16px; box-sizing: border-box; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.5; text-align: left; word-break: keep-all; cursor: pointer; }
@@ -122,3 +123,5 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
   .toc-ghost { scale: 1.015; transition: scale .16s ease-out, translate .16s ease-out; animation: lift .16s ease-out; }
   @keyframes lift { from { scale: 1; } }
 }
+.outdent-guide { position: fixed; top: 0; left: 0; height: 2px; border-radius: 2px; background: var(--pick); pointer-events: none; z-index: 4; }
+.toc-edit .savebar { margin-top: 56px; }
