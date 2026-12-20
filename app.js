@@ -571,7 +571,8 @@ const loadAdmin = async () => (state.admin = state.admin || await import('./admi
 export async function route() {
   const [, kind = '', id = '', sub = ''] = location.hash.split('/').map(decodeURIComponent);
   const seq = ++routeSeq;
-  setOpen(false);
+  // 첫 로딩을 기다리는 동안 이미 연 메뉴는 화면 이동 때만 닫아요.
+  if (seq > 1 || ADMIN.has(kind)) setOpen(false);
   mark();
   try {
     if (ADMIN.has(kind)) { const a = await loadAdmin(); if (seq === routeSeq) await a.show(kind, id, sub); return; }
