@@ -6,11 +6,9 @@
    "docs": []
   },
   {
-   "id": "g1",
-   "title": "팀버핏",
-   "docs": [
-    "dmxvbauak"
-   ],
+   "id": "gmxvtyd2z",
+   "title": "온보딩",
+   "docs": [],
    "parent": "gmxvtxlgf"
   },
   {
@@ -19,7 +17,15 @@
    "docs": [
     "sop"
    ],
-   "parent": "g1"
+   "parent": "gmxvtyd2z"
+  },
+  {
+   "id": "g1",
+   "title": "팀버핏",
+   "docs": [
+    "dmxvbauak"
+   ],
+   "parent": "gmxvtxlgf"
   },
   {
    "id": "gmxusvh9h",
