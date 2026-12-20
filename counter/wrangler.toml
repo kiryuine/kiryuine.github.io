@@ -1,0 +1,13 @@
+name = "kiryuine-visits"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "VISITS"
+class_name = "Visits"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Visits"]

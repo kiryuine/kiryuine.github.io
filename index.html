@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="format-detection" content="telephone=no, email=no, address=no">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://kiryuine-login.kiryuine.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://kiryuine-login.kiryuine.workers.dev https://kiryuine-visits.kiryuine.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="kd-server" content="https://kiryuine-login.kiryuine.workers.dev">
 <title>kiryuine</title>
 <meta property="og:title" content="kiryuine">
@@ -39,6 +39,10 @@
   @media (prefers-reduced-motion: reduce) { .bars, .bars::before, .bars::after, .menu, .backdrop { transition: none; } }
   main { flex: 1; }
   footer { padding: 24px 16px; text-align: center; font-size: 14px; color: var(--dim); }
+
+  #visits { font-size: 12px; letter-spacing: .04em; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  #visits span + span { margin-left: 18px; }
+  #visits b { margin-left: 5px; font-weight: 500; color: var(--text, inherit); }
 
   /* 메뉴 안 차례 */
   .menu a { color: inherit; text-decoration: none; }
@@ -182,6 +186,7 @@
 <nav class="menu" id="menu" aria-label="메뉴"></nav>
 <div class="backdrop"></div>
 <main></main>
-<footer>dan@butfitseoul.com</footer>
+<footer><div id="visits" hidden><span>TODAY <b></b></span><span>TOTAL <b></b></span></div>dan@butfitseoul.com</footer>
 <script type="module" src="app.js"></script>
+<script type="module" src="visits.js"></script>
 </html>
