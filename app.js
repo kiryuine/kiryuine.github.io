@@ -262,7 +262,8 @@ const setOpen = (open) => {
   btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   rest.forEach((n) => { n.inert = open; });
   if (!open && menu.contains(document.activeElement)) btn.focus();
-  if (!open) clearFind();
+  if (open) menu.scrollTop = 0;
+  else clearFind();
 };
 btn.addEventListener('click', () => setOpen(!isOpen()));
 $('.backdrop').addEventListener('click', () => setOpen(false));
@@ -290,7 +291,8 @@ async function loadBodies() {                    // 묶음에 있고 숨기지 �
   for (const id of ids) tried.add(id);
   fetching++;
   await Promise.allSettled(ids.map(async (id) => {
-    const html = await siteDoc(id).catch(() => { tried.delete(id); return null; });   // 연결이 끊겨 못 받은 글은 다음 글자를 칠 때 다시 받아요
+    const html = await siteDoc(id).catch(() => null);
+    if (html == null) tried.delete(id);   // 연결이 끊겨 못 받은 글은 다음 글자를 칠 때 다시 받아요
     if (html != null && !bodies.has(id)) bodies.set(id, pair(plain(clean(html))));   // 그새 이 탭에서 저장한 본문이 있으면 그쪽이 새것이에요
   }));
   fetching--;
@@ -305,7 +307,7 @@ function snip([s, low], w) {                     // 본문에서 찾은 낱말 �
   return el('small', { class: 'snip' }, (a ? '…' : '') + s.slice(a, i), el('mark', {}, s.slice(i, j)), b < s.length ? s.slice(j, b).trimEnd() + '…' : s.slice(j));
 }
 
-function menuTool(control, path) {
+function withIcon(control, path) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -322,11 +324,11 @@ function publicPosts() {
   return new Set(groups.flatMap(g => g.docs.filter(id => docs[id] && !docs[id].hidden)));
 }
 
-export function drawMenu() {                    // 메뉴에는 묶음만. 글은 묶음 화면에서 고르거나 찾기로 바로 가요
+// 메뉴와 카테고리 페이지 모두 하위 글까지 포함하고, 같은 글은 한 번만 센다.
+function categories() {
   const { groups, docs } = state.site, admin = isAdmin();
   const seen = (id) => docs[id] && !docs[id].hidden;   // 숨긴 글은 보관함에만 보여요
   const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
-  const count = n => el('span', { class: 'post-count' }, n.toLocaleString('en-US'));
   const counts = new Map();
   function collect(g) {
     const ids = new Set(g.docs.filter(seen));
@@ -335,6 +337,14 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
     return ids;
   }
   tree.children().forEach(collect);
+  return { tree, counts, seen };
+}
+const postCount = n => `${n} ${n === 1 ? 'post' : 'posts'}`;
+
+export function drawMenu() {
+  const { groups, docs } = state.site, admin = isAdmin();
+  const { tree, counts, seen } = categories();
+  const count = n => el('span', { class: 'post-count' }, n.toLocaleString('en-US'));
   function branch(g) {
     const link = el('a', { href: `#/g/${g.id}` }, g.title);
     const children = tree.children(g);
@@ -347,7 +357,7 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
       if (sub.hidden) opened.add(g.id); else opened.delete(g.id);
       expand(sub.hidden);
     }, {
-      class: 'branch-toggle', 'aria-label': `Subcategories of ${g.title}, ${counts.get(g)} ${counts.get(g) === 1 ? 'post' : 'posts'}`, 'aria-expanded': !sub.hidden
+      class: 'branch-toggle', 'aria-label': `Subcategories of ${g.title}, ${postCount(counts.get(g))}`, 'aria-expanded': !sub.hidden
     });
     toggle.append(count(counts.get(g)));
     function expand(open) {
@@ -357,14 +367,14 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
     expandMenu.set(sub, (current) => expand(current || opened.has(g.id)));
     return el('li', {}, el('div', { class: 'branch' }, link, toggle), sub);
   }
-  const find = el('input', { class: 'find', type: 'text', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: 'Search posts', 'aria-label': 'Search posts' });
+  const find = el('input', { class: 'find', type: 'search', inputMode: 'search', enterKeyHint: 'search', autocomplete: 'off', placeholder: 'Search posts', 'aria-label': 'Search posts' });
   const list = el('ul');
   const draw = () => {
     const words = fold(find.value).split(/\s+/).filter(Boolean);
     list.classList.toggle('categories', !words.length);
     if (!words.length) {
       const all = el('a', { href: '#/all' }, 'All posts', count(publicPosts().size));
-      list.replaceChildren(el('li', { class: 'all-posts' }, all), ...tree.children().map(branch));
+      list.replaceChildren(el('li', {}, all), ...tree.children().map(branch));
       return mark();
     }
     const where = new Map(), titled = [], inBody = new Map();   // 제목에 낱말이 다 있는 글이 먼저, 본문에서 찾은 글은 그다음
@@ -385,16 +395,16 @@ export function drawMenu() {                    // 메뉴에는 묶음만. 글�
   find.addEventListener('keydown', (e) => {      // Enter: 맨 위 글로. 한글을 조합하는 중이면 기다려요
     if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
     const a = find.value.trim() && list.querySelector('a');
-    if (a) location.assign(a.href);
+    if (a) { e.preventDefault(); a.click(); }
   });
   clearFind = () => { if (find.value) { find.value = ''; draw(); } };
   findAgain = () => { if (find.value.trim()) draw(); };
   const tools = el('div', { class: admin ? 'tools admin-tools' : 'tools' });
   if (admin) tools.append(
-    menuTool(el('a', { href: '#/new/' }, 'Write'), 'M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8 M10 14l.7-3.3 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8Z'),
-    menuTool(el('a', { href: '#/toc' }, 'Edit menu'), 'M4 5.5h.6M4 12h.6M4 18.5h.6M9 5.5h11M9 12h11M9 18.5h11'),
-    menuTool(el('a', { href: '#/box' }, 'Archive'), 'M3 4h18v4H3z M4.5 8v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8 M10 12h4'),
-    menuTool(act('Log out', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
+    withIcon(el('a', { href: '#/new/' }, 'Write'), 'M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8 M10 14l.7-3.3 8-8a1.85 1.85 0 0 1 2.6 2.6l-8 8Z'),
+    withIcon(el('a', { href: '#/toc' }, 'Edit menu'), 'M4 5.5h.6M4 12h.6M4 18.5h.6M9 5.5h11M9 12h11M9 18.5h11'),
+    withIcon(el('a', { href: '#/box' }, 'Archive'), 'M3 4h18v4H3z M4.5 8v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8 M10 12h4'),
+    withIcon(act('Log out', () => state.admin.logout()), 'M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5 M10 12h11m-4-4 4 4-4 4')
   );
   else tools.append(el('a', { href: '#/login' }, 'Log in'));
   menu.replaceChildren(find, list, tools);
@@ -430,7 +440,7 @@ function setOrder(key, value) {
   try { localStorage.setItem(key, value); } catch { /* 저장소를 못 쓰는 브라우저 */ }
 }
 const groupOf = (id) => state.site.groups.find((g) => g.docs.includes(id));
-function mark() {                                // 지금 보고 있는 묶음을 굵게
+function mark() {                                // 현재 카테고리를 표시하고 상위 메뉴를 펼쳐요
   const [, kind, id] = location.hash.split('/');
   const gid = kind === 'g' ? id : kind === 'd' ? groupOf(id)?.id : null;
   const current = kind === 'all' ? '#/all' : gid ? `#/g/${gid}` : null;
@@ -447,6 +457,14 @@ function mark() {                                // 지금 보고 있는 묶음�
 
 export function message(msg) { main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg))); }
 const row = (id, date) => el('li', {}, el('a', { href: hrefOf(id) }, el('span', {}, state.site.docs[id].title), ...(date ? [el('small', {}, date)] : [])));
+
+function problem(msg, retry = false) {
+  document.title = `${msg} · kiryuine`;
+  const action = retry ? act('Try again', () => location.reload(), { class: 'link' })
+    : el('a', { href: '#/all', class: 'link' }, 'All posts');
+  main.replaceChildren(el('section', { class: 'page' }, el('p', { class: 'note' }, msg), action));
+  scrollTo(0, 0);
+}
 
 function showAll() {
   const ids = sortIds(publicPosts(), 'new');
@@ -470,15 +488,14 @@ function crumbs(path) {
 }
 
 function showGroup(gid) {
-  const { groups, docs } = state.site, admin = isAdmin();
-  const seen = (id) => docs[id] && !docs[id].hidden;
-  const tree = groupTree(groups, (g) => admin || g.docs.some(seen));
+  const { docs } = state.site, admin = isAdmin();
+  const { tree, counts } = categories();
   const g = tree.order.find((x) => x.id === gid);
-  if (!g) return message('Category not found.');
+  if (!g) return problem('Category not found.');
   const ids = groupIds(g), children = tree.children(g);
   const count = [];
   if (children.length) count.push(`${children.length} ${children.length === 1 ? 'subcategory' : 'subcategories'}`);
-  if (ids.length || !children.length) count.push(`${ids.length} ${ids.length === 1 ? 'post' : 'posts'}`);
+  count.push(postCount(counts.get(g)));
   const meta = el('p', { class: 'meta' }, el('span', {}, count.join(' · ')));
   if (ids.length > 1) {
     const order = el('span', { class: 'order' });
@@ -493,7 +510,7 @@ function showGroup(gid) {
   }
   if (admin) meta.append(el('a', { href: `#/new/${g.id}` }, 'Write'));
   const rows = children.map((child) => el('li', {}, el('a', { class: 'subgroup', href: `#/g/${child.id}` },
-    el('span', {}, child.title), el('small', {}, 'Subcategory'))));
+    el('span', {}, child.title), el('small', {}, postCount(counts.get(child))))));
   rows.push(...ids.map((id) => row(id, written(docs[id]))));
   main.replaceChildren(el('section', { class: 'page' }, ...crumbs(tree.path(tree.parent(g))), el('h1', {}, g.title), meta, rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'note' }, 'No posts yet.')));
   document.title = `${g.title} · kiryuine`;
@@ -533,28 +550,62 @@ function prevNext(id) {                          // 같은 묶음의 앞뒤 글:
   return el('nav', { class: 'pn', 'aria-label': 'Post navigation' }, ...[side(ids[i - 1], 'Previous', 'prev'), side(ids[i + 1], 'Next', 'next')].filter(Boolean));
 }
 
+function postMeta(id, d) {
+  const time = el('time', { dateTime: d.created || d.updated, 'aria-label': `Published ${written(d)}` }, written(d));
+  const meta = el('div', { class: 'meta post-meta' }, time);
+  if (d.hidden) time.append(' · Hidden');
+  else {
+    const button = act('', () => share(d.title, cardOf(id) || urlOf(`#/d/${id}`)),
+      { class: 'post-icon', 'aria-label': 'Share', title: 'Share' });
+    meta.append(withIcon(button, 'M12 14V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2'));
+  }
+  if (!isAdmin()) return meta;
+
+  const summary = withIcon(el('summary', { class: 'post-icon', 'aria-label': 'Post options', title: 'Post options' }),
+    'M5 12h.8m5.8 0h.8m5.8 0h.8');
+  const more = el('details', { class: 'post-more' }, summary);
+  const hide = act(d.hidden ? 'Show' : 'Hide', async () => {
+    more.open = false;
+    hide.disabled = true;
+    await state.admin.setHidden(id, !d.hidden);
+    hide.disabled = false;
+  });
+  more.append(el('div', { class: 'post-options' },
+    el('a', { href: `#/e/${id}` }, 'Edit'), el('a', { href: `#/h/${id}` }, 'History'), hide));
+  meta.append(more);
+  return meta;
+}
+
+document.addEventListener('click', e => {
+  const more = $('.post-more[open]');
+  if (more && !more.contains(e.target)) more.open = false;
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const more = $('.post-more[open]');
+  if (more) { more.open = false; $('summary', more).focus(); }
+});
+
 async function showDoc(id, anchor, seq) {
   const d = ID.test(id) && state.site.docs[id];
-  if (!d || (d.hidden && !isAdmin())) return message('Post not found.');
+  if (!d || (d.hidden && !isAdmin())) return problem('Post not found.');
   if (hrefOf(id) !== `#/d/${id}`) return location.replace(hrefOf(id));
   const html = await getDoc(id);
   if (seq !== routeSeq) return;                  // 늦게 온 답이 다른 화면을 덮지 않게
+  if (html == null) return problem('Unable to load this post.', true);
   const body = el('div', { class: 'body', lang: 'ko' });
   body.append(clean(html));
   state.admin?.patchImages(body);
-  const meta = el('p', { class: 'meta' }, el('span', {}, `Published ${written(d)}${d.hidden ? ' · Hidden' : ''}`));
-  if (!d.hidden) meta.append(act('Share', () => share(d.title, cardOf(id) || urlOf(`#/d/${id}`))));
-  if (isAdmin()) {
-    const hide = el('button', { type: 'button' }, d.hidden ? 'Show' : 'Hide');
-    hide.addEventListener('click', async () => { hide.disabled = true; await state.admin.setHidden(id, !d.hidden); hide.disabled = false; });   // 저장하는 동안 두 번 누르지 않게
-    meta.append(el('a', { href: `#/e/${id}` }, 'Edit'), ...(d.link ? [] : [el('a', { href: `#/h/${id}` }, 'History')]), hide);   // 지난 판: 본문이 있는 글만
-  }
+  const meta = postMeta(id, d);
   const g = groupOf(id);
   const trail = d.hidden ? [el('a', { class: 'crumb', href: '#/box' }, 'Archive')] : crumbs(groupTree(state.site.groups).path(g));
   const page = el('article', { class: 'page' }, ...trail, el('h1', {}, d.title), meta);
   const toc = outline(body, `#/d/${id}`);
-  if (toc) page.append(toc);
-  headLinks(body, id);                           // 목차를 만든 뒤에 붙여야 목차 글자에 #이 섞이지 않아요
+  if (toc) {
+    body.classList.add('numbered');
+    page.append(toc);
+    headLinks(body, id);
+  }
   page.append(body.childNodes.length ? body : el('p', { class: 'note' }, 'No content yet.'));
   const pn = prevNext(id);
   if (pn) page.append(pn);
@@ -569,7 +620,9 @@ const ADMIN = new Set(['login', 'new', 'e', 'toc', 'box', 'h']);
 const loadAdmin = async () => (state.admin = state.admin || await import('./admin.js'));
 
 export async function route() {
-  const [, kind = '', id = '', sub = ''] = location.hash.split('/').map(decodeURIComponent);
+  const [, kind = '', id = '', sub = ''] = location.hash.split('/').map(part => {
+    try { return decodeURIComponent(part); } catch { return ''; }
+  });
   const seq = ++routeSeq;
   // 첫 로딩을 기다리는 동안 이미 연 메뉴는 화면 이동 때만 닫아요.
   if (seq > 1 || ADMIN.has(kind)) setOpen(false);
@@ -578,13 +631,13 @@ export async function route() {
     if (ADMIN.has(kind)) { const a = await loadAdmin(); if (seq === routeSeq) await a.show(kind, id, sub); return; }
     await state.admin?.leave();
     if (seq !== routeSeq) return;
-    if (!loaded) return message('Unable to load. Please try again.');
+    if (!loaded) return problem('Unable to load.', true);
     if (kind === 'd') return await showDoc(id, sub, seq);
     if (kind === 'g') return showGroup(id);
     if (kind === 'all') return showAll();
     showHome();
   } catch (e) {
-    if (seq === routeSeq) message(e.userMessage || 'Unable to load. Please try again.');
+    if (seq === routeSeq) problem(e.userMessage || 'Unable to load.', true);
   }
 }
 

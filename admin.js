@@ -205,7 +205,13 @@ export async function show(kind, id, sub) {
   return box(id);
 }
 
-const page = (...kids) => { const p = el('section', { class: 'page' }, ...kids); main.replaceChildren(p); return p; };
+const page = (...kids) => {
+  const p = el('section', { class: 'page' }, ...kids);
+  main.replaceChildren(p);
+  const heading = $('h1', p);
+  if (heading) document.title = `${heading.textContent} · kiryuine`;
+  return p;
+};
 const button = (label, fn, cls = 'btn') => { const b = el('button', { type: 'button', class: cls }, label); b.addEventListener('click', fn); return b; };
 
 /* ── 로그인 화면 ── */
@@ -409,7 +415,7 @@ async function editor(id, gid, slot) {
   if (!id) history.replaceState(null, '', `#/new/${gid || ''}/${key}`);   // 이 글의 주소: 새로 고치거나 뒤로 와도 이 글이 열려요
 
   const ed = el('div', { class: 'body', contentEditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': '본문', 'data-ph': '여기에 쓰세요' });
-  const titleBox = el('input', { class: 'title', type: 'text', placeholder: '제목', maxLength: 100, value: title, 'aria-label': '제목', enterKeyHint: 'next' });
+  const titleBox = el('textarea', { class: 'title', rows: 1, placeholder: '제목', maxLength: 100, value: title, 'aria-label': '제목', enterKeyHint: 'next' });
   const err = el('p', { class: 'err', hidden: true }, '제목을 적어 주세요');
   const tocBox = el('div');
   let dirty = false, busy = false, saved = null, timer = 0, warned = false, seq = 0, asText = false;   // asText: Cmd/Ctrl+Shift+V로 붙이는 중
@@ -587,7 +593,18 @@ async function editor(id, gid, slot) {
   addEventListener('pagehide', keep);
 
   ed.addEventListener('input', changed);
-  titleBox.addEventListener('input', () => { err.hidden = true; changed(); });
+  // 긴 제목은 화면 너비에 맞춰 접되 저장할 제목은 한 줄로 유지해요.
+  function fitTitle() {
+    if (CSS.supports('field-sizing: content')) return;
+    titleBox.style.height = 'auto';
+    titleBox.style.height = titleBox.scrollHeight + 'px';
+  }
+  titleBox.addEventListener('input', () => {
+    if (titleBox.value.includes('\n')) titleBox.value = titleBox.value.replace(/\n+/g, ' ');
+    fitTitle();
+    err.hidden = true;
+    changed();
+  });
   titleBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); ed.focus(); } });
   ed.addEventListener('click', (e) => {          // 사진을 누르면 사진 단추줄, 사진 설명을 누르면 설명 창
     const cap = e.target.closest('figcaption');
@@ -608,7 +625,7 @@ async function editor(id, gid, slot) {
     const flat = blank ? null : box, [mark, head] = flat || shaped(rich) ? ['', ''] : md(t), fence = /^\s*(`{3,}|~{3,})/m.test(t);
     if (mark && (MD.test(mark) || fence)) {      // 서식 없이 온 마크다운 (코드 블록만 있어도): 서식 붙여넣기와 같은 길로
       const lead = head && titleBox.value.trim() ? `<p><strong>${esc(head)}</strong></p>` : '';   // 글 제목은 빈 제목 칸으로, 제목이 있으면 굵은 문단으로
-      if (head && !lead) { titleBox.value = head; err.hidden = true; }
+      if (head && !lead) { titleBox.value = head; fitTitle(); err.hidden = true; }
       rich = clean(lead + mark); src += mark;
     }
     const frag = flat ? null : rich;
@@ -693,7 +710,7 @@ async function editor(id, gid, slot) {
     if (busy) return;
     const t = titleBox.value.trim();
     if (!t) { err.hidden = false; titleBox.focus(); return toast('제목을 적어 주세요.'); }
-    busy = true; saveBtn.disabled = true; if (hideBtn) hideBtn.disabled = true;
+    busy = true; editorPage.inert = true; saveBtn.disabled = true; if (hideBtn) hideBtn.disabled = true;
     const label = saveBtn.textContent; saveBtn.textContent = '저장 중…';
     try {
       const docId = id || newId('d');
@@ -737,7 +754,7 @@ async function editor(id, gid, slot) {
       toast((e.userMessage || '저장하지 못했어요.') + ' 쓰신 글은 이 기기에 남아 있어요.');
       dirty = true; keep();
       if (e.code === 'auth') location.hash = '#/login';
-    } finally { busy = false; saveBtn.disabled = false; saveBtn.textContent = label; if (hideBtn) hideBtn.disabled = false; }
+    } finally { busy = false; editorPage.inert = false; saveBtn.disabled = false; saveBtn.textContent = label; if (hideBtn) hideBtn.disabled = false; }
   }
 
   /* 화면 */
@@ -745,16 +762,20 @@ async function editor(id, gid, slot) {
     el('div', { class: 'bar1' }, el('a', { class: 'link', href: id ? `#/d/${id}` : gid ? `#/g/${gid}` : '#/' }, '나가기'), el('span', { class: 'sp' }), ...[hideBtn, saveBtn].filter(Boolean)),
     toolRow, ctxRow);
   const note = others ? [el('p', { class: 'meta' }, el('span', {}, `이 기기에 쓰던 글이 ${others}개 있어요.`), el('a', { href: '#/box/drafts' }, '보기'))] : [];
-  main.replaceChildren(el('div', { class: 'ed', lang: 'ko' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file)));
+  const editorPage = el('div', { class: 'ed', lang: 'ko' }, bar, el('section', { class: 'page' }, ...note, titleBox, err, tocBox, ed, file));
+  main.replaceChildren(editorPage);
   document.body.classList.add('editing');
   document.title = (id ? '편집' : '글쓰기') + ' · kiryuine';
   redraw();
+  fitTitle();
+  addEventListener('resize', fitTitle);
   const vv = window.visualViewport;              // iPhone: 키보드가 올라와 화면이 밀려도 단추줄이 보이는 곳에
   const pin = () => { bar.style.transform = vv.offsetTop > 0 ? `translateY(${vv.offsetTop}px)` : ''; };
   vv?.addEventListener('scroll', pin); vv?.addEventListener('resize', pin);
   if (!id && !title) titleBox.focus();
 
   active = async () => {
+    removeEventListener('resize', fitTitle);
     document.removeEventListener('selectionchange', onSel);
     document.removeEventListener('visibilitychange', onHide);
     removeEventListener('pagehide', keep);
@@ -845,7 +866,8 @@ async function tocScreen() {
           ...(others.length ? [to] : []),
           mini('Hide', () => { d.hidden = true; touch(); }));
       });
-      const fold = mini(`${ids.length} ${ids.length === 1 ? 'post' : 'posts'}`, () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
+      const fold = mini(String(ids.length), () => { if (shown) open.delete(g.id); else open.add(g.id); draw(); }, !ids.length);
+      fold.setAttribute('aria-label', `${ids.length} ${ids.length === 1 ? 'post' : 'posts'}`);
       fold.setAttribute('aria-expanded', shown);
       const field = el('div', { class: 'group-actions' }, name, fold);
       const group = el('div', { class: 'grp', 'data-group': g.id },
@@ -953,6 +975,7 @@ async function pastScreen(id) {
     if (gone) return;
     if (!ok) return list(y);
     const body = el('div', { class: 'body' }, clean(html));
+    if (body.querySelectorAll(':scope > h2, :scope > h3').length > 1) body.classList.add('numbered');
     patchImages(body);
     const meta = el('p', { class: 'meta' }, el('span', {}, `${now ? '지금 판 · ' : ''}${when(c.committedDate)} · ${c.messageHeadline}`));
     if (!now && html != null) { const back = button('이 판으로 되돌리기', () => restore(html, back), ''); meta.append(back); }
