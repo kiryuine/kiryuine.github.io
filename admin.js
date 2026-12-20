@@ -212,29 +212,22 @@ export function changePassword(id) {
 }
 
 async function withdrawLocked(id) {
-  const at = location.hash;
-  if (!await ask('Stop password access and remove the title from the public list?', 'Make private', 'Cancel') || location.hash !== at) return;
-  const ok = await run(async () => {
-    const post = await vault('get', { id });
-    if (post.locked) await vault('unprotect', ref(post));
-    // Revoke first. If a public update fails, the old URL still cannot open the body.
-    try {
-      const r = await read([SITE, cardPath(id)]);
-      const site = parseSite(r.files[0]);
-      if (site.docs[id]?.locked) {
-        delete site.docs[id];
-        for (const g of site.groups) g.docs = g.docs.filter(k => k !== id);
-        await commit('Unlist locked post', [siteFile(site)], r.files[1] ? [cardPath(id)] : [], r.head);
-      }
-      setSite(site);
-    } catch (e) {
-      throw fail(e.code, '본문은 비공개로 바뀌었어요. 공개 목록에서 제목을 지우려면 Make private을 다시 눌러 주세요.');
+  const post = await vault('get', { id });
+  const copy = post.locked ? await vault('unprotect', ref(post)) : ref(post);
+  // Revoke first. If a public update fails, the old URL still cannot open the body.
+  try {
+    const r = await read([SITE, cardPath(id)]);
+    const site = parseSite(r.files[0]);
+    if (site.docs[id]?.locked) {
+      delete site.docs[id];
+      for (const g of site.groups) g.docs = g.docs.filter(k => k !== id);
+      await commit('Unlist locked post', [siteFile(site)], r.files[1] ? [cardPath(id)] : [], r.head);
     }
-  }, 'Moved to Private.');
-  if (ok && location.hash === at) {
-    if (at === privatePath(id)) route();
-    else location.replace(privatePath(id));
+    setSite(site);
+  } catch (e) {
+    throw fail(e.code, '본문은 비공개로 바뀌었어요. 공개 목록에서 제목을 지우려면 Make private을 다시 눌러 주세요.');
   }
+  return copy;
 }
 
 // Keep images with the private copy. Only remove generated files exclusive to this post.
@@ -265,34 +258,55 @@ async function privateCopy(html, site, id, head) {
   return { html: toHTML(frag), images: [...images] };
 }
 
-export async function makePrivate(id) {
-  if (state.site.docs[id]?.locked) {
-    if (pending.has(id)) return toast('Save or discard your edits before making this post private.');
-    return withdrawLocked(id);
+async function withdrawPublic(id) {
+  const r = await read([SITE, docPath(id), cardPath(id)]);
+  const site = parseSite(r.files[0]), d = site.docs[id];
+  if (!d || d.link || d.locked || !r.files[1]) throw fail('gone', '공개 글을 찾을 수 없어요.');
+  const gid = site.groups.find(g => g.docs.includes(id))?.id;
+  const { html, images } = await privateCopy(r.files[1].text, site, id, r.head);
+  const copy = await vault('create', { title: d.title, html, created: d.created || d.updated, gid, original: id });
+  delete site.docs[id];
+  for (const g of site.groups) g.docs = g.docs.filter(k => k !== id);
+  const remove = [docPath(id), ...images];
+  if (r.files[2]) remove.push(cardPath(id));
+  try { await commit('Move post off the public site', [siteFile(site)], remove, r.head); }
+  catch (e) {
+    throw fail(e.code, '비공개 사본은 저장했지만 공개 글 삭제를 확인하지 못했어요. 공개 상태를 확인해 주세요.');
   }
+  for (const src of images) { recent.delete(src); uploaded.delete(src); }
+  setBody(id, '');
+  setSite(site);
+  return copy;
+}
+
+export async function unpublish(id, { archive = false, locked = state.site.docs[id]?.locked } = {}) {
+  if (locked && pending.has(id)) return toast('Save or discard your edits first.');
   const at = location.hash;
-  if (!(await ask('Remove this post from the public site? Earlier versions remain in GitHub history, caches and any saved copies. Shared images stay public.', 'Make private', 'Cancel')) || location.hash !== at) return;
-  let copy;
-  const ok = await run(async () => {
-    const r = await read([SITE, docPath(id), cardPath(id)]);
-    const site = parseSite(r.files[0]), d = site.docs[id];
-    if (!d || d.link || d.locked || !r.files[1]) throw fail('gone', '공개 글을 찾을 수 없어요.');
-    const gid = site.groups.find(g => g.docs.includes(id))?.id;
-    const { html, images } = await privateCopy(r.files[1].text, site, id, r.head);
-    copy = await vault('create', { title: d.title, html, created: d.created || d.updated, gid, original: id });
-    delete site.docs[id];
-    for (const g of site.groups) g.docs = g.docs.filter(k => k !== id);
-    const remove = [docPath(id), ...images];
-    if (r.files[2]) remove.push(cardPath(id));
-    try { await commit('Move post off the public site', [siteFile(site)], remove, r.head); }
-    catch (e) {
-      throw fail(e.code, '비공개 사본은 저장했지만 공개 글 삭제를 확인하지 못했어요. 공개 상태를 확인해 주세요.');
+  const action = archive ? 'Archive' : 'Make private';
+  const question = archive ? 'Archive this post? You can restore it as private.' : 'Make this post private?';
+  const prompt = question + (locked
+    ? ' Password access will stop and the title will leave the public list.'
+    : ' Earlier versions remain in GitHub history, caches and saved copies. Shared images stay public.');
+  if (!await ask(prompt, action, 'Cancel') || location.hash !== at) return;
+
+  let next;
+  await run(async () => {
+    const copy = locked ? await withdrawLocked(id) : await withdrawPublic(id);
+    next = privatePath(copy.id);
+    if (archive) {
+      // Keep the private copy recoverable if the final archive request fails.
+      try { await vault('archive', ref(copy)); }
+      catch (e) {
+        throw fail(e.code, '공개 목록에서 내렸지만 보관 여부를 확인하지 못했어요. Archive와 Private을 확인해 주세요.');
+      }
+      next = '#/box';
     }
-    for (const src of images) { recent.delete(src); uploaded.delete(src); }
-    setBody(id, '');
-    setSite(site);
-  }, 'Moved to Private. The public site may take a few minutes to update.');
-  if (ok && location.hash === at) location.replace(privatePath(copy.id));
+  }, (archive ? 'Archived.' : 'Moved to Private.') + ' The public site may take a few minutes to update.');
+  // Once unlisted, reopen the saved copy even if the archive request was interrupted.
+  if (next && on() && location.hash === at) {
+    if (at === next) route();
+    else location.replace(next);
+  }
 }
 
 /* ── 이 기기 안 임시 보관 (쓰던 글) ──
@@ -1168,7 +1182,7 @@ async function tocScreen() {
           if (changes) return toast('Save your menu changes first.');
           const root = e.currentTarget.closest('.toc-edit');
           root.inert = true;
-          try { await makePrivate(id); } finally { root.inert = false; }
+          try { await unpublish(id); } finally { root.inert = false; }
         });
         lock.classList.add('make-private');
         lock.title = 'Make private';
@@ -1250,9 +1264,9 @@ function privatePost(post) {
     if (location.hash === next) route(); else location.replace(next);
   };
   if (post.locked) {
-    actions.append(action('Make private', () => withdrawLocked(id)));
+    actions.append(action('Make private', () => unpublish(id, { locked: true })));
   } else if (state.site.docs[id]?.locked) {
-    actions.append(action('Remove public title', () => withdrawLocked(id)));
+    actions.append(action('Remove public title', () => unpublish(id, { locked: true })));
   } else if (archived) {
     actions.append(postOptions(
       action('Restore', () => update('restore', privatePath(id), 'Restored to Private.')),
@@ -1303,7 +1317,7 @@ async function box(kind, focus) {
     ...(archived && legacy.length ? [el('h2', {}, 'Hidden on this site only'),
       el('p', { class: 'note' }, 'These older posts are still public on GitHub.'),
       el('ul', { class: 'rows' }, ...legacy.map(([id, d]) => el('li', {},
-        el('a', { href: '#/d/' + id }, d.title), button('Make private', () => makePrivate(id), 'mini'))))] : []),
+        el('a', { href: '#/d/' + id }, d.title), button('Make private', () => unpublish(id), 'mini'))))] : []),
     ...(head ? [head, el('p', { class: 'note' }, 'Drafts are stored in this browser only.'), el('ul', { class: 'rows' }, ...drafted)] : []));
   if (focus === 'drafts') head?.scrollIntoView();
 }

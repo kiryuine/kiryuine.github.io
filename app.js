@@ -585,13 +585,15 @@ function postMeta(id, d) {
   }
   if (!isAdmin()) return meta;
 
-  const privatize = act('Make private', async () => {
-    privatize.disabled = true;
-    try { await state.admin.makePrivate(id); } finally { privatize.disabled = false; }
+  const move = (label, archive) => act(label, async () => {
+    options.inert = true;
+    try { await state.admin.unpublish(id, { archive }); } finally { options.inert = false; }
   });
   const extra = d.locked ? act('Change password', () => state.admin.changePassword(id))
     : el('a', { href: `#/h/${id}` }, 'History');
-  meta.append(postOptions(el('a', { href: `#/${d.locked ? 'pe' : 'e'}/${id}` }, 'Edit'), extra, privatize));
+  const options = postOptions(el('a', { href: `#/${d.locked ? 'pe' : 'e'}/${id}` }, 'Edit'), extra,
+    move('Make private', false), move('Archive', true));
+  meta.append(options);
   return meta;
 }
 
