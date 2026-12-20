@@ -2,7 +2,7 @@
  "groups": [
   {
    "id": "g1",
-   "title": "TEAMBUTFIT",
+   "title": "팀버핏",
    "docs": []
   },
   {
@@ -23,7 +23,7 @@
   },
   {
    "id": "gmxkoocb3",
-   "title": "Presentation",
+   "title": "발표 자료",
    "docs": [
     "sop"
    ]
