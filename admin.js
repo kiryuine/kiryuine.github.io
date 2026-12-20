@@ -925,44 +925,6 @@ async function savePublic({ id, gid, title, html, base }, root, fromPrivate = nu
 
 /* ── 목차: 묶음의 순서 · 이름, 글 옮기기 · 비공개 전환 ── */
 
-// Join grip centers after layout. Offset positions ignore drag/settle transforms.
-function connectBranches(section, tree, handles) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const path = document.createElementNS(svg.namespaceURI, 'path');
-  svg.setAttribute('class', 'tree-lines');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.append(path);
-  section.append(svg);
-  function point(g) {
-    const grip = handles.get(g);
-    let x = grip.offsetWidth / 2, y = grip.offsetHeight / 2;
-    for (let n = grip; n && n !== section; n = n.offsetParent) {
-      x += n.offsetLeft; y += n.offsetTop;
-    }
-    return { x: Math.floor(x) + .5, y: Math.floor(y) + .5 };
-  }
-  function draw() {
-    let d = '';
-    for (const g of tree.order) {
-      const children = tree.children(g);
-      if (!children.length) continue;
-      const p = point(g), last = point(children.at(-1));
-      if (last.x - p.x < 14) continue;
-      d += `M${p.x} ${p.y + 14}V${last.y - 4}q0 4 4 4H${last.x - 9}`;
-      for (const child of children.slice(0, -1)) {
-        const c = point(child);
-        d += `M${p.x} ${c.y}H${c.x - 9}`;
-      }
-    }
-    path.setAttribute('d', d);
-  }
-  const observer = new ResizeObserver(draw);
-  observer.observe(section);
-  for (const grip of handles.values()) observer.observe(grip.closest('.grp'));
-  draw();
-  return observer;
-}
-
 async function tocScreen() {
   const at = location.hash;
   if (active) await leave();
@@ -975,8 +937,7 @@ async function tocScreen() {
   const open = new Set(work.groups.length === 1 ? [work.groups[0].id] : []);     // 글은 묶음을 펼쳤을 때만 보여요
   const touch = () => { changes++; draw(); };
   const moves = tocMoves(work, open, touch);
-  let lines;
-  active = () => { moves.cancel(); lines?.disconnect(); };
+  active = moves.cancel;
   function grip(id, title) {
     return el('button', { type: 'button', class: 'grip', id, 'aria-label': 'Move ' + title,
       title: 'Drag to move · ⌥ + ↑ or ↓', 'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown' });
@@ -1019,13 +980,11 @@ async function tocScreen() {
       el('output', { 'aria-live': 'polite' }),
       el('button', { type: 'button', class: 'mini' }, 'Clear selection'), add);
     const kids = [status];
-    const handles = new Map();
-    let subtree;
+    let branch;
     const options = (groups) => groups.map((g) => el('option', { value: g.id }, tree.label(g)));
     for (const g of tree.order) {
       const parent = tree.parent(g);
       const handle = grip('drag-group-' + g.id, g.title);
-      handles.set(g, handle);
       const name = el('input', { type: 'text', value: g.title, id: 'name-' + g.id, maxLength: 40, 'aria-label': 'Category name' });
       name.addEventListener('input', () => { g.title = name.value; changes++; drawBar(); });
       name.addEventListener('change', () => {    // 이름을 고친 뒤 옮기기 목록에도 새 경로를 보여요
@@ -1080,23 +1039,18 @@ async function tocScreen() {
       if (parent) {
         group.classList.add('nested');
         group.style.setProperty('--depth', tree.path(parent).length);
-        if (!subtree) {
-          subtree = el('div', { class: 'subcategories' });
-          kids.push(subtree);
-        }
-        subtree.append(group);
       } else {
-        subtree = null;
-        kids.push(group);
+        // tree.order visits each root immediately before all of its descendants.
+        branch = el('div', { class: 'category-tree' });
+        kids.push(branch);
       }
+      branch.append(group);
     }
     kids.push(el('div', { class: 'savebar', hidden: true }));
     const section = page(...kids);
     section.classList.add('toc-edit');
     moves.bind(section, tree);
     drawBar();
-    lines?.disconnect();
-    lines = connectBranches(section, tree, handles);
   }
   function drawBar() {
     const bar = $('.savebar', main);
