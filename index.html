@@ -66,12 +66,13 @@
   .menu .find::placeholder { color: var(--dim); opacity: 1; }
   .categories > li { padding-block: 8px; }
   .categories > li + li { border-top: 1px solid var(--line); }
-  .menu .categories a { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 44px; }
+  .menu .categories a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 44px; }
   .menu li ul { padding-left: 16px; }
   .post-count { flex: none; font-variant-numeric: tabular-nums; }
   .branch-toggle .post-count { min-width: 2ch; text-align: right; }
-  .categories a[aria-current] { position: relative; }
-  .categories a[aria-current]::before { content: ""; position: absolute; left: -12px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+  /* 긴 이름도 첫 줄에 맞춰 하위 표시를 그리고, 현재 위치의 점은 선 끝에 둬요. */
+  .categories ul a::before { content: ""; position: absolute; left: -16px; top: calc(2px + .7em); width: 7px; height: 8px; border: solid var(--dim); border-width: 0 0 1px 1px; opacity: .65; }
+  .categories a[aria-current]::after { content: ""; position: absolute; left: -10px; top: calc(8px + .7em); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
   .menu ul ul ul ul ul ul { margin-left: 0; padding-left: 3px; }
   .branch { display: flex; align-items: center; }
   .branch a { flex: 1; min-width: 0; }
