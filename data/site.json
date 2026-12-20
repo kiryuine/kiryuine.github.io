@@ -22,16 +22,18 @@
    "manualOrder": true
   },
   {
+   "id": "gmxvar70h",
+   "title": "폐기···",
+   "docs": [],
+   "parent": "g1"
+  },
+  {
    "id": "gmxkoocb3",
    "title": "발표 자료",
    "docs": [
     "sop"
-   ]
-  },
-  {
-   "id": "gmxvar70h",
-   "title": "폐기···",
-   "docs": []
+   ],
+   "parent": "gmxvar70h"
   }
  ],
  "docs": {
