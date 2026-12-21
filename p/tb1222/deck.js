@@ -767,14 +767,21 @@ const tower=lap=>'<div class="cycle" data-lap="'+lap+'" style="--ratio:'+ratio**
 $('#funnel').innerHTML=Array.from({length:5},(_,i)=>tower(i)).join('')
 const rowSize=3,rowCount=Math.ceil(labels.length/rowSize)
 const updateCards=mountCards(labels,rowSize,rowCount)
-function ref(ids){return ids.map(i=>'<a target="_blank" rel="noopener noreferrer" href="'+links[i].url+'">'+links[i].label+'</a>').join('')}
+const featuredRefs=new Set([5,4,7])
+function ref(ids,featured){
+ return ids.map(i=>{
+  const {label,url}=links[i]
+  const text=featured?.has(i)?'<strong>'+label+'</strong>':label
+  return '<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+text+'</a>'
+ }).join('')
+}
 const categories=[
  ['위생과 CS',[5,6,4,8]],
  ['운영 지원',[12,7,2,3]],
  ['운영 효율화',[9,10,11]],
  ['오픈바이징',[0,1]]
 ]
-$('#refs').innerHTML=categories.map(([heading,ids])=>'<article><h3>'+heading+'</h3>'+ref(ids)+'</article>').join('')+
+$('#refs').innerHTML=categories.map(([heading,ids])=>'<article><h3>'+heading+'</h3>'+ref(ids,featuredRefs)+'</article>').join('')+
  '<div class="source">'+ref([13])+'</div>'
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
