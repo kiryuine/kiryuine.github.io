@@ -2,7 +2,7 @@ import { groupTree } from './groups.js';
 
 // Only these complete, dedicated directories can be managed. Never take a
 // filesystem path from a form, route or the editable project titles.
-const roots = new Map([['yougo', ['yougo/', 'butfit/']], ['sop', ['p/sop/']]]);
+const roots = new Map([['yougo', ['yougo/', 'butfit/']], ['sop', ['p/sop/']], ['tb1222', ['p/tb1222/']]]);
 const catalog = 'projects.json', config = '_config.yml';
 const origin = 'https://kiryuine.github.io/';
 const url = id => roots.get(id)[0];
