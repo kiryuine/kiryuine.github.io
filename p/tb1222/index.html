@@ -460,13 +460,14 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #show #bb button{display:block;color:white;background:transparent;cursor:pointer;padding:0;border:none;pointer-events:auto}
 #show #bb button:focus-visible{outline:3px solid #ffac70;outline-offset:6px}
 #show #bb .bb-job button{width:318px;margin:14px auto 0;transform-origin:center top;transition:transform .32s var(--bb-wave);position:relative}
-#show #bb.bb-layered .bb-job button{width:404px}
+#show #bb:is(.bb-layered,.bb-instant) .bb-job button{width:404px}
 #show #bb .bb-job button:is(:hover,:focus-visible){transform:scale(1.04)}
 #bb .bb-source{display:block;position:relative;width:100%;background:#fff}
 #bb .bb-source img{display:block;width:100%;height:auto;pointer-events:none}
 #bb .bb-still{display:block;box-shadow:0 6px 23px #05151f36}
 #bb.bb-active .bb-still{animation:bb-rise .56s var(--bb-drop) var(--bb-wave) both}
 #bb.bb-active .bb-job button{animation:bb-ready .01s var(--bb-drop) both}
+#show #bb.bb-instant .bb-docs *{animation:none}
 @keyframes bb-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes bb-ready{from{visibility:hidden}to{visibility:visible}}
 #show:has(.bb-viewer:not([hidden])) + #controls{display:none}
@@ -573,4 +574,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=7962c1a9b08e"></script></body></html>
+<script src="deck.js?v=daf8735637ef"></script></body></html>

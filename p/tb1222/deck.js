@@ -644,15 +644,23 @@ function mountDomino(){
   else if(e.code==='KeyF'){window.full?.()}
   e.preventDefault()
  },true)
- window.setBB=(on,video)=>{
+ window.setBB=(on,video,instant=false)=>{
   if(!on&&!host)return
+  video.onplaying=video.onerror=null
   init();close(false);stopFrame?.()
-  host.classList.remove('bb-active')
+  host.classList.remove('bb-active','bb-instant')
   host.inert=!on
   if(!on)return
-  void host.offsetWidth
-  host.classList.add('bb-active')
-  layerDesk(video)
+  function show(){
+   video.onplaying=video.onerror=null
+   if(instant)host.classList.add('bb-instant')
+   else void host.offsetWidth
+   host.classList.add('bb-active')
+   layerDesk(video)
+  }
+  // Backward navigation restores the complete slide even before playback resumes.
+  if(instant||video.error||video.preload!=='none')show()
+  else video.onplaying=video.onerror=show
  }
 })()
 
@@ -873,7 +881,7 @@ const webPlayback=(()=>{
 })()
 
 let cineTick=0
-function movie(n){
+function movie(n,backwards=false){
  const take=choice
  const j=n===4?views[take-1]:n
  const room=$('#room')
@@ -884,12 +892,7 @@ function movie(n){
  room.dataset.take=n===4?take:0
  hands.forEach((v,i)=>v?.classList.toggle('live',n===4&&take===i+1))
  room.classList.remove('matError','greetOn')
- window.setBB(false,films[9])
- if(n===9){
-   const show=()=>{if(now===9)window.setBB(true,films[9])}
-   films[9].onplaying=()=>{films[9].onplaying=null;show()}
-   films[9].onerror=show
- }
+ window.setBB?.(n===9,films[9],backwards)
  beatLine.classList.remove('in','out')
 
  $$('.film').forEach((el,k)=>el.classList.toggle('on',k===n&&n!==4))
@@ -936,7 +939,7 @@ function go(k){
   csHugo.currentTime=0
   csHugo.play().catch(()=>{})
  }else csHugo.pause()
- movie(name==='room'?n:-1)
+ movie(name==='room'?n:-1,k<oldIdx)
  showRefs(name,n)
  if(name==='open')domino(n,k<oldIdx)
 }
