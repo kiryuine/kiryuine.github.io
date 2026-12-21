@@ -442,32 +442,27 @@ function mountDomino(){
 ;
 ;(()=>{
   'use strict'
-  const duration=5650, turns=3, rise=850, coastEnd=3570
-  const clamp=x=>Math.max(0,Math.min(1,x))
-  function smooth(value,a,b){
-    const t=clamp((value-a)/(b-a))
-    return t*t*(3-2*t)
+  // A complete small trapezoid lands before each camera move. Only the
+  // newly seated copy and its support are visible during that move.
+  const passes=3, beat=1600, place=360, zoomStart=600, zoomEnd=1390
+  const duration=passes*beat+850
+  function smooth(t,a,b){
+    const u=Math.min(1,Math.max(0,(t-a)/(b-a)))
+    return u*u*(3-2*u)
   }
-  // Integral of a smoothstep velocity ramp. There is only one acceleration
-  // and one deceleration across the entire flight, including the handoffs.
-  function rampArea(t,a,b){
-    const u=clamp((t-a)/(b-a))
-    return (b-a)*u*u*u*(1-.5*u)+Math.max(0,t-b)
-  }
-  const distance=t=>rampArea(t,0,rise)-rampArea(t,coastEnd,duration)
-  const full=distance(duration)
-  // Let the leading edge climb all the way to the apex. A shorter final
-  // ramp keeps the flat top visible while the magnification eases to rest.
-  const growth=t=>rampArea(t,0,520)-rampArea(t,duration-660,duration)
-  const climb=growth(duration)
   let active=null
   function clear(){
     if(!active)return
-    cancelAnimationFrame(active.request)
-    const {el,levels}=active
-    levels.forEach(level=>level.style.removeProperty('--fr-scale'))
+    const {el,levels,request}=active
+    cancelAnimationFrame(request)
+    for(const level of levels){
+      level.style.removeProperty('transform')
+      level.style.removeProperty('opacity')
+      level.style.removeProperty('visibility')
+    }
     el.classList.remove('fr-first','fr-moving')
-    for(const key of ['--fr-cap','--fr-edge','--fr-y'])el.style.removeProperty(key)
+    el.style.removeProperty('--fr-y')
+    el.style.removeProperty('--fr-edge')
     active=null
   }
   window.renderFractal=function(prev,name,n,oldIdx,k){
@@ -482,27 +477,42 @@ function mountDomino(){
     if(n!==1||prev!=='pyramid'||k<oldIdx||matchMedia('(prefers-reduced-motion: reduce)').matches)return
     const levels=Array.from(el.children)
     const ratio=Number(levels[1].style.getPropertyValue('--ratio'))
-    const height=el.offsetHeight
-    // Each cycle contains five complete, typeset trapezoids. Scale it once
-    // around the apex. Text and background share a single coordinate system.
     const start=performance.now(),job=active={el,levels,request:0}
     el.classList.add('fr-moving')
     function frame(now){
       if(active!==job)return
-      const t=Math.max(0,now-start)
-      if(t>=duration){clear();return}
-      const travel=turns*distance(t)/full
-      const handoff=Math.floor(travel)
-      const remaining=1-growth(t)/climb
-      const blur=92*smooth(t,0,770)*(1-smooth(t,4410,duration))
-      el.style.setProperty('--fr-y',(-50*remaining)+'px')
-      el.style.setProperty('--fr-cap',(height*ratio*remaining)+'px')
-      el.style.setProperty('--fr-edge',blur+'px')
+      const elapsed=Math.max(0,now-start)
+      if(elapsed>=duration){clear();return}
+      const pass=Math.floor(elapsed/beat),t=elapsed-pass*beat
+      const finishing=pass===passes
+      const seated=smooth(t,0,place)
+      const zoom=finishing?0:smooth(t,zoomStart,zoomEnd)
+      const scale=ratio**(-zoom)
+      const settle=finishing?smooth(t,place,810):0
+      el.style.setProperty('--fr-y',(-50*(1-settle))+'px')
+      el.style.setProperty('--fr-edge',(72*Math.sin(Math.PI*zoom))+'px')
       for(const [i,level] of levels.entries()){
-        // Only recycle a cycle once its narrowest edge passes the bottom.
-        const depth=(i-handoff+levels.length)%levels.length
-        const size=ratio**(depth-(travel-handoff))
-        level.style.setProperty('--fr-scale',size)
+        const depth=(i-pass+levels.length)%levels.length
+        if(depth>1&&!finishing){
+          level.style.visibility='hidden'
+          continue
+        }
+        level.style.removeProperty('visibility')
+        // The five labels stay attached to their trapezoid. Both levels
+        // scale around the same apex, keeping their touching edges aligned.
+        let y=0,alpha=1
+        if(depth===0){
+          alpha=1-smooth(zoom,.22,.96)
+        }else if(depth===1){
+          y=-40*(1-seated)
+          alpha=smooth(t,0,165)
+        }else{
+          const at=400+95*(depth-2)
+          alpha=smooth(t,at,at+165)
+          y=-40*ratio**(depth-1)*(1-alpha)
+        }
+        level.style.opacity=alpha
+        level.style.transform='translateY('+y+'px) scale('+(scale*ratio**depth)+')'
       }
       job.request=requestAnimationFrame(frame)
     }

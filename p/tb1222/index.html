@@ -398,12 +398,8 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #show #funnel .cycle .mini span {white-space:nowrap}
 #funnel.fr-moving {
   transform:translateY(var(--fr-y,-50px));
-  clip-path:inset(var(--fr-cap,23.9%) 0 0 0);
   overflow:hidden;
   mask-image:linear-gradient(to bottom,#000 calc(100% - var(--fr-edge,0px)),transparent);
-}
-#funnel.fr-moving .cycle {
-  transform:scale(var(--fr-scale,var(--ratio)));
 }
 
 #board h2{top:60px;transition:top .56s var(--curve)}
@@ -577,4 +573,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js"></script></body></html>
+<script src="deck.js?v=7962c1a9b08e"></script></body></html>
