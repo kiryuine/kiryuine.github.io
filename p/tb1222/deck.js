@@ -157,7 +157,35 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["운영의 표준�
 })()
 
 ;
+const hygienePhotos=(()=>{
+ const panel=document.getElementById('hygiene-preview')
+ const images=[...panel.querySelectorAll('img')]
+ const buttons=[...document.querySelectorAll('#recap [data-hygiene]')]
+ let active=null
+ function warm(){
+  for(const img of images)if(!img.hasAttribute('src'))img.src=img.dataset.photo
+ }
+ function show(button){
+  active=button
+  panel.hidden=!button
+  for(const b of buttons)b.setAttribute('aria-expanded',String(b===button))
+  for(const img of images)img.hidden=img.dataset.for!==button?.dataset.hygiene
+ }
+ for(const button of buttons){
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show(button)})
+  button.addEventListener('pointerleave',e=>{if(active===button&&e.pointerType!=='touch')show(null)})
+  button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))show(button)})
+  button.addEventListener('blur',()=>{if(active===button)show(null)})
+  button.addEventListener('click',e=>{
+   show(e.pointerType==='touch'&&active===button?null:button)
+  })
+ }
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)show(null)})
+ return {warm,close:()=>show(null)}
+})()
 window.caseTransition=function(prev,name,animate,n,previous) {
+  if(prev==='recap')hygienePhotos.close()
+  if((name==='room'&&n===1)||(name==='recap'&&n!=='cs'))hygienePhotos.warm()
   if(name!=='recap')return
   const recap=document.getElementById('recap')
   const single=n==='hygiene'||n==='cs'
@@ -817,9 +845,11 @@ let idx=-1,now=-1,trans=[]
 // The numbered shortcuts, counter and line share one stop per chapter.
 const route=$('#progress-route')
 const pages=[...new Set(steps.map(s=>s[1]))]
-const stations=pages.map(()=>{
+const chapters=['표지','R&R','KRKA·BX','9 BX','위생','CS·효율화','오픈바이징','참조']
+const stations=pages.map((page,i)=>{
  const dot=document.createElement('span')
  dot.className='station'
+ dot.dataset.label=chapters[i]
  route.append(dot)
  return dot
 })
@@ -828,7 +858,7 @@ function showProgress(page){
  const current=pages.indexOf(page)
  $('#counter').textContent=page+' / '+pages.length
  route.setAttribute('aria-valuenow',page)
- route.setAttribute('aria-valuetext',pages.length+'개 구간 중 '+page+'번째')
+ route.setAttribute('aria-valuetext',pages.length+'개 구간 중 '+page+'번째, '+chapters[current])
  route.style.setProperty('--progress',current/(pages.length-1))
  stations.forEach((dot,i)=>{
   dot.classList.toggle('passed',i<current)
@@ -1009,7 +1039,7 @@ function locate(){jump(Number(location.hash.slice(1)))}
 addEventListener('hashchange',locate)
 addEventListener('keydown',e=>{
  if(isChoosing()||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
- if(e.key==='Enter'&&e.target.closest('a,button'))return
+ if(e.key==='Enter'&&e.target.closest('a,button')||e.key===' '&&e.target.closest('[data-hygiene]'))return
  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key))move(1)
  else if(['ArrowLeft','ArrowUp','Backspace','PageUp'].includes(e.key))move(-1)
 
