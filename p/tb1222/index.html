@@ -464,11 +464,19 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
  bottom:56px;right:94px;gap:30px;color:#18191b;font-size:16px;font-weight:620
 }
 #inspection.active ~ #edge-refs a{text-decoration:underline;text-underline-offset:3px}
-#shopper-preview:not([hidden]){
- position:absolute;inset:0;display:grid;place-items:start center;padding-top:33px;
+#shopper-preview:not([hidden]),#ref-preview:not([hidden]):has(img + img){
+ position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:30px;align-content:center;align-items:start;width:auto;padding:0 64px 74px;
  background:white;pointer-events:none
 }
-#shopper-preview img{display:block;width:940px;height:auto}
+#refs[data-preview-side] + #ref-preview:not([hidden]):has(img + img){
+ inset:164px 0 50px;left:0;right:0;width:auto;padding:0 80px
+}
+#ref-preview:has(img + img) figcaption{display:none}
+#shopper-preview img,#ref-preview:has(img + img) img{
+ display:block;width:100%;height:auto;max-height:600px;object-fit:contain;
+ outline:1px solid #18191b1a;box-shadow:0 8px 24px #18191b0d
+}
 @media(prefers-reduced-motion:no-preference){
  #shopper-preview:not([hidden]) img{animation:show-example .2s var(--curve)}
 }
@@ -807,9 +815,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
    <tr><td>즉시</td><td>안전 문제 대응</td><td>지점과 함께 해당 기구나 공간 등의 사용을 중지하고 고객에게 대안을 안내하며, 담당 부서에 알려 조치할 수 있게 한다</td></tr>
   </tbody>
  </table>
- <div id="shopper-preview" hidden>
-  <img alt="팀버핏 미스터리 쇼퍼 조사 자료. 사내 평가표와 운영 계획, 방문 구간별 참여자 의견">
- </div>
+ <div id="shopper-preview" hidden></div>
 </section>
 <section id="open">
 <h2>오픈바이징</h2>
@@ -841,4 +847,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=b2bc8ec60926"></script></body></html>
+<script src="deck.js?v=26fe72223ad2"></script></body></html>
