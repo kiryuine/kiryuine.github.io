@@ -221,7 +221,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   transform-origin: bottom left;
   display: flex;
   align-items: center;
-  gap: 68px;
+  gap: 62px;
   height: 24px;
   pointer-events: none;
 }
@@ -311,6 +311,33 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   #controls { bottom: 8vh; }
 }
 
+/* Reference sheets follow the index. Keep the original slide numbers intact. */
+#open-appendix,.back-to-refs,.sheet-picker{
+ position:absolute;right:108px;bottom:23px;color:#53595d;font-size:23px;line-height:1.35;
+ text-decoration:none;font-weight:510;letter-spacing:-.03em
+}
+#open-appendix{color:var(--accent);font-weight:660}
+#open-appendix:hover,.back-to-refs:hover,.sheet-picker:hover{color:var(--accent)}
+#appendix .back-to-refs{bottom:auto;top:94px;right:330px}
+#appendix .sheet-picker{top:94px;bottom:auto;white-space:pre;font-variant-numeric:tabular-nums}
+.sheet-picker select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font:18px TB,sans-serif}
+.sheet-picker:focus-within{outline:2px solid var(--accent);outline-offset:6px}
+.sheet-frame{position:absolute;inset:183px 108px 76px;display:flex;align-items:center;justify-content:center}
+.sheet-content{width:100%;display:flex;align-items:center;justify-content:center}
+.sheet-content img{display:block;max-width:100%;height:auto;max-height:638px;object-fit:contain}
+.sheet-content.bx-priorities{aspect-ratio:1468/542;overflow:hidden;align-items:start}
+.sheet-content.bx-priorities img{width:100%;max-height:none;transform:translateY(-13%)}
+.sheet-content.guide{gap:105px}
+.sheet-content figure{margin:0;text-align:center}
+.sheet-content figure img{height:540px;width:auto}
+.sheet-content figcaption{font-size:28px;font-weight:620;margin-top:24px}
+.sheet-content figure:first-of-type img{clip-path:polygon(0 0,100% 0,100% 96%,91% 96%,91% 100%,0 100%)}
+.sheet-content.after-class{position:relative;isolation:isolate}
+.sheet-content.after-class img{width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .sheet-content{animation:show-example .21s var(--curve)}
+}
+
 #funnel{position:absolute;top:70px;left:413.5px;width:773px;height:770px;}
 #funnel .cycle{position:absolute;inset:0;transform:scale(var(--ratio));transform-origin:top center}
 #show #funnel .cycle :is(.tier,.mini){position:absolute;left:0;width:100%;padding:0;border:none;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.155;background:#d1d1d1;text-align:center;color:#191919;font-size:23.8px;font-weight:490;letter-spacing:-.025em;animation:none}
@@ -371,13 +398,17 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 }
 #recap [data-hygiene][aria-expanded=true],#kr [data-kr-preview][aria-expanded=true]{color:var(--accent)}
 #recap [data-hygiene]:focus-visible,#kr [data-kr-preview]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-#kr:has(#kr-preview:not([hidden])) .goals article:nth-child(2){opacity:0}
+#kr [data-kr-preview=benchmark]{cursor:pointer}
+#kr:has(#kr-preview[data-view=auto]) .goals article:first-child,
+#kr:has(#kr-preview:is([data-view=bx],[data-view=benchmark])) .goals article:nth-child(2){opacity:0;pointer-events:none}
 #kr-preview{
- position:absolute;right:35px;top:338px;width:785px;
- pointer-events:none;overflow:hidden;aspect-ratio:1468/552
+ position:absolute;right:35px;top:314px;width:758px;
+ pointer-events:none;overflow:hidden
 }
-/* Frame the heading and all five rows, excluding the cut-off icon and following note. */
-#kr-preview img{display:block;width:100%;height:auto;transform:translateY(-12%)}
+#kr-preview[data-view=auto]{left:35px;right:auto}
+#kr-preview img:not([hidden]){display:block;width:100%;height:auto}
+#kr-preview[data-view=bx]{aspect-ratio:1468/552}
+#kr-preview img[data-for=bx]{transform:translateY(-12%)}
 #hygiene-preview:not([hidden]){
  position:absolute;z-index:3;right:58px;top:313px;width:732px;height:532px;
  display:flex;align-items:center;justify-content:center;gap:20px;
@@ -393,11 +424,11 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #recap #hygiene-preview:has(.after-class:not([hidden])){right:44px;width:886px;background:transparent}
 #hygiene-preview .after-class{position:relative;width:100%;isolation:isolate}
 /* The phrase wraps in the 1460 × 482 capture. Keep both marks relative to the image. */
-#hygiene-preview .after-class::before,#hygiene-preview .after-class::after{
+.after-class::before,.after-class::after{
  content:"";position:absolute;z-index:1;height:7.9%;background:#ffd28769;mix-blend-mode:multiply;border-radius:2px
 }
-#hygiene-preview .after-class::before{left:87.12%;top:32.2%;width:9.85%}
-#hygiene-preview .after-class::after{left:5.75%;top:42.12%;width:20.95%}
+.after-class::before{left:87.12%;top:32.2%;width:9.85%}
+.after-class::after{left:5.75%;top:42.12%;width:20.95%}
 #recap[data-panel=both]:has(#hygiene-preview:not([hidden])) article:nth-child(2){opacity:0}
 #recap[data-panel=hygiene]:has(#hygiene-preview:not([hidden])) article:first-child>div~div br{display:block}
 @media(prefers-reduced-motion:no-preference){
@@ -665,7 +696,9 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </section>
 <section id="kr"><h2>KRKA</h2><div class="goals"></div>
  <div id="kr-preview" hidden>
-  <img data-photo="assets/bx-priorities.png" alt="팀버핏 BX 우선순위 선정. 위생, CS, 기구·소도구, 비품·소모품, VM의 다섯 가지 검토 항목">
+  <img data-for="bx" data-key="bx-priorities" data-photo="assets/bx-priorities.png" alt="팀버핏 BX 우선순위 선정. 위생, CS, 기구·소도구, 비품·소모품, VM의 다섯 가지 검토 항목">
+  <img data-for="benchmark" data-key="benchmark" data-photo="assets/benchmark.png" hidden alt="해외 5개 브랜드의 위생 관리 방식. 운동 중, 교대 시, 수업 후에 누가 청소하는지 비교">
+  <img data-for="auto" data-key="auto-priorities" data-photo="assets/auto-priorities.png" hidden alt="수업 전 사진 요청과 미제출 확인, 재고 취합, VM 사진 분류와 노션 문서화 중 수업 전 사진 요청을 먼저 자동화">
  </div>
 </section>
 <section id="pyramid"><h2>지점 BX 표준화</h2><div id="funnel"></div></section>
@@ -695,17 +728,17 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
  <img id="standard-mop" data-still="assets/mop.jpg" alt="">
  <video id="standard-hugo" data-poster="assets/wave.jpg" src="assets/wave.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
  <div id="hygiene-preview" hidden>
-  <img data-for="tools" data-photo="assets/cleaning-tools.png" alt="코치용·회원용 청소 용품 목록과 비용, 비고">
+  <img data-for="tools" data-key="cleaning-tools" data-photo="assets/cleaning-tools.png" alt="코치용·회원용 청소 용품 목록과 비용, 비고">
   <figure data-for="guide" hidden>
-   <img data-photo="assets/dispenser-standing.png" alt="스탠딩형 디스펜서 윗부분에서 물티슈를 뽑는 모습">
+   <img data-key="dispenser-standing" data-photo="assets/dispenser-standing.png" alt="스탠딩형 디스펜서 윗부분에서 물티슈를 뽑는 모습">
    <figcaption>스탠딩형 물티슈 디스펜서</figcaption>
   </figure>
   <figure data-for="guide" hidden>
-   <img data-photo="assets/dispenser-tabletop.png" alt="벽걸이형 디스펜서에서 물티슈를 한 장씩 뽑는 모습">
+   <img data-key="dispenser-tabletop" data-photo="assets/dispenser-tabletop.png" alt="벽걸이형 디스펜서에서 물티슈를 한 장씩 뽑는 모습">
    <figcaption>벽걸이형 물티슈 디스펜서</figcaption>
   </figure>
   <div class="after-class" data-for="after" hidden>
-   <img data-photo="assets/after-class.png" alt="매 수업 종료 후 청소 기준. 2인 이하일 시 고객 응대를 우선하고, 청소는 이후에 한다.">
+   <img data-key="after-class" data-photo="assets/after-class.png" alt="매 수업 종료 후 청소 기준. 2인 이하일 시 고객 응대를 우선하고, 청소는 이후에 한다.">
   </div>
  </div>
 </section>
@@ -743,6 +776,17 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </section>
 <section id="end"><h2>참조 &amp; 산출물</h2><div id="refs"></div>
 <figure id="ref-preview" hidden aria-hidden="true"><figcaption>관련 발표 장면</figcaption></figure>
+<a id="open-appendix" href="#9">장표 보기 →</a>
+</section>
+<section id="appendix">
+ <h2></h2>
+ <label class="sheet-picker"><span></span><select aria-label="장표 선택"></select></label>
+ <div class="sheet-frame"></div>
+ <a href="#8" class="back-to-refs">← 참조 &amp; 산출물</a>
+ <template id="sheet-sources">
+  <img data-excerpt="visit" data-src="assets/excerpt-visit.png"><img data-excerpt="shopper" data-src="assets/excerpt-shopper.png"><img data-excerpt="inspection" data-src="assets/excerpt-inspection.png">
+  <img data-excerpt="kit" data-src="assets/excerpt-kit.png"><img data-excerpt="opening" data-src="assets/excerpt-opening.png">
+ </template>
 </section>
 <div id="progress-route" role="progressbar" aria-label="발표 진행 순서" aria-valuemin="1"></div>
 <nav id="edge-refs" aria-label="발표 자료 바로가기"></nav>
@@ -753,4 +797,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=1f6c2b23151b"></script></body></html>
+<script src="deck.js?v=e76dbfe5ec18"></script></body></html>
