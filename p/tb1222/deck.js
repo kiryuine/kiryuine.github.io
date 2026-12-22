@@ -728,7 +728,7 @@ fit();window.addEventListener('resize',fit)
 const labels=['공간·동선','기구·소도구','비품·소모품','위생','실내 환경','음악·음향','VM','유니폼·용모','CS']
 function ps(items){return items.map(s=>'<p'+(s.startsWith('(')?' class="aside"':/^ii?\. /.test(s)?' class="subitem"':'')+'>'+s+'</p>').join('')}
 $('#roles').innerHTML=roles.map(({title,body:b},i)=>{
- const text=i!==1?ps(b):ps(b.slice(0,3))+'<p style="font-weight:660;margin-top:23px">'+b[3]+'</p><div class=twocol><div><b>'+b[4]+'</b>'+ps(b.slice(5,7))+'</div><div><b>'+b[7]+'</b>'+ps(b.slice(8))+'</div></div>'
+ const text=i===0?ps(b).replace('고객 경험의 최저선을 보장','<strong>$&</strong>'):i!==1?ps(b):ps(b.slice(0,3))+'<p style="font-weight:660;margin-top:23px">'+b[3]+'</p><div class=twocol><div><b>'+b[4]+'</b>'+ps(b.slice(5,7))+'</div><div><b>'+b[7]+'</b>'+ps(b.slice(8))+'</div></div>'
  return '<article class=role style="left:'+i%2*51+'%;top:'+Math.floor(i/2)*53+'%"><h3>'+('abcd'[i])+'. '+title+'</h3><div class=detail>'+text+'</div></article>'
 }).join('')
 $('#kr .goals').innerHTML=task.map(({kr,ka,emphasis},i)=>{
