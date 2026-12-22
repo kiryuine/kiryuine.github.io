@@ -144,6 +144,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #kr .kr span { white-space: nowrap; }
 #kr .ka { top: 385px; }
 #kr .ka p { padding: 17px 0; line-height: 1.45; }
+#kr .ka span { text-wrap: balance; }
 #kr .ka b { flex: 0 0 90px; }
 #pyramid .meaning { line-height: 1.38; text-wrap: balance; }
 #board.focus .front h3 { font-size: var(--type-title); }
@@ -224,23 +225,6 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #recap h3{font-size:var(--type-subhead);font-weight:690;line-height:1.2;margin-bottom:10px}
 #recap p{font-size:var(--type-body);color:#353739;letter-spacing:-.035em;line-height:1.36}
 #kr .kr .kr-emphasis{color:var(--accent)}
-
-/* The later KRKA view uses the original wording, with KR 1 as the focal point. */
-#casekr .timeline{position:absolute;left:108px;right:108px;top:449px;height:3px;background:#202123;display:grid;grid-template-columns:repeat(5,1fr)}
-#casekr .timeline::after{content:'';position:absolute;right:0;top:50%;width:14px;height:14px;transform:translateY(-50%) rotate(45deg);border:solid #202123;border-width:3px 3px 0 0}
-#casekr article{position:relative;align-self:start;margin-top:57px;margin-right:14px;color:#a4a8ad}
-#casekr article:nth-child(even){align-self:start;transform:translateY(-100%);margin-top:-54px}
-#casekr article::before{content:'';position:absolute;left:0;bottom:calc(100% + 12px);width:2px;height:42px;background:#d1d3d5}
-#casekr article:nth-child(even)::before{top:calc(100% + 12px);bottom:auto}
-#casekr h3{font-size:26px;font-weight:620;margin-bottom:10px}
-#casekr p{font-size:21px;font-weight:460;line-height:1.37;text-wrap:pretty}
-#casekr .result{color:#81858a}
-#casekr .result h3{color:#18191b}
-#casekr .result em{font-style:normal;color:var(--accent);font-weight:650;white-space:nowrap}
-#casekr .routine{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:25px;width:max-content;color:var(--accent);font-size:26px;line-height:1.2}
-#casekr .routine strong{font-weight:680}
-#casekr a{display:inline-block;font-size:18px;letter-spacing:-.025em;font-weight:420;color:#63696e;text-decoration:none;margin-top:10px}
-#casekr a:is(:hover,:focus-visible){color:var(--accent)}
 
 /* Both detail panels share the white background of the summary. */
 #recap article{position:relative;z-index:2;min-width:0}
@@ -545,16 +529,6 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
  <img id="standard-mop" data-still="assets/mop.jpg" alt="">
  <video id="standard-hugo" data-poster="assets/wave.jpg" src="assets/wave.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
 </section>
-<section id="casekr" aria-label="KRKA 다시 보기">
- <h2>KRKA</h2>
- <div class="timeline">
-  <article class="result">
-   <h3>KR 1</h3>
-   <p></p>
-   <div class="routine"><strong>매트·터프에 남는 땀</strong><span aria-hidden="true">↓</span><strong>수업 중 교대 청소 루틴</strong></div>
-  </article>
- </div>
-</section>
 <section id="open">
 <h2>오픈바이징</h2>
 <h3>키워드</h3>
@@ -577,4 +551,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=5c943530b999"></script></body></html>
+<script src="deck.js?v=5aa22d336e03"></script></body></html>

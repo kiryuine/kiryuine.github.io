@@ -1,4 +1,4 @@
-window.notes={"roles":[{"title":"지점 BX 표준화","body":["회원이 언제 어느 지점에 방문해도 우리가 의도한 운동 경험을 하도록 고객 경험의 최저선을 보장한다","(고객 경험의 허들을 미리 막는다)"]},{"title":"운영상 이슈 지원","body":["운영 입장과 고객 입장에서 이슈가 되는 것들의 우선순위를 정렬","해결과 재발 방지를 이끌어냄","VOC를 접수해 48시간 이내 답변하고, 대응안과 본인 의견을 만들어 제안","이슈의 우선순위 정렬","1. 위험 요인 제거","a. 회원, 코치에게 신체적 위협이 되는 시설 등","b. 타 고객에게 큰 불편을 초래하는 회원 등","2. 브랜드 경험 향상","a. 지점에서 자체적으로 해결 가능한가?","i. 해결방안 제안 / 지원","b. 비용을 들여서 바꿔야 하는가?","i. 들인 비용 이상의 BX 향상을 일으키는가","ii. 담당자의 리소스가 충분한가"]},{"title":"신규점 오픈바이징","body":["1. 구·슬·노 오픈바이징 히스토리를 기반으로 워크포인트 파악","2. 다개점 오픈에 맞춘 발주 타임라인 구성해보기","기존점 재고, 교체 수요 사전 파악"]},{"title":"사업운영실 업무 지원","body":["구성원들의 업무 현황을 파악하고, 업무가 집중되거나 병목이 발생하는 영역을 능동적으로 지원"]}],"task":{"kr":"12월 18일까지 팀버핏 고객 경험을 저하시키는 핵심 문제 한 가지를 정의하고, 개선 실행안을 완성한다","ka":["전사 운영 이력과 VOC를 분석해 반복적으로 제기됐으나 충분히 해결되지 않은 문제를 도출한다","고객 경험에 미치는 영향력과 해결 가능성을 기준으로 우선순위를 결정한다","현장 실사와 동종업계 벤치마킹을 통해 해결 방법, 효과 검증 기준을 구체화한다","12월 18일 이후 열리는 첫 TB 운영 Scrum에서 개선 실행안을 공유하고 의견을 받아 수정 및 배포한다"]},"links":[{"label":"출점 표준 키트","url":"https://docs.google.com/spreadsheets/d/1c5bfUShc_EARzAYRSAqo4knR8AkTqBsDPpzcJcSYLNY/edit?gid=1097367537#gid=1097367537","group":"오픈바이징"},{"label":"다개점 오픈바이징 예상 시트","url":"https://docs.google.com/spreadsheets/d/1ubw6gorsRps1o8ZMBpmT3sgifEOe6_uAsYeogjGrTVw/edit?gid=197610121#gid=197610121","group":"오픈바이징"},{"label":"TB OFFICE BUDGET","url":"https://docs.google.com/spreadsheets/d/12_ExzW1bsqhEloIXzeBzjQAMrHFynm5IuMkdRcgSbT0/edit?gid=2021293518#gid=2021293518","group":"운영 지원"},{"label":"27년 배지, 유니폼 예상편성안","url":"https://docs.google.com/spreadsheets/d/19raN-rFwXcdabCOxktaRZGZB4yA_Gc1dJ3T09223X08/edit?gid=712700171#gid=712700171","group":"운영 지원"},{"label":"위생용품 / 청소 루틴 제안","url":"https://app.notion.com/p/butfitseoul/TB-43d6c4cd1aa28004a5a7dcbf9e81758a?source=copy_link","group":"위생과 CS"},{"label":"TB 위생 관리 매뉴얼","url":"https://app.notion.com/p/butfitseoul/43d6c4cd1aa281e8af3ad2c4a3752663?source=copy_link","group":"위생과 CS"},{"label":"TB 회원 응대 매뉴얼","url":"https://app.notion.com/p/butfitseoul/CS-43d6c4cd1aa281f0b617dff2749ba8fd?source=copy_link","group":"위생과 CS"},{"label":"운영지원 매니저 점검 일정표","url":"https://app.notion.com/p/butfitseoul/BX-4396c4cd1aa2800494b1c89845571247?source=copy_link","group":"위생과 CS"},{"label":"미스터리 쇼퍼","url":"https://docs.google.com/spreadsheets/d/13aGg7xfIgSYTEf0rqSpQFJ8vQrqY8Ot06KKkLqedBWs/edit?gid=303207294#gid=303207294","group":"위생과 CS"},{"label":"BB","url":"https://butfitseoul.slack.com/archives/C066UQ648SU/p1797589342219529","group":"BB와 VM"},{"label":"VM","url":"https://app.notion.com/p/butfitseoul/TEST-BB-2026-12-VM-43d6c4cd1aa281839661d790b08fc4c2?source=copy_link","group":"BB와 VM"},{"label":"VM PROCESS","url":"https://app.notion.com/p/butfitseoul/VM-40a6c4cd1aa28299829e81c25479fdc0?source=copy_link","group":"BB와 VM"},{"label":"팀버핏 SOP","url":"https://kiryuine.github.io/#/g/gmxusvh9h","group":"운영 지원"},{"label":"발표 원안","url":"https://www.figma.com/deck/KDr2iaC7XDF1D5fYBK0TNQ/12.-22-%EB%B0%9C%ED%91%9C-%EC%9E%90%EB%A3%8C?node-id=102-761&t=DaRHmZJp5xZOjqwR-1","group":"운영 지원"}]};window.bbDesk={"mask":[716,384,432,216],"space":"assets/clean.jpg","depth":"assets/desk-alpha.png"};window.bbPhotos=["assets/case-1.png","assets/case-2.png","assets/case-3.png"];const isChoosing=()=>false;
+window.notes={"roles":[{"title":"지점 BX 표준화","body":["회원이 언제 어느 지점에 방문해도 우리가 의도한 운동 경험을 하도록 고객 경험의 최저선을 보장한다","(고객 경험의 허들을 미리 막는다)"]},{"title":"운영상 이슈 지원","body":["운영 입장과 고객 입장에서 이슈가 되는 것들의 우선순위를 정렬","해결과 재발 방지를 이끌어냄","VOC를 접수해 48시간 이내 답변하고, 대응안과 본인 의견을 만들어 제안","이슈의 우선순위 정렬","1. 위험 요인 제거","a. 회원, 코치에게 신체적 위협이 되는 시설 등","b. 타 고객에게 큰 불편을 초래하는 회원 등","2. 브랜드 경험 향상","a. 지점에서 자체적으로 해결 가능한가?","i. 해결방안 제안 / 지원","b. 비용을 들여서 바꿔야 하는가?","i. 들인 비용 이상의 BX 향상을 일으키는가","ii. 담당자의 리소스가 충분한가"]},{"title":"신규점 오픈바이징","body":["1. 구·슬·노 오픈바이징 히스토리를 기반으로 워크포인트 파악","2. 다개점 오픈에 맞춘 발주 타임라인 구성해보기","기존점 재고, 교체 수요 사전 파악"]},{"title":"사업운영실 업무 지원","body":["구성원들의 업무 현황을 파악하고, 업무가 집중되거나 병목이 발생하는 영역을 능동적으로 지원"]}],"task":{"kr":"12월 18일까지 팀버핏 BX를 저하시키는 핵심 문제 두 가지를 제안하고, 개선 실행안을 완성한다.","ka":["고객 경험에 미치는 영향력과 해결 가능성을 기준으로 개선이 필요한 문제 5가지를 도출하고 우선순위를 결정한다.","현장 실사와 동종업계 벤치마킹을 통해 해결 방법과 효과 검증 기준을 구체화한다."]},"links":[{"label":"출점 표준 키트","url":"https://docs.google.com/spreadsheets/d/1c5bfUShc_EARzAYRSAqo4knR8AkTqBsDPpzcJcSYLNY/edit?gid=1097367537#gid=1097367537","group":"오픈바이징"},{"label":"다개점 오픈바이징 예상 시트","url":"https://docs.google.com/spreadsheets/d/1ubw6gorsRps1o8ZMBpmT3sgifEOe6_uAsYeogjGrTVw/edit?gid=197610121#gid=197610121","group":"오픈바이징"},{"label":"TB OFFICE BUDGET","url":"https://docs.google.com/spreadsheets/d/12_ExzW1bsqhEloIXzeBzjQAMrHFynm5IuMkdRcgSbT0/edit?gid=2021293518#gid=2021293518","group":"운영 지원"},{"label":"27년 배지, 유니폼 예상편성안","url":"https://docs.google.com/spreadsheets/d/19raN-rFwXcdabCOxktaRZGZB4yA_Gc1dJ3T09223X08/edit?gid=712700171#gid=712700171","group":"운영 지원"},{"label":"위생용품 / 청소 루틴 제안","url":"https://app.notion.com/p/butfitseoul/TB-43d6c4cd1aa28004a5a7dcbf9e81758a?source=copy_link","group":"위생과 CS"},{"label":"TB 위생 관리 매뉴얼","url":"https://app.notion.com/p/butfitseoul/43d6c4cd1aa281e8af3ad2c4a3752663?source=copy_link","group":"위생과 CS"},{"label":"TB 회원 응대 매뉴얼","url":"https://app.notion.com/p/butfitseoul/CS-43d6c4cd1aa281f0b617dff2749ba8fd?source=copy_link","group":"위생과 CS"},{"label":"운영지원 매니저 점검 일정표","url":"https://app.notion.com/p/butfitseoul/BX-4396c4cd1aa2800494b1c89845571247?source=copy_link","group":"위생과 CS"},{"label":"미스터리 쇼퍼","url":"https://docs.google.com/spreadsheets/d/13aGg7xfIgSYTEf0rqSpQFJ8vQrqY8Ot06KKkLqedBWs/edit?gid=303207294#gid=303207294","group":"위생과 CS"},{"label":"BB","url":"https://butfitseoul.slack.com/archives/C066UQ648SU/p1797589342219529","group":"BB와 VM"},{"label":"VM","url":"https://app.notion.com/p/butfitseoul/TEST-BB-2026-12-VM-43d6c4cd1aa281839661d790b08fc4c2?source=copy_link","group":"BB와 VM"},{"label":"VM PROCESS","url":"https://app.notion.com/p/butfitseoul/VM-40a6c4cd1aa28299829e81c25479fdc0?source=copy_link","group":"BB와 VM"},{"label":"팀버핏 SOP","url":"https://kiryuine.github.io/#/g/gmxusvh9h","group":"운영 지원"},{"label":"발표 원안","url":"https://www.figma.com/deck/KDr2iaC7XDF1D5fYBK0TNQ/12.-22-%EB%B0%9C%ED%91%9C-%EC%9E%90%EB%A3%8C?node-id=102-761&t=DaRHmZJp5xZOjqwR-1","group":"운영 지원"}]};window.bbDesk={"mask":[716,384,432,216],"space":"assets/clean.jpg","depth":"assets/desk-alpha.png"};window.bbPhotos=["assets/case-1.png","assets/case-2.png","assets/case-3.png"];const isChoosing=()=>false;
 ;
 ;(()=>{
   'use strict'
@@ -729,25 +729,8 @@ $('#roles').innerHTML=roles.map(({title,body:b},i)=>{
  const text=i!==1?ps(b):ps(b.slice(0,3))+'<p style="font-weight:660;margin-top:23px">'+b[3]+'</p><div class=twocol><div><b>'+b[4]+'</b>'+ps(b.slice(5,7))+'</div><div><b>'+b[7]+'</b>'+ps(b.slice(8))+'</div></div>'
  return '<article class=role style="left:'+i%2*51+'%;top:'+Math.floor(i/2)*53+'%"><h3>'+('abcd'[i])+'. '+title+'</h3><div class=detail>'+text+'</div></article>'
 }).join('')
-$('#kr .kr').innerHTML='<b>KR 1</b><p>'+task.kr.replace('핵심 문제 한 가지를 정의하고, 개선 실행안을 완성',phrase=>'<span class="kr-emphasis">'+phrase+'</span>')+'</p>'
-$('#kr .ka').innerHTML=task.ka.map((s,i)=>'<p><b>KA '+(i+1)+'</b>'+s+'</p>').join('')
-const timeline=$('#casekr .timeline')
-timeline.querySelector('.result p').innerHTML=task.kr
- .replace('까지 ','까지<br>')
- .replace('핵심 문제 한 가지를 정의',s=>'<em>'+s+'</em>')
- .replace('하고, ','하고,<br>')
-task.ka.forEach((s,i)=>{
- const a=document.createElement('article')
- a.innerHTML='<h3>KA '+(i+1)+'</h3><p>'+s+'</p>'
- if(i===2){
-  const link=document.createElement('a')
-  link.href='brands.html'
-  link.textContent='해외 5개 브랜드 위생 관리 ↗'
-  link.target='_blank';link.rel='noopener noreferrer'
-  a.append(link)
- }
- timeline.append(a)
-})
+$('#kr .kr').innerHTML='<b>KR 1</b><p>'+task.kr.replace('핵심 문제 두 가지를 제안하고, 개선 실행안을 완성',phrase=>'<span class="kr-emphasis">'+phrase+'</span>')+'</p>'
+$('#kr .ka').innerHTML=task.ka.map((s,i)=>'<p><b>KA '+(i+1)+'</b><span>'+s+'</span></p>').join('')
 const pyramid=[
  ['회고','지점별 사례와<br>점검 결과를 공유하고<br>개선점을 함께 찾는다'],
  ['점검','항목별 점검 방법과 주기를 설정하고,<br>실제 관리 결과를 확인한다'],
@@ -783,15 +766,18 @@ $('#refs').innerHTML=categories.map(([heading,ids])=>'<article><h3>'+heading+'</
  '<div class="source">'+ref([13])+'</div>'
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
-const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['recap',6,1],['casekr',6],['room',6,9],['open',7,0],['open',7,1],['end',8]]
+const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['recap',6,1],['room',6,9],['open',7,0],['open',7,1],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
 // Link to the same documents as the closing index, keyed by the current reveal.
 const edgeRefs=$('#edge-refs')
+const benchmarkUrl=window.brandPage
+ ?URL.createObjectURL(new Blob([window.brandPage],{type:'text/html;charset=utf-8'}))
+ :'brands.html'
 const related={
  rr:[[12],[7,8],[6,12],[0,1],[2,3]],
  kr:[7,8],pyramid:[12],
- board:[12],recap:[5,6],casekr:[4],open:[0,1],
+ board:[12],recap:[5,6],open:[0,1],
  room:{1:[4,5],4:[6],9:[9,10,11]}
 }
 function showRefs(name,n){
@@ -800,7 +786,7 @@ function showRefs(name,n){
  if(name==='rr'||name==='room')ids=ids[n]||[]
  if(name==='board'&&n===boardSteps.length-1)ids=[5,6]
  if(name==='recap'&&typeof n==='string')ids=related.room[n==='hygiene'?1:4]
- const html=ref(ids)
+ const html=ref(ids)+(name==='kr'?'<a target="_blank" rel="noopener noreferrer" href="'+benchmarkUrl+'">해외 5개 브랜드 위생 관리</a>':'')
  if(edgeRefs.innerHTML!==html)edgeRefs.innerHTML=html
 }
 films.forEach(v=>{v.muted=true})
