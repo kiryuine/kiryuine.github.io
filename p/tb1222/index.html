@@ -311,33 +311,6 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   #controls { bottom: 8vh; }
 }
 
-/* Reference sheets follow the index. Keep the original slide numbers intact. */
-#open-appendix,.back-to-refs,.sheet-picker{
- position:absolute;right:108px;bottom:23px;color:#53595d;font-size:23px;line-height:1.35;
- text-decoration:none;font-weight:510;letter-spacing:-.03em
-}
-#open-appendix{color:var(--accent);font-weight:660}
-#open-appendix:hover,.back-to-refs:hover,.sheet-picker:hover{color:var(--accent)}
-#appendix .back-to-refs{bottom:auto;top:94px;right:330px}
-#appendix .sheet-picker{top:94px;bottom:auto;white-space:pre;font-variant-numeric:tabular-nums}
-.sheet-picker select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font:18px TB,sans-serif}
-.sheet-picker:focus-within{outline:2px solid var(--accent);outline-offset:6px}
-.sheet-frame{position:absolute;inset:183px 108px 76px;display:flex;align-items:center;justify-content:center}
-.sheet-content{width:100%;display:flex;align-items:center;justify-content:center}
-.sheet-content img{display:block;max-width:100%;height:auto;max-height:638px;object-fit:contain}
-.sheet-content.bx-priorities{aspect-ratio:1468/542;overflow:hidden;align-items:start}
-.sheet-content.bx-priorities img{width:100%;max-height:none;transform:translateY(-13%)}
-.sheet-content.guide{gap:105px}
-.sheet-content figure{margin:0;text-align:center}
-.sheet-content figure img{height:540px;width:auto}
-.sheet-content figcaption{font-size:28px;font-weight:620;margin-top:24px}
-.sheet-content figure:first-of-type img{clip-path:polygon(0 0,100% 0,100% 96%,91% 96%,91% 100%,0 100%)}
-.sheet-content.after-class{position:relative;isolation:isolate}
-.sheet-content.after-class img{width:100%}
-@media(prefers-reduced-motion:no-preference){
- .sheet-content{animation:show-example .21s var(--curve)}
-}
-
 #funnel{position:absolute;top:70px;left:413.5px;width:773px;height:770px;}
 #funnel .cycle{position:absolute;inset:0;transform:scale(var(--ratio));transform-origin:top center}
 #show #funnel .cycle :is(.tier,.mini){position:absolute;left:0;width:100%;padding:0;border:none;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.155;background:#d1d1d1;text-align:center;color:#191919;font-size:23.8px;font-weight:490;letter-spacing:-.025em;animation:none}
@@ -776,17 +749,6 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </section>
 <section id="end"><h2>참조 &amp; 산출물</h2><div id="refs"></div>
 <figure id="ref-preview" hidden aria-hidden="true"><figcaption>관련 발표 장면</figcaption></figure>
-<a id="open-appendix" href="#9">장표 보기 →</a>
-</section>
-<section id="appendix">
- <h2></h2>
- <label class="sheet-picker"><span></span><select aria-label="장표 선택"></select></label>
- <div class="sheet-frame"></div>
- <a href="#8" class="back-to-refs">← 참조 &amp; 산출물</a>
- <template id="sheet-sources">
-  <img data-excerpt="visit" data-src="assets/excerpt-visit.png"><img data-excerpt="shopper" data-src="assets/excerpt-shopper.png"><img data-excerpt="inspection" data-src="assets/excerpt-inspection.png">
-  <img data-excerpt="kit" data-src="assets/excerpt-kit.png"><img data-excerpt="opening" data-src="assets/excerpt-opening.png">
- </template>
 </section>
 <div id="progress-route" role="progressbar" aria-label="발표 진행 순서" aria-valuemin="1"></div>
 <nav id="edge-refs" aria-label="발표 자료 바로가기"></nav>
@@ -797,4 +759,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=990b0a375fa2"></script></body></html>
+<script src="deck.js?v=d372ed9003d6"></script></body></html>

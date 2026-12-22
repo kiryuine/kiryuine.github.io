@@ -852,70 +852,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()})
 addEventListener('blur',closePreview)
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
-const sheets=[
- ['BX 우선순위 선정','bx-priorities',14],
- ['동종업계 벤치마킹','benchmark',null],
- ['코치용·회원용 청소 도구','cleaning-tools',4],
- ['회원용 물티슈 디스펜서','guide',4],
- ['수업 종료 후 응대 우선순위','after-class',5],
- ['첫 방문 회원 안내','visit',6],
- ['미스터리 쇼퍼 점검표','shopper',8],
- ['전 지점 점검 일정','inspection',7],
- ['반복 업무 자동화 우선순위','auto-checklist',15],
- ['수업 전 공간·동선 기록','case-1',9],
- ['기구·소도구 재고 관리','case-2',null],
- ['VM 점검 기록','case-3',10],
- ['출점 표준 키트','kit',0],
- ['다개점 오픈 일정','opening',1],
- ['배지·유니폼 예산편성안','budget',3]
-]
-const sheetSelect=$('.sheet-picker select'),sheetFrame=$('.sheet-frame')
-const sheetSources=new Map([...$('#sheet-sources').content.querySelectorAll('img')].map(img=>[img.dataset.excerpt,img.dataset.src]))
-for(const img of $$('[data-photo]'))sheetSources.set(img.dataset.key,img.dataset.photo)
-sheetSources.set('budget',$('.budget-plan img').dataset.budget)
-window.bbPhotos.forEach((src,i)=>sheetSources.set('case-'+(i+1),src))
-const sheetNumber=i=>String(i+1).padStart(2,'0')
-const sheetViews=sheets.map(([title,source],i)=>{
- sheetSelect.add(new Option(sheetNumber(i)+'   '+title,String(i)))
- const view=document.createElement('div')
- view.className='sheet-content '+source
- const files=source==='guide'?['dispenser-standing','dispenser-tabletop']:[source]
- files.forEach((file,k)=>{
-  const img=new Image()
-  img.dataset.key=file
-  img.alt=title
-  if(source==='guide'){
-   const figure=document.createElement('figure'),caption=document.createElement('figcaption')
-   caption.textContent=(k?'벽걸이형':'스탠딩형')+' 물티슈 디스펜서'
-   img.alt=caption.textContent
-   figure.append(img,caption)
-   view.append(figure)
-  }else view.append(img)
- })
- return view
-})
-function loadSheet(i){
- if(!sheetViews[i])return
- for(const img of sheetViews[i].querySelectorAll('img'))if(!img.src)img.src=sheetSources.get(img.dataset.key)
-}
-function showSheet(i){
- loadSheet(i)
- $('#appendix h2').textContent=sheets[i][0]
- $('.sheet-picker span').textContent='장표  '+sheetNumber(i)+' / '+sheets.length+'  ⌄'
- sheetSelect.value=String(i)
- sheetFrame.replaceChildren(sheetViews[i])
- loadSheet(i+1)
- loadSheet(i-1)
-}
-const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['staffing',6],['room',6,9],['open',7,0],['open',7,1],['end',8],...sheets.map((_,i)=>['appendix',9,i])]
-const sheetStart=steps.length-sheets.length
-sheetSelect.addEventListener('change',()=>{go(sheetStart+sheetSelect.selectedIndex);sheetSelect.blur()})
+const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['staffing',6],['room',6,9],['open',7,0],['open',7,1],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
 // The numbered shortcuts, counter and line share one stop per chapter.
 const route=$('#progress-route')
 const pages=[...new Set(steps.map(s=>s[1]))]
-const chapters=['표지','R&R','KRKA·BX','9 BX','위생','CS·효율화','오픈바이징','참조','장표']
+const chapters=['표지','R&R','KRKA·BX','9 BX','위생','CS·효율화','오픈바이징','참조']
 const stations=pages.map((page,i)=>{
  const dot=document.createElement('span')
  dot.className='station'
@@ -954,8 +897,7 @@ function showRefs(name,n){
  if(name==='rr'||name==='room')ids=ids[n]||[]
  if(name==='board'&&n===boardSteps.length-1)ids=[5,6]
  if(name==='recap'&&typeof n==='string')ids=related.room[n==='hygiene'?1:4]
- if(name==='appendix'&&sheets[n][2]!==null)ids=[sheets[n][2]]
- const benchmark=name==='kr'||(name==='appendix'&&sheets[n][1]==='benchmark')
+ const benchmark=name==='kr'
  const html=ref(ids)+(benchmark?'<a target="_blank" rel="noopener noreferrer" href="'+benchmarkUrl+'">해외 5개 브랜드 위생 관리</a>':'')
  if(edgeRefs.innerHTML!==html)edgeRefs.innerHTML=html
 }
@@ -1090,11 +1032,10 @@ function go(k){
  if(prev==='kr')krPreview.close()
  if(name==='kr')krPreview.warm()
  if(prev==='end')closePreview()
- if(name==='end'){$$('#refs a[data-preview]').forEach(sceneFor);loadSheet(0)}
- if(name==='appendix')showSheet(n)
+ if(name==='end')$$('#refs a[data-preview]').forEach(sceneFor)
  const oldIdx=idx;motionBefore(prev,name,n,oldIdx,k);idx=k
  if(steps[oldIdx]?.[1]!==page)showProgress(page)
- const hash=name==='appendix'&&n?'#9-'+(n+1):'#'+page
+ const hash='#'+page
  if(location.hash!==hash)history.replaceState(null,'',hash)
  $$('section').forEach(s=>s.classList.toggle('active',s.id===name))
  if(name==='rr')$$('.role').forEach((el,i)=>{el.classList.toggle('active',n===i+1);el.classList.toggle('away',n!==0&&n!==i+1)})
@@ -1116,14 +1057,15 @@ function go(k){
 function move(n){go(idx+n)}
 function jump(p){go(Math.max(0,steps.findIndex(s=>s[1]===p)))}
 function jumpToHash(){
- const match=location.hash.match(/^#9-(\d+)$/)
- if(match)go(sheetStart+Math.max(0,Number(match[1])-1))
- else jump(Number(location.hash.slice(1)))
+ // Keep previously shared appendix links useful by landing on the document index.
+ const page=/^#9(?:-\d+)?$/.test(location.hash)?8:Number(location.hash.slice(1))
+ jump(page)
+ if(page===8&&location.hash!=='#8')history.replaceState(null,'','#8')
 }
 function locate(){jumpToHash()}
 addEventListener('hashchange',locate)
 addEventListener('keydown',e=>{
- if(budgetView.open||isChoosing()||e.target===sheetSelect||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+ if(budgetView.open||isChoosing()||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  if(e.key===' '&&e.target.closest('.budget-plan'))return
  if(e.key==='Enter'&&e.target.closest('a,button')||e.key===' '&&e.target.closest('[data-hygiene],[data-kr-preview]'))return
  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key))move(1)
@@ -1136,13 +1078,12 @@ addEventListener('keydown',e=>{
  else if(e.code==='KeyR'&&steps[idx][0]==='room'){now=-1;movie(steps[idx][2])}
  else if(e.code==='KeyR'&&steps[idx][0]==='pyramid'&&steps[idx][2]===1)renderFractal('pyramid','pyramid',1,idx-1,idx)
  else if(e.key==='Home')go(0)
- else if(e.key==='End')go(idx<sheetStart?sheetStart-1:steps.length-1)
- else if(e.key==='Escape'&&idx>=sheetStart)jump(8)
- else if(/^[1-9]$/.test(e.key))jump(+e.key)
+ else if(e.key==='End')go(steps.length-1)
+ else if(/^[1-8]$/.test(e.key))jump(+e.key)
  else return
  e.preventDefault()
 })
-$('#show').addEventListener('click',e=>{if(!e.target.closest('a,button,.sheet-picker'))move(1)})
+$('#show').addEventListener('click',e=>{if(!e.target.closest('a,button'))move(1)})
 document.addEventListener('visibilitychange',()=>{
  if(isChoosing())return
  const v=steps[idx]?.[2]==='cs'?csHugo:films[now]
