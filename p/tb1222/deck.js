@@ -1,4 +1,4 @@
-window.notes={"roles":[{"title":"지점 BX 표준화","body":["운영의 표준을 정의하고, 지속적으로 개선한다","관리프레임을 만들어 관리하고, 고객 경험의 허들을 미리 막는다"]},{"title":"운영상 이슈 지원","body":["a. 운영 입장과 고객 입장에서 이슈가 되는 것들의 우선순위를 정렬","b. 이슈 해결과 재발 방지를 이끌어냄","c. VOC를 접수해 48시간 이내 답변하고, 대응안과 본인 의견을 만들어 제안","a. 이슈의 우선순위 정렬","1. 위험 요인 제거","a. 회원, 코치에게 신체적 위협이 되는 시설 등","b. 타 고객에게 큰 불편을 초래하는 회원 등","2. 브랜드 경험 향상","a. 지점에서 자체적으로 해결 가능한가?","i. 해결방안 제안 / 지원","b. 비용을 들여서 바꿔야 하는가?","i. 들인 비용 이상의 BX 향상을 일으키는가","ii. 담당자의 리소스가 충분한가"]},{"title":"신규점 오픈바이징","body":["오픈일을 기준으로 재고를 파악하고 발주·입고 일정을 조율한다.","오픈 전 현장에서 시설 안전과 수업 준비 상태를 점검하고, 미비한 사항은 담당자와 함께 해결한다."]},{"title":"사업운영실 업무 지원","body":["구성원들의 업무 현황을 파악하고, 업무가 집중되거나 병목이 발생하는 영역을 능동적으로 지원"]}],"task":[{"kr":"12월 18일까지 팀버핏 BX를 저하시키는 핵심 문제 두 가지를 제안하고, 개선 실행안을 완성한다.","ka":["고객 경험에 미치는 영향력과 해결 가능성을 기준으로 개선이 필요한 문제 5가지를 도출하고 우선순위를 결정한다.","현장 실사와 동종업계 벤치마킹을 통해 해결 방법과 효과 검증 기준을 구체화한다."],"emphasis":"핵심 문제 두 가지를 제안하고, 개선 실행안을 완성"},{"kr":"12월 11일까지 운영지원 매니저의 R&R 중 반복되는 업무 한 가지를 자동화한다.","emphasis":"반복되는 업무 한 가지를 자동화","ka":["지점 운영 관리 업무 중 반복적으로 발생하며 자동화가 가능한 업무 세 가지를 선정한다.","우선순위와 구현 가능성을 고려해 한 가지를 자동화하고, 일주일간 실제 운영에 적용해 효과를 검증한다."]}],"links":[{"label":"출점 표준 키트","url":"https://docs.google.com/spreadsheets/d/1c5bfUShc_EARzAYRSAqo4knR8AkTqBsDPpzcJcSYLNY/edit?gid=1097367537#gid=1097367537","group":"오픈바이징","preview":"assets/ref-kit.jpg?v=db325d4cef58"},{"label":"다개점 오픈바이징 예상 시트","url":"https://docs.google.com/spreadsheets/d/1ubw6gorsRps1o8ZMBpmT3sgifEOe6_uAsYeogjGrTVw/edit?gid=197610121#gid=197610121","group":"오픈바이징","preview":"assets/ref-opening.jpg?v=d4fd3cfda203"},{"label":"TB OFFICE BUDGET","url":"https://docs.google.com/spreadsheets/d/12_ExzW1bsqhEloIXzeBzjQAMrHFynm5IuMkdRcgSbT0/edit?gid=2021293518#gid=2021293518","group":"운영 지원","preview":"assets/ref-support.jpg?v=b5355a06a7a9"},{"label":"2027년 배지·유니폼 예산편성안","url":"https://docs.google.com/spreadsheets/d/19raN-rFwXcdabCOxktaRZGZB4yA_Gc1dJ3T09223X08/edit?gid=712700171#gid=712700171","group":"운영 지원","preview":"assets/ref-budget.jpg?v=f32666a928e9"},{"label":"위생용품 / 청소 루틴 제안","url":"https://app.notion.com/p/butfitseoul/TB-43d6c4cd1aa28004a5a7dcbf9e81758a?source=copy_link","group":"위생과 CS","preview":"assets/ref-clean.jpg?v=f3b35b980f0c"},{"label":"TB 위생 관리 매뉴얼","url":"https://app.notion.com/p/butfitseoul/43d6c4cd1aa281e8af3ad2c4a3752663?source=copy_link","group":"위생과 CS","preview":"assets/ref-hygiene.jpg?v=e35f203f1f7d"},{"label":"TB 회원 응대 매뉴얼","url":"https://app.notion.com/p/butfitseoul/CS-43d6c4cd1aa281f0b617dff2749ba8fd?source=copy_link","group":"위생과 CS","preview":"assets/ref-cs.jpg?v=19b2632c526c"},{"label":"운영지원 매니저 점검 일정표","url":"https://app.notion.com/p/butfitseoul/BX-4396c4cd1aa2800494b1c89845571247?source=copy_link","group":"위생과 CS","preview":"assets/ref-checks.jpg?v=367672505b4e"},{"label":"미스터리 쇼퍼","url":"https://docs.google.com/spreadsheets/d/13aGg7xfIgSYTEf0rqSpQFJ8vQrqY8Ot06KKkLqedBWs/edit?gid=303207294#gid=303207294","group":"위생과 CS","preview":"assets/ref-visit.jpg?v=e4c7356c7791"},{"label":"BB","url":"https://butfitseoul.slack.com/archives/C066UQ648SU/p1797589342219529","group":"BB와 VM","preview":"assets/ref-bb.jpg?v=4b05b35493b7"},{"label":"VM","url":"https://app.notion.com/p/butfitseoul/TEST-BB-2026-12-VM-43d6c4cd1aa281839661d790b08fc4c2?source=copy_link","group":"BB와 VM","preview":"assets/ref-vm.jpg?v=7f7030617921"},{"label":"VM PROCESS","url":"https://app.notion.com/p/butfitseoul/VM-40a6c4cd1aa28299829e81c25479fdc0?source=copy_link","group":"BB와 VM","preview":"assets/ref-workflow.jpg?v=975f5cabbf34"},{"label":"팀버핏 SOP","url":"https://kiryuine.github.io/#/g/gmxusvh9h","group":"운영 지원","preview":"assets/ref-sop.jpg?v=d5b174cec27e"},{"label":"발표 원안","url":"https://www.figma.com/deck/KDr2iaC7XDF1D5fYBK0TNQ/12.-22-%EB%B0%9C%ED%91%9C-%EC%9E%90%EB%A3%8C?node-id=102-761&t=DaRHmZJp5xZOjqwR-1","group":"운영 지원","preview":"assets/ref-cover.jpg?v=b6a8239d0f45"},{"label":"팀버핏 BX 우선순위 선정","url":"https://app.notion.com/p/butfitseoul/BX-43e6c4cd1aa28107b9c0d4cd93971023?source=copy_link&mcpEmbedEntryPoint=copy_link","group":"위생과 CS","preview":"assets/ref-priorities.jpg?v=d90fdf95be24"},{"label":"반복 업무 자동화 우선순위","url":"https://app.notion.com/p/butfitseoul/43e6c4cd1aa2816883a7f03d81edec0a?source=copy_link&mcpEmbedEntryPoint=copy_link","group":"운영 효율화","preview":"assets/ref-automation.jpg?v=8465d5d57ba2"}]};window.bbDesk={"mask":[716,384,432,216],"space":"assets/clean.jpg","depth":"assets/desk-alpha.png"};window.bbPhotos=["assets/case-1.png","assets/case-2.png","assets/case-3.png"];const isChoosing=()=>false;
+window.notes={"roles":[{"title":"지점 BX 표준화","body":["운영의 표준을 정의하고, 지속적으로 개선한다","관리프레임을 만들어 관리하고, 고객 경험의 허들을 미리 막는다"]},{"title":"운영상 이슈 지원","body":["a. 운영 입장과 고객 입장에서 이슈가 되는 것들의 우선순위를 정렬","b. 이슈 해결과 재발 방지를 이끌어냄","c. VOC를 접수해 48시간 이내 답변하고, 대응안과 본인 의견을 만들어 제안","a. 이슈의 우선순위 정렬","1. 위험 요인 제거","a. 회원, 코치에게 신체적 위협이 되는 시설 등","b. 타 고객에게 큰 불편을 초래하는 회원 등","2. 브랜드 경험 향상","a. 지점에서 자체적으로 해결 가능한가?","i. 해결방안 제안 / 지원","b. 비용을 들여서 바꿔야 하는가?","i. 들인 비용 이상의 BX 향상을 일으키는가","ii. 담당자의 리소스가 충분한가"]},{"title":"신규점 오픈바이징","body":["오픈일을 기준으로 재고를 파악하고 발주·입고 일정을 조율한다.","오픈 전 현장에서 시설 안전과 수업 준비 상태를 점검하고, 미비한 사항은 담당자와 함께 해결한다."]},{"title":"사업운영실 업무 지원","body":["구성원들의 업무 현황을 파악하고, 업무가 집중되거나 병목이 발생하는 영역을 능동적으로 지원"]}],"task":[{"kr":"12월 18일까지 팀버핏 BX를 저하시키는 핵심 문제 두 가지를 제안하고, 개선 실행안을 완성한다.","ka":["고객 경험에 미치는 영향력과 해결 가능성을 기준으로 개선이 필요한 문제 5가지를 도출하고 우선순위를 결정한다.","현장 실사와 동종업계 벤치마킹을 통해 해결 방법과 효과 검증 기준을 구체화한다."],"emphasis":"핵심 문제 두 가지를 제안하고, 개선 실행안을 완성"},{"kr":"12월 11일까지 운영지원 매니저의 R&R 중 반복되는 업무 한 가지를 자동화한다.","emphasis":"반복되는 업무 한 가지를 자동화","ka":["지점 운영 관리 업무 중 반복적으로 발생하며 자동화가 가능한 업무 세 가지를 선정한다.","우선순위와 구현 가능성을 고려해 한 가지를 자동화하고, 일주일간 실제 운영에 적용해 효과를 검증한다."]}],"links":[{"label":"출점 표준 키트","url":"https://docs.google.com/spreadsheets/d/1c5bfUShc_EARzAYRSAqo4knR8AkTqBsDPpzcJcSYLNY/edit?gid=1097367537#gid=1097367537","group":"오픈바이징","preview":"assets/ref-kit.jpg?v=b1ad4e234c9b"},{"label":"다개점 오픈바이징 예상 시트","url":"https://docs.google.com/spreadsheets/d/1ubw6gorsRps1o8ZMBpmT3sgifEOe6_uAsYeogjGrTVw/edit?gid=197610121#gid=197610121","group":"오픈바이징","preview":"assets/ref-opening.jpg?v=d1ee4c82f20a"},{"label":"TB OFFICE BUDGET","url":"https://docs.google.com/spreadsheets/d/12_ExzW1bsqhEloIXzeBzjQAMrHFynm5IuMkdRcgSbT0/edit?gid=2021293518#gid=2021293518","group":"운영 지원","preview":"assets/ref-support.jpg?v=65eff4b8f5d5"},{"label":"2027년 배지·유니폼 예산편성안","url":"https://docs.google.com/spreadsheets/d/19raN-rFwXcdabCOxktaRZGZB4yA_Gc1dJ3T09223X08/edit?gid=712700171#gid=712700171","group":"운영 지원","preview":"assets/ref-budget.png?v=b99a8702203e"},{"label":"위생용품 / 청소 루틴 제안","url":"https://app.notion.com/p/butfitseoul/TB-43d6c4cd1aa28004a5a7dcbf9e81758a?source=copy_link","group":"위생과 CS","preview":"assets/ref-clean.png?v=6ce7aa32dc48"},{"label":"TB 위생 관리 매뉴얼","url":"https://app.notion.com/p/butfitseoul/43d6c4cd1aa281e8af3ad2c4a3752663?source=copy_link","group":"위생과 CS","preview":"assets/ref-hygiene.png?v=b63857b6816e"},{"label":"TB 회원 응대 매뉴얼","url":"https://app.notion.com/p/butfitseoul/CS-43d6c4cd1aa281f0b617dff2749ba8fd?source=copy_link","group":"위생과 CS","preview":"assets/ref-cs.jpg?v=e401eb9f1006"},{"label":"운영지원 매니저 점검 일정표","url":"https://app.notion.com/p/butfitseoul/BX-4396c4cd1aa2800494b1c89845571247?source=copy_link","group":"위생과 CS","preview":"assets/ref-checks.jpg?v=338a48d72b83"},{"label":"미스터리 쇼퍼","url":"https://docs.google.com/spreadsheets/d/13aGg7xfIgSYTEf0rqSpQFJ8vQrqY8Ot06KKkLqedBWs/edit?gid=303207294#gid=303207294","group":"위생과 CS","preview":"assets/ref-visit.jpg?v=910197b22240"},{"label":"BB","url":"https://butfitseoul.slack.com/archives/C066UQ648SU/p1797589342219529","group":"BB와 VM","preview":"assets/ref-bb.png?v=32991ca9c915"},{"label":"VM","url":"https://app.notion.com/p/butfitseoul/TEST-BB-2026-12-VM-43d6c4cd1aa281839661d790b08fc4c2?source=copy_link","group":"BB와 VM","preview":"assets/ref-vm.jpg?v=fdefce2d61f5"},{"label":"VM PROCESS","url":"https://app.notion.com/p/butfitseoul/VM-40a6c4cd1aa28299829e81c25479fdc0?source=copy_link","group":"BB와 VM","preview":"assets/ref-workflow.jpg?v=866e759d42d1"},{"label":"팀버핏 SOP","url":"https://kiryuine.github.io/#/g/gmxusvh9h","group":"운영 지원","preview":"assets/ref-sop.jpg?v=e7e5e00fb524"},{"label":"발표 원안","url":"https://www.figma.com/deck/KDr2iaC7XDF1D5fYBK0TNQ/12.-22-%EB%B0%9C%ED%91%9C-%EC%9E%90%EB%A3%8C?node-id=102-761&t=DaRHmZJp5xZOjqwR-1","group":"운영 지원","preview":"assets/ref-cover.jpg?v=1696c2af8a49"},{"label":"팀버핏 BX 우선순위 선정","url":"https://app.notion.com/p/butfitseoul/BX-43e6c4cd1aa28107b9c0d4cd93971023?source=copy_link&mcpEmbedEntryPoint=copy_link","group":"위생과 CS","preview":"assets/ref-priorities.jpg?v=3cb6f1d07eb4"},{"label":"반복 업무 자동화 우선순위","url":"https://app.notion.com/p/butfitseoul/43e6c4cd1aa2816883a7f03d81edec0a?source=copy_link&mcpEmbedEntryPoint=copy_link","group":"운영 효율화","preview":"assets/ref-automation.jpg?v=652fdb5f2184"}]};window.bbDesk={"mask":[716,384,432,216],"space":"assets/clean.jpg","depth":"assets/desk-alpha.png"};window.bbPhotos=["assets/case-1.png","assets/case-2.png","assets/case-3.png"];const isChoosing=()=>false;
 ;
 ;(()=>{
   'use strict'
@@ -166,10 +166,11 @@ function bindSlidePreview(panel){
   for(const img of images)if(!img.hasAttribute('src'))img.src=img.dataset.photo
  }
  function show(button){
+  if(button)warm()
   active=button
   panel.hidden=!button
   for(const b of buttons)b.setAttribute('aria-expanded',String(b===button))
-  const mode=button?.dataset.krPreview||button?.dataset.hygiene
+  const mode=button?.dataset.krPreview||button?.dataset.hygiene||button?.dataset.example
   if(mode)panel.dataset.view=mode
   else delete panel.dataset.view
   for(const el of examples)el.hidden=el.dataset.for!==mode
@@ -187,8 +188,13 @@ function bindSlidePreview(panel){
  return {warm,close:()=>show(null)}
 }
 const hygienePhotos=bindSlidePreview(document.getElementById('hygiene-preview'))
+const arrivalPhotos=bindSlidePreview(document.getElementById('arrival-preview'))
+const timelinePhotos=bindSlidePreview(document.getElementById('timeline-preview'))
 window.caseTransition=function(prev,name,animate,n,previous) {
-  if(prev==='recap')hygienePhotos.close()
+  if(prev==='recap'){hygienePhotos.close();arrivalPhotos.close()}
+  if(prev==='open')timelinePhotos.close()
+  if(name==='open'||(name==='room'&&n===9))timelinePhotos.warm()
+  if((name==='room'&&n===4)||(name==='recap'&&n!=='hygiene'))arrivalPhotos.warm()
   if((name==='room'&&n===1)||(name==='recap'&&n!=='cs'))hygienePhotos.warm()
   if(name!=='recap')return
   const recap=document.getElementById('recap')
@@ -629,9 +635,10 @@ function mountDomino(){
  function init(){
   if(host)return
   host=document.getElementById('bb')
+  host.inert=true
   const docs=document.createElement('div')
   docs.className='bb-docs'
-  docs.innerHTML='<h3>효율화 할 일</h3>'
+  docs.innerHTML='<h3>효율화</h3>'
   host.replaceChildren(space,docs,front)
   buttons=jobs.map(([title,summary],i)=>{
    const item=document.createElement('div')
@@ -672,23 +679,14 @@ function mountDomino(){
   else if(e.code==='KeyF'){window.full?.()}
   e.preventDefault()
  },true)
- window.setBB=(on,video,instant=false)=>{
+ // Prepare the actual controls and image elements after the cover's first paint.
+ requestAnimationFrame(()=>requestAnimationFrame(init))
+ window.setBB=(on,video)=>{
   if(!on&&!host)return
-  video.onplaying=video.onerror=null
   init();close(false);stopFrame?.()
-  host.classList.remove('bb-active','bb-instant')
   host.inert=!on
-  if(!on)return
-  function show(){
-   video.onplaying=video.onerror=null
-   if(instant)host.classList.add('bb-instant')
-   else void host.offsetWidth
-   host.classList.add('bb-active')
-   layerDesk(video)
-  }
-  // Backward navigation restores the complete slide even before playback resumes.
-  if(instant||video.error||video.preload!=='none')show()
-  else video.onplaying=video.onerror=show
+  host.classList.toggle('bb-active',on)
+  if(on)layerDesk(video)
  }
 })()
 
@@ -816,10 +814,10 @@ function closePreview(){
  preview.hidden=true
  delete $('#refs').dataset.previewSide
 }
-function sceneFor(a){
+function documentImageFor(a){
  if(!previewImages.has(a)){
   const img=new Image()
-  img.alt=''
+  img.alt=links[a.dataset.preview].label+' 문서 캡처'
   img.fetchPriority='low'
   img.src=links[a.dataset.preview].preview
   previewImages.set(a,img)
@@ -830,12 +828,13 @@ function showPreview(a,delay=0){
  clearTimeout(previewTimer)
  previewLink=a
  previewTimer=setTimeout(async()=>{
-  const img=sceneFor(a)
+  const img=documentImageFor(a)
   try{await img.decode()}catch{if(previewLink===a)closePreview();return}
   if(previewLink!==a||!$('#end').classList.contains('active'))return
   const left=a.getBoundingClientRect().left<innerWidth/2
   $('#refs').dataset.previewSide=left?'right':'left'
   preview.querySelector('img')?.remove()
+  preview.querySelector('figcaption').textContent=links[a.dataset.preview].label
   preview.append(img)
   preview.hidden=false
  },delay)
@@ -852,7 +851,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()})
 addEventListener('blur',closePreview)
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
-const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['room',5,2],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['staffing',6],['room',6,9],['open',7,0],['open',7,1],['end',8]]
+const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['room',5,2],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['room',6,9],['open',7,1],['schedule',7],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
 // The numbered shortcuts, counter and line share one stop per chapter.
@@ -888,7 +887,7 @@ $('#kr [data-kr-preview=auto]').addEventListener('click',()=>window.open(links[1
 const related={
  rr:[[12],[7,8],[6,12],[0,1],[3]],
  kr:[7,8],pyramid:[12],
- board:[12],recap:[5,6],staffing:[5,6],open:[0,1],
+ board:[12],recap:[5,6],open:[0,1],
  room:{1:[4,5],2:[4,5],4:[6],9:[9,10,11]}
 }
 function showRefs(name,n){
@@ -1018,7 +1017,7 @@ function movie(n,backwards=false){
  room.dataset.take=n===4?take:0
  hands.forEach((v,i)=>v?.classList.toggle('live',n===4&&take===i+1))
  room.classList.remove('matError','greetOn')
- window.setBB?.(n===9,films[9],backwards)
+ window.setBB?.(n===9,films[9])
  beatLine.classList.remove('in','out')
 
  $$('.film').forEach((el,k)=>el.classList.toggle('on',k===n&&n!==4))
@@ -1056,7 +1055,11 @@ function go(k){
  if(prev==='kr')krPreview.close()
  if(name==='kr')krPreview.warm()
  if(prev==='end')closePreview()
- if(name==='end')$$('#refs a[data-preview]').forEach(sceneFor)
+ if(name==='open'||name==='schedule'){
+  const img=$('#schedule img')
+  if(!img.src)img.src=img.dataset.schedule
+ }
+ if(name==='schedule'||name==='end')$$('#refs a[data-preview]').forEach(documentImageFor)
  const oldIdx=idx;motionBefore(prev,name,n,oldIdx,k);idx=k
  if(steps[oldIdx]?.[1]!==page)showProgress(page)
  const hash='#'+page
@@ -1076,7 +1079,7 @@ function go(k){
  }else csHugo.pause()
  movie(name==='room'?n:-1,k<oldIdx)
  showRefs(name,n)
- if(name==='open')domino(n,k<oldIdx)
+ if(name==='open')domino(n)
 }
 function move(n){go(idx+n)}
 function jump(p){go(Math.max(0,steps.findIndex(s=>s[1]===p)))}
@@ -1091,12 +1094,12 @@ addEventListener('hashchange',locate)
 addEventListener('keydown',e=>{
  if(budgetView.open||isChoosing()||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
  if(e.key===' '&&e.target.closest('.budget-plan'))return
- if(e.key==='Enter'&&e.target.closest('a,button')||e.key===' '&&e.target.closest('[data-hygiene],[data-kr-preview]'))return
+ if(e.key==='Enter'&&e.target.closest('a,button')||e.key===' '&&e.target.closest('[data-hygiene],[data-kr-preview],[data-example]'))return
  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key))move(1)
  else if(['ArrowLeft','ArrowUp','Backspace','PageUp'].includes(e.key))move(-1)
 
  else if(e.code==='KeyM')foley.toggle()
- else if(e.code==='KeyR'&&steps[idx][0]==='open'&&steps[idx][2]===1)domino(1)
+ else if(e.code==='KeyR'&&steps[idx][0]==='open'&&steps[idx][2]===1){timelinePhotos.close();domino(1)}
  else if(e.code==='KeyF')full()
 
  else if(e.code==='KeyR'&&steps[idx][0]==='room'){now=-1;movie(steps[idx][2])}
