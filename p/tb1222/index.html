@@ -447,6 +447,25 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #recap[data-panel=hygiene]:has(#hygiene-preview:is([data-view=daily],[data-view=weekly],[data-view=spray])) article:first-child br{display:block}
 #recap:has(#hygiene-preview:not([hidden])) #standard-mop{opacity:0}
 
+/* The high-resolution reference already contains the heading above the table. */
+#show #inspection-heading{left:292px;top:127px;font-size:44px;color:#292929}
+#inspection-table{
+ position:absolute;left:70px;top:132px;width:1460px;height:auto;
+ clip-path:inset(15% 0 0);pointer-events:none
+}
+#inspection.active ~ #edge-refs{
+ bottom:56px;right:94px;gap:30px;color:#18191b;font-size:16px;font-weight:620
+}
+#inspection.active ~ #edge-refs a{text-decoration:underline;text-underline-offset:3px}
+#shopper-preview:not([hidden]){
+ position:absolute;inset:0;display:grid;place-items:start center;padding-top:33px;
+ background:white;pointer-events:none
+}
+#shopper-preview img{display:block;width:940px;height:auto}
+@media(prefers-reduced-motion:no-preference){
+ #shopper-preview:not([hidden]) img{animation:show-example .2s var(--curve)}
+}
+
 /* Slide 7 uses one label column, one text column and a separate domino track. */
 #open {
   --label-x: 109px;
@@ -762,6 +781,13 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   </div>
  </div>
 </section>
+<section id="inspection" aria-labelledby="inspection-heading">
+ <h2 id="inspection-heading">운영지원 매니저 BX 점검 일정표</h2>
+ <img id="inspection-table" alt="매주 고객 의견과 이슈 검토부터 월별 재고·VM 점검, 분기별 방문과 개선 내용 공유까지 시점별 업무와 진행 내용">
+ <div id="shopper-preview" hidden>
+  <img alt="팀버핏 미스터리 쇼퍼 조사 자료. 사내 평가표와 운영 계획, 방문 구간별 참여자 의견">
+ </div>
+</section>
 <section id="open">
 <h2>오픈바이징</h2>
 <h3>키워드</h3>
@@ -792,4 +818,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=43c5bc74d5f5"></script></body></html>
+<script src="deck.js?v=be8522e1c16a"></script></body></html>

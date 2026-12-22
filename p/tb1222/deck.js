@@ -855,7 +855,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()})
 addEventListener('blur',closePreview)
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
-const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['room',5,2],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['room',6,9],['open',7,1],['end',8]]
+const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['room',5,2],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['room',6,9],['inspection',6],['open',7,1],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
 // The numbered shortcuts, counter and line share one stop per chapter.
@@ -891,9 +891,16 @@ $('#kr [data-kr-preview=auto]').addEventListener('click',()=>window.open(links[1
 const related={
  rr:[[12],[7,8],[6,12],[0,1],[3]],
  kr:[7,8],pyramid:[12],
- board:[12],recap:[5,6],open:[0,1],
+ board:[12],recap:[5,6],inspection:[5,6,7,8],open:[0,1],
  room:{1:[4,5],2:[4,5],4:[6],9:[9,10,11]}
 }
+const shopperPreview=$('#shopper-preview')
+function toggleShopper(show){
+ shopperPreview.hidden=!show
+ edgeRefs.querySelector('[aria-controls="shopper-preview"]')?.setAttribute('aria-expanded',String(show))
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!shopperPreview.hidden)toggleShopper(false)})
+addEventListener('blur',()=>toggleShopper(false))
 function showRefs(name,n){
  edgeRefs.classList.toggle('on-film',name==='room')
  let ids=related[name]||[]
@@ -903,6 +910,14 @@ function showRefs(name,n){
  const benchmark=name==='kr'
  const html=ref(ids)+(benchmark?'<a target="_blank" rel="noopener noreferrer" href="'+benchmarkUrl+'">해외 5개 브랜드 위생 관리</a>':'')
  if(edgeRefs.innerHTML!==html)edgeRefs.innerHTML=html
+ if(name==='inspection'){
+  const link=edgeRefs.querySelector('a:last-child')
+  link.setAttribute('aria-controls','shopper-preview')
+  link.setAttribute('aria-expanded','false')
+  link.onpointerenter=e=>{if(e.pointerType!=='touch')toggleShopper(true)}
+  link.onfocus=()=>{if(link.matches(':focus-visible'))toggleShopper(true)}
+  link.onpointerleave=link.onblur=link.onclick=()=>toggleShopper(false)
+ }
 }
 films.forEach(v=>{v.muted=true})
 films[1].classList.add('mat-base')
@@ -1089,6 +1104,12 @@ function go(k){
  if(prev==='kr')krPreview.close()
  if(name==='kr')krPreview.warm()
  if(prev==='end')closePreview()
+ if(prev==='inspection')toggleShopper(false)
+ if(name==='inspection'||(name==='room'&&n===9)){
+  const table=$('#inspection-table'),shopper=$('#shopper-preview img')
+  if(!table.src)table.src=links[7].preview
+  if(!shopper.src)shopper.src=links[8].preview
+ }
  if(name==='open'||name==='end')$$('#refs a[data-preview]').forEach(documentImageFor)
  const oldIdx=idx;motionBefore(prev,name,n,oldIdx,k);idx=k
  if(steps[oldIdx]?.[1]!==page)showProgress(page)
