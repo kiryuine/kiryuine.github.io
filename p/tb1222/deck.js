@@ -157,8 +157,9 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["운영의 표준�
 })()
 
 ;
-function bindSlidePreview(panel){
+function bindSlidePreview(panel,manual){
  const images=[...panel.querySelectorAll('img')]
+ if(manual)images.unshift(manual)
  const examples=[...panel.querySelectorAll('[data-for]')]
  const buttons=[...document.querySelectorAll('button[aria-controls="'+panel.id+'"]')]
  let active=null
@@ -187,8 +188,8 @@ function bindSlidePreview(panel){
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)show(null)})
  return {warm,close:()=>show(null)}
 }
-const hygienePhotos=bindSlidePreview(document.getElementById('hygiene-preview'))
-const arrivalPhotos=bindSlidePreview(document.getElementById('arrival-preview'))
+const hygienePhotos=bindSlidePreview(document.getElementById('hygiene-preview'),document.getElementById('hygiene-manual'))
+const arrivalPhotos=bindSlidePreview(document.getElementById('arrival-preview'),document.getElementById('cs-manual'))
 const timelinePhotos=bindSlidePreview(document.getElementById('timeline-preview'))
 window.caseTransition=function(prev,name,animate,n,previous) {
   if(prev==='recap'){hygienePhotos.close();arrivalPhotos.close()}
@@ -207,6 +208,7 @@ window.caseTransition=function(prev,name,animate,n,previous) {
   if(single){
     const [title,...items]=current.children
     animate(title,reveal,350,45)
+    animate(document.getElementById(n+'-manual'),reveal,400,90)
     items.forEach((item,i)=>animate(item,reveal,400,90+60*i))
   }else if(prev==='recap'&&previous==='cs'){
     const [hygiene,care]=articles

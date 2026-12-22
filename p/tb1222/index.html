@@ -352,18 +352,33 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 
 /* Both detail panels share the white background of the summary. */
 #recap article{position:relative;z-index:2;min-width:0}
+#recap .cs-note h3{font-size:32px}
+#recap .cs-note p{font-size:27px}
 #recap[data-panel=hygiene] article:nth-child(2),
 #recap[data-panel=cs] article:first-child{visibility:hidden}
 #recap[data-panel=cs] article:nth-child(2){transform:translateX(calc(-100% - 90px))}
 #recap:is([data-panel=hygiene],[data-panel=cs]) p{white-space:nowrap;width:max-content}
 #recap:is([data-panel=hygiene],[data-panel=cs]) br{display:none}
+#recap .plan-title,#recap .manual{display:none}
+#recap:is([data-panel=hygiene],[data-panel=cs]) h2{white-space:nowrap}
+#recap:is([data-panel=hygiene],[data-panel=cs]) .plan-title{display:inline}
+#recap[data-panel=hygiene] #hygiene-manual,
+#recap[data-panel=cs] #cs-manual{
+ display:block;position:absolute;z-index:1;top:98px;right:85px;width:392px;height:616px;
+ object-fit:contain;background:#fff;pointer-events:none;
+ box-shadow:0 0 0 1px #18202714,0 6px 26px #18202712
+}
+#recap:has(:is(#hygiene-preview,#arrival-preview):not([hidden])) .manual{visibility:hidden}
 #recap :is(#standard-mop,#standard-hugo){display:none;position:absolute;right:0;pointer-events:none}
 /* The long edge of the pad crosses the upper right at 34 degrees. */
 #recap[data-panel=hygiene] #standard-mop{
  display:block;top:0;width:50%;height:100%;transform-origin:258px 442px;
  transform:translate(427px,-242px) rotate(-47deg)
 }
-#recap[data-panel=cs] #standard-hugo{display:block;width:490px;height:490px;bottom:0;filter:brightness(1.01)}
+#recap[data-panel=cs] #standard-hugo{
+ display:block;width:350px;height:350px;bottom:-61px;right:-15px;
+ filter:brightness(1.01)
+}
 #recap.active[data-panel=cs] ~ #edge-refs{right:300px}
 :is(#recap [data-hygiene],#recap [data-example],#open [data-example]),#kr [data-kr-preview]{
  display:inline;border:0;margin:0;padding:0;background:none;color:inherit;
@@ -392,6 +407,10 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #hygiene-preview img:not([hidden]){width:100%;height:auto;display:block}
 #hygiene-preview figure{margin:0}
 #hygiene-preview figure img:not([hidden]){width:auto;height:406px}
+#recap #hygiene-preview[data-view=spray]{top:141px;height:610px}
+#hygiene-preview figure[data-for=spray] img:not([hidden]){
+ width:656px;height:480px;object-fit:cover;object-position:50% 24%
+}
 #hygiene-preview figcaption{margin-top:19px;text-align:center;white-space:nowrap;font-size:25px;font-weight:630;letter-spacing:-.035em}
 /* Keep the screenshot viewer's size badge outside the visible photograph. */
 #hygiene-preview figure:first-of-type img{clip-path:polygon(0 0,100% 0,100% 96%,91% 96%,91% 100%,0 100%)}
@@ -423,7 +442,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #recap #hygiene-preview[data-view=weekly]{top:274px;height:390px}
 
 #recap:has(#arrival-preview:not([hidden])) :is(article>div~div,#standard-hugo){opacity:0!important}
-#recap[data-panel=hygiene]:has(#hygiene-preview:is([data-view=daily],[data-view=weekly])) article:first-child br{display:block}
+#recap[data-panel=hygiene]:has(#hygiene-preview:is([data-view=daily],[data-view=weekly],[data-view=spray])) article:first-child br{display:block}
 #recap:has(#hygiene-preview:not([hidden])) #standard-mop{opacity:0}
 #recap[data-panel=both] #arrival-preview{top:398px}
 
@@ -699,21 +718,23 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </div><div id="bb"></div></section>
 <section id="recap" aria-label="위생과 CS 관리 기준">
  <article>
-  <h2>위생 관리 기준</h2>
+  <h2>위생 관리 기준<span class="plan-title"> &amp; 공유기획안</span></h2>
   <div><h3>수업 전</h3><p>코치가 <button type="button" data-hygiene="tools" aria-controls="hygiene-preview" aria-expanded="false">코치용·회원용 청소 도구들을</button> 준비하고, <br><button type="button" data-hygiene="guide" aria-controls="hygiene-preview" aria-expanded="false">회원에게 사용법을 안내</button>합니다.</p></div>
-  <div><h3>스테이션 교대 시</h3><p>회원과 코치가 기구와 바닥에 남은 땀을 닦아 <br>다음 사람이 바로 운동할 수 있게 합니다.</p></div>
+  <div><h3>스테이션 교대 시</h3><p>회원과 <button type="button" data-hygiene="spray" aria-controls="hygiene-preview" aria-expanded="false">코치가</button> 기구와 바닥에 남은 땀을 닦아 <br>다음 사람이 바로 운동할 수 있게 합니다.</p></div>
   <div><h3>수업 종료 후</h3><p><button type="button" data-hygiene="after" aria-controls="hygiene-preview" aria-expanded="false">코치가 기구와 매트를 닦고</button> 바닥에 남은 <br>오염과 끈적임을 제거합니다.</p></div>
   <div><h3><button type="button" data-hygiene="daily" aria-controls="hygiene-preview" aria-expanded="false">매일</button> / <button type="button" data-hygiene="weekly" aria-controls="hygiene-preview" aria-expanded="false">매주</button></h3><p>매일 운동 공간과 손이 자주 닿는 곳을 닦고 <br>매주 창고와 바닥 틈새까지 청소합니다.</p></div>
  </article>
  <article>
-  <h2>CS 관리 기준</h2>
+  <h2>CS 관리 기준<span class="plan-title"> &amp; 공유기획안</span></h2>
   <div><h3><button type="button" class="cs-arrival" data-example="arrival" aria-controls="arrival-preview" aria-expanded="false">고객이 방문하는 즉시</button></h3><p>먼저 다가가 인사하고 <br>어떤 도움이 필요한지 묻습니다.</p></div>
   <div><h3>첫 방문 안내</h3><p>사전 연락을 통해, 어떻게 <br>준비하고 기다리면 될지 안내합니다.</p></div>
   <div><h3>온라인 문의 후 48시간 이내</h3><p>고객이 문의한 내용에 답하고 <br>이어서 무엇을 하면 되는지 안내합니다.</p></div>
-  <div><h3>* 첫 응대가 중요한 이유</h3><p>낯선 곳에서는 작은 망설임도 부담이 됩니다. <br>코치와의 첫 만남이 곧 팀버핏의 첫인상입니다.</p></div>
+  <div class="cs-note"><h3>* 첫 응대가 중요한 이유</h3><p>낯선 곳에서는 작은 망설임도 부담이 됩니다. <br>코치와의 첫 만남이 곧 팀버핏의 첫인상입니다.</p></div>
  </article>
  <img id="standard-mop" data-still="assets/mop.jpg" alt="">
  <video id="standard-hugo" data-poster="assets/wave.jpg" src="assets/wave.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+ <img class="manual" id="hygiene-manual" data-key="hygiene-manual" data-photo="assets/hygiene-manual.jpg" alt="팀버핏 위생 관리 매뉴얼 축소본">
+ <img class="manual" id="cs-manual" data-key="cs-manual" data-photo="assets/cs-manual.jpg" alt="팀버핏 회원 응대 매뉴얼 축소본">
  <div id="arrival-preview" hidden>
   <img data-key="arrival" data-photo="assets/arrival.png" alt="첫 수업 전 안내. 첫 방문 시 수업 시작 20분 전까지 도착하도록 안내하고, 코치가 혼자 수업을 진행할 때는 10분 전에 와 달라고 미리 요청한다.">
  </div>
@@ -728,6 +749,10 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   <figure data-for="guide" hidden>
    <img data-key="dispenser-tabletop" data-photo="assets/dispenser-tabletop.png" alt="벽걸이형 디스펜서에서 물티슈를 한 장씩 뽑는 모습">
    <figcaption>벽걸이형 물티슈 디스펜서</figcaption>
+  </figure>
+  <figure data-for="spray" hidden>
+   <img data-key="spray-mop" data-photo="assets/spray-mop.jpg" alt="밀대 앞쪽 분사구에서 물을 뿌리며 바닥을 닦는 모습">
+   <figcaption>스프레이 밀대걸레</figcaption>
   </figure>
   <div class="after-class" data-for="after" hidden>
    <img data-key="after-class" data-photo="assets/after-class.png" alt="매 수업 종료 후 청소 기준. 2인 이하일 시 고객 응대를 우선하고, 청소는 이후에 한다.">
@@ -769,4 +794,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=f65eb0a4dbec"></script></body></html>
+<script src="deck.js?v=0e44774724dd"></script></body></html>
