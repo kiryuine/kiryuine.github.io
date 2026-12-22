@@ -855,7 +855,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()})
 addEventListener('blur',closePreview)
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
-const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['room',5,2],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['room',6,9],['inspection',6],['open',7,1],['end',8]]
+const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['room',5,2],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['inspection',6],['room',6,9],['open',7,1],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
 // The numbered shortcuts, counter and line share one stop per chapter.
@@ -1105,7 +1105,7 @@ function go(k){
  if(name==='kr')krPreview.warm()
  if(prev==='end')closePreview()
  if(prev==='inspection')toggleShopper(false)
- if(name==='inspection'||(name==='room'&&n===9)){
+ if(name==='inspection'||(name==='recap'&&n===0)){
   const table=$('#inspection-table'),shopper=$('#shopper-preview img')
   if(!table.src)table.src=links[7].preview
   if(!shopper.src)shopper.src=links[8].preview
