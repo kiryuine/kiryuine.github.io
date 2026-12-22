@@ -331,23 +331,32 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 }
 #recap[data-panel=cs] #standard-hugo{display:block;width:490px;height:490px;bottom:0;filter:brightness(1.01)}
 #recap.active[data-panel=cs] ~ #edge-refs{right:300px}
-#recap [data-hygiene]{
+#recap [data-hygiene],#kr [data-kr-preview]{
  display:inline;border:0;margin:0;padding:0;background:none;color:inherit;
  font:inherit;letter-spacing:inherit;vertical-align:baseline;white-space:nowrap;
  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;
  cursor:help;transition:color .15s
 }
-#recap [data-hygiene][aria-expanded=true]{color:var(--accent)}
-#recap [data-hygiene]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#recap [data-hygiene][aria-expanded=true],#kr [data-kr-preview][aria-expanded=true]{color:var(--accent)}
+#recap [data-hygiene]:focus-visible,#kr [data-kr-preview]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+#kr:has(#kr-preview:not([hidden])) .goals article:nth-child(2){opacity:0}
+#kr-preview{
+ position:absolute;right:35px;top:338px;width:785px;
+ pointer-events:none;overflow:hidden;aspect-ratio:1468/552
+}
+/* Frame the heading and all five rows, excluding the cut-off icon and following note. */
+#kr-preview img{display:block;width:100%;height:auto;transform:translateY(-12%)}
 #hygiene-preview:not([hidden]){
  position:absolute;z-index:3;right:58px;top:313px;width:732px;height:532px;
  display:flex;align-items:center;justify-content:center;gap:20px;
  pointer-events:none;background:white
 }
 #hygiene-preview img:not([hidden]){width:100%;height:auto;display:block}
-#hygiene-preview img[data-for=guide]:not([hidden]){width:auto;height:414px}
+#hygiene-preview figure{margin:0}
+#hygiene-preview figure img:not([hidden]){width:auto;height:406px}
+#hygiene-preview figcaption{margin-top:19px;text-align:center;white-space:nowrap;font-size:25px;font-weight:630;letter-spacing:-.035em}
 /* Keep the screenshot viewer's size badge outside the visible photograph. */
-#hygiene-preview img[data-for=guide]:nth-child(2){clip-path:polygon(0 0,100% 0,100% 96%,91% 96%,91% 100%,0 100%)}
+#hygiene-preview figure:first-of-type img{clip-path:polygon(0 0,100% 0,100% 96%,91% 96%,91% 100%,0 100%)}
 #recap[data-panel=both] #hygiene-preview{top:166px}
 #recap #hygiene-preview:has(.after-class:not([hidden])){right:44px;width:886px;background:transparent}
 #hygiene-preview .after-class{position:relative;width:100%;isolation:isolate}
@@ -360,7 +369,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #recap[data-panel=both]:has(#hygiene-preview:not([hidden])) article:nth-child(2){opacity:0}
 #recap[data-panel=hygiene]:has(#hygiene-preview:not([hidden])) article:first-child>div~div br{display:block}
 @media(prefers-reduced-motion:no-preference){
- #hygiene-preview>[data-for]:not([hidden]){animation:show-example .2s var(--curve)}
+ #hygiene-preview>[data-for]:not([hidden]),#kr-preview:not([hidden]){animation:show-example .2s var(--curve)}
  @keyframes show-example{from{opacity:0;transform:translateY(7px)}}
 }
 
@@ -618,7 +627,11 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 <main id="show">
 <section id="cover" class="active"><h1>발표과제 &amp; 직무과제</h1><p>R&amp;R · KRKA · 직무과제 1</p><footer>TB사업운영실 김단</footer></section>
 <section id="rr"><h2>TB 운영지원 매니저 R&amp;R</h2><div id="roles"></div></section>
-<section id="kr"><h2>KRKA</h2><div class="goals"></div></section>
+<section id="kr"><h2>KRKA</h2><div class="goals"></div>
+ <div id="kr-preview" hidden>
+  <img data-photo="assets/bx-priorities.png" alt="팀버핏 BX 우선순위 선정. 위생, CS, 기구·소도구, 비품·소모품, VM의 다섯 가지 검토 항목">
+ </div>
+</section>
 <section id="pyramid"><h2>지점 BX 표준화</h2><div id="funnel"></div></section>
 <section id="board"><h2>9 BX</h2><div id="blocks"></div><div id="why">가장 큰 고객 재방문 위협요인</div></section>
 <section id="room"><div id="movies"><video hidden muted playsinline></video><video muted playsinline preload="none" data-poster="assets/hygiene.jpg" src="assets/hygiene.mp4"></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video muted playsinline preload="none" loop data-poster="assets/typing.jpg" src="assets/typing.mp4"></video><video muted playsinline preload="none" data-poster="assets/welcome.jpg" src="assets/welcome.mp4"></video></div><div class="shade r"></div><div class="shade l"></div><div id="texts">
@@ -647,8 +660,14 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
  <video id="standard-hugo" data-poster="assets/wave.jpg" src="assets/wave.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
  <div id="hygiene-preview" hidden>
   <img data-for="tools" data-photo="assets/cleaning-tools.png" alt="코치용·회원용 청소 용품 목록과 비용, 비고">
-  <img data-for="guide" data-photo="assets/dispenser-standing.png" alt="스탠드형 디스펜서와 소독 물티슈를 뽑는 모습">
-  <img data-for="guide" data-photo="assets/dispenser-tabletop.png" alt="탁상형 디스펜서에서 소독 물티슈를 한 장씩 뽑는 모습">
+  <figure data-for="guide" hidden>
+   <img data-photo="assets/dispenser-standing.png" alt="스탠딩형 디스펜서 윗부분에서 물티슈를 뽑는 모습">
+   <figcaption>스탠딩형 물티슈 디스펜서</figcaption>
+  </figure>
+  <figure data-for="guide" hidden>
+   <img data-photo="assets/dispenser-tabletop.png" alt="벽걸이형 디스펜서에서 물티슈를 한 장씩 뽑는 모습">
+   <figcaption>벽걸이형 물티슈 디스펜서</figcaption>
+  </figure>
   <div class="after-class" data-for="after" hidden>
    <img data-photo="assets/after-class.png" alt="매 수업 종료 후 청소 기준. 2인 이하일 시 고객 응대를 우선하고, 청소는 이후에 한다.">
   </div>
@@ -679,4 +698,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=b6898e39646e"></script></body></html>
+<script src="deck.js?v=449cff2b8a64"></script></body></html>

@@ -157,11 +157,10 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["운영의 표준�
 })()
 
 ;
-const hygienePhotos=(()=>{
- const panel=document.getElementById('hygiene-preview')
+function bindSlidePreview(panel){
  const images=[...panel.querySelectorAll('img')]
  const examples=[...panel.querySelectorAll('[data-for]')]
- const buttons=[...document.querySelectorAll('#recap [data-hygiene]')]
+ const buttons=[...document.querySelectorAll('button[aria-controls="'+panel.id+'"]')]
  let active=null
  function warm(){
   for(const img of images)if(!img.hasAttribute('src'))img.src=img.dataset.photo
@@ -183,7 +182,8 @@ const hygienePhotos=(()=>{
  }
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)show(null)})
  return {warm,close:()=>show(null)}
-})()
+}
+const hygienePhotos=bindSlidePreview(document.getElementById('hygiene-preview'))
 window.caseTransition=function(prev,name,animate,n,previous) {
   if(prev==='recap')hygienePhotos.close()
   if((name==='room'&&n===1)||(name==='recap'&&n!=='cs'))hygienePhotos.warm()
@@ -758,9 +758,13 @@ $('#roles').innerHTML=roles.map(({title,body:b},i)=>{
 }).join('')
 $('#kr .goals').innerHTML=task.map(({kr,ka,emphasis},i)=>{
  const result=kr.replace(emphasis,'<br><span class="kr-emphasis">'+emphasis+'</span>')
- const actions=ka.map((s,j)=>'<p><b>KA '+(j+1)+'</b><span>'+s+'</span></p>').join('')
+ const actions=ka.map((s,j)=>{
+  if(i===0&&j===0)s=s.replace('필요한 문제 5가지를 도출','<button type="button" data-kr-preview aria-controls="kr-preview" aria-expanded="false">$&</button>')
+  return '<p><b>KA '+(j+1)+'</b><span>'+s+'</span></p>'
+ }).join('')
  return '<article><div class="kr"><b>KR '+(i+1)+'</b><p>'+result+'</p></div><div class="ka">'+actions+'</div></article>'
 }).join('')
+const krPreview=bindSlidePreview($('#kr-preview'))
 const pyramid=[
  ['회고','지점별 사례와<br>점검 결과를 공유하고<br>개선점을 함께 찾는다'],
  ['점검','항목별 점검 방법과 주기를 설정하고,<br>실제 관리 결과를 확인한다'],
@@ -1012,6 +1016,8 @@ function go(k){
  if(idx===k)return
  for(const f of trans)f.cancel();trans=[]
  const [prev,,prevStage]=steps[idx]||[],[name,page,n]=steps[k]
+ if(prev==='kr')krPreview.close()
+ if(name==='kr')krPreview.warm()
  if(prev==='end')closePreview()
  if(name==='end')$$('#refs a[data-preview]').forEach(sceneFor)
  const oldIdx=idx;motionBefore(prev,name,n,oldIdx,k);idx=k
@@ -1040,7 +1046,7 @@ function locate(){jump(Number(location.hash.slice(1)))}
 addEventListener('hashchange',locate)
 addEventListener('keydown',e=>{
  if(isChoosing()||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
- if(e.key==='Enter'&&e.target.closest('a,button')||e.key===' '&&e.target.closest('[data-hygiene]'))return
+ if(e.key==='Enter'&&e.target.closest('a,button')||e.key===' '&&e.target.closest('[data-hygiene],[data-kr-preview]'))return
  if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key))move(1)
  else if(['ArrowLeft','ArrowUp','Backspace','PageUp'].includes(e.key))move(-1)
 
