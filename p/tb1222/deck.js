@@ -160,6 +160,7 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["운영의 표준�
 const hygienePhotos=(()=>{
  const panel=document.getElementById('hygiene-preview')
  const images=[...panel.querySelectorAll('img')]
+ const examples=[...panel.querySelectorAll('[data-for]')]
  const buttons=[...document.querySelectorAll('#recap [data-hygiene]')]
  let active=null
  function warm(){
@@ -169,7 +170,7 @@ const hygienePhotos=(()=>{
   active=button
   panel.hidden=!button
   for(const b of buttons)b.setAttribute('aria-expanded',String(b===button))
-  for(const img of images)img.hidden=img.dataset.for!==button?.dataset.hygiene
+  for(const el of examples)el.hidden=el.dataset.for!==button?.dataset.hygiene
  }
  for(const button of buttons){
   button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show(button)})
@@ -849,7 +850,7 @@ const chapters=['표지','R&R','KRKA·BX','9 BX','위생','CS·효율화','오�
 const stations=pages.map((page,i)=>{
  const dot=document.createElement('span')
  dot.className='station'
- dot.dataset.label=chapters[i]
+ if(i>0)dot.dataset.label=chapters[i]
  route.append(dot)
  return dot
 })
