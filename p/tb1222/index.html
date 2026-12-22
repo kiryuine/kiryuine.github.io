@@ -447,12 +447,19 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #recap[data-panel=hygiene]:has(#hygiene-preview:is([data-view=daily],[data-view=weekly],[data-view=spray])) article:first-child br{display:block}
 #recap:has(#hygiene-preview:not([hidden])) #standard-mop{opacity:0}
 
-/* The high-resolution reference already contains the heading above the table. */
 #show #inspection-heading{left:292px;top:127px;font-size:44px;color:#292929}
 #inspection-table{
- position:absolute;left:70px;top:132px;width:1460px;height:auto;
- clip-path:inset(15% 0 0);pointer-events:none
+ position:absolute;left:98px;top:230px;width:1404px;table-layout:fixed;border-collapse:collapse;
+ color:#2c2c2c;font-size:16px;line-height:1.4;letter-spacing:-.015em
 }
+#inspection-table :is(th,td){
+ border:1px solid #e1e3e4;padding:0 10px;height:40px;text-align:left;font-weight:430
+}
+#inspection-table button{
+ color:inherit;font:inherit;letter-spacing:inherit;padding:4px 0;cursor:help;vertical-align:baseline;
+ text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;background:none
+}
+#inspection-table button:is(:hover,:focus-visible){color:var(--accent)}
 #inspection.active ~ #edge-refs{
  bottom:56px;right:94px;gap:30px;color:#18191b;font-size:16px;font-weight:620
 }
@@ -783,7 +790,23 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </section>
 <section id="inspection" aria-labelledby="inspection-heading">
  <h2 id="inspection-heading">운영지원 매니저 BX 관리 일정표</h2>
- <img id="inspection-table" alt="매주 고객 의견과 이슈 검토부터 월별 재고·VM 점검, 분기별 방문과 개선 내용 공유까지 시점별 업무와 진행 내용">
+ <table id="inspection-table" aria-labelledby="inspection-heading">
+  <colgroup><col style="width:18.75%"><col style="width:14.9%"><col></colgroup>
+  <thead><tr><th scope="col">시점</th><th scope="col">업무</th><th scope="col">진행 내용</th></tr></thead>
+  <tbody>
+   <tr><td>매주</td><td>고객 의견·이슈 검토</td><td>VOC와 내부 채널에서 반복 제기되는 불편이나 미해결 건을 찾는다</td></tr>
+   <tr><td>매월</td><td>비품·소모품 사용내역 확인</td><td>지점이 자체 구매한 비품·소모품이 올바른 계정인지 확인하고, 내년 예산 편성안에 활용할 수 있도록 데이터화 한다</td></tr>
+   <tr><td>매월</td><td>기구·소도구 수요 파악</td><td>재고와 보충 이력을 기록하고, 수요를 파악한다</td></tr>
+   <tr><td>매월</td><td>온·오프라인 VM 점검</td><td>공간 내에 VM의 게시 상황을 확인하고, 온라인 게시물에 최신 정보가 반영됐는지, 문의나 리뷰에 대한 지점의 반응을 확인한다</td></tr>
+   <tr><td>분기 초</td><td>방문 계획 수립</td><td>11개 지점의 경우 세 달에 걸쳐 4, 4, 3곳 배정하여 <button type="button" aria-controls="shopper-preview" aria-expanded="false">미스터리 쇼퍼</button>를 활용한다. <button type="button" aria-controls="shopper-preview" aria-expanded="false">미스터리 쇼퍼</button> 활용이 어려운 상황일 때는 직접 방문한다</td></tr>
+   <tr><td>방문 시</td><td>수업 전·중·후 BX 확인</td><td>사진으로 확인할 수 없는 위생, CS를 집중적으로 확인한다</td></tr>
+   <tr><td>점검 후</td><td>개선 내용 공유</td><td>사업운영실, 지점 총괄과 결과를 공유하고 원인과 조치 방법, 담당자와 완료 기한을 정한다. 지점이 직접 해결하기 어려운 사안은 관련 부서와 조율한다</td></tr>
+   <tr><td>분기 말</td><td>결과 공유(TB Scrum)</td><td>반복 이슈와 개선 효과, 다른 지점에도 적용할 수 있는 방법을 공유한다</td></tr>
+   <tr><td>반기 말</td><td>기준·교육 자료 개정</td><td>반복 이슈와 지점 의견 등을 반영해 운영 기준과 교육 자료를 개정한다. 안전이나 고객 불편과 직결되는 내용은 바로 수정해 공유한다</td></tr>
+   <tr><td>수시</td><td>변경 확인·재점검</td><td>VM 변경 시 현장과 온라인 게시 상황을 확인한다. 미충족 항목은 수시로 다시 확인한다</td></tr>
+   <tr><td>즉시</td><td>안전 문제 대응</td><td>지점과 함께 해당 기구나 공간 등의 사용을 중지하고 고객에게 대안을 안내하며, 담당 부서에 알려 조치할 수 있게 한다</td></tr>
+  </tbody>
+ </table>
  <div id="shopper-preview" hidden>
   <img alt="팀버핏 미스터리 쇼퍼 조사 자료. 사내 평가표와 운영 계획, 방문 구간별 참여자 의견">
  </div>
@@ -818,4 +841,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=e5e1e2f9f6b7"></script></body></html>
+<script src="deck.js?v=b2bc8ec60926"></script></body></html>

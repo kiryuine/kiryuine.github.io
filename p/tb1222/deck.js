@@ -895,12 +895,20 @@ const related={
  room:{1:[4,5],2:[4,5],4:[6],9:[9,10,11]}
 }
 const shopperPreview=$('#shopper-preview')
-function toggleShopper(show){
- shopperPreview.hidden=!show
- edgeRefs.querySelector('[aria-controls="shopper-preview"]')?.setAttribute('aria-expanded',String(show))
+function showShopper(trigger=null){
+ shopperPreview.hidden=!trigger
+ for(const el of $$('[aria-controls="shopper-preview"]'))el.setAttribute('aria-expanded',String(el===trigger))
 }
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!shopperPreview.hidden)toggleShopper(false)})
-addEventListener('blur',()=>toggleShopper(false))
+function bindShopper(trigger){
+ const close=()=>{if(trigger.getAttribute('aria-expanded')==='true')showShopper()}
+ trigger.onpointerenter=e=>{if(e.pointerType!=='touch')showShopper(trigger)}
+ trigger.onfocus=()=>{if(trigger.matches(':focus-visible'))showShopper(trigger)}
+ trigger.onpointerleave=trigger.onblur=close
+ trigger.onclick=trigger.matches('a')?close:()=>showShopper(shopperPreview.hidden?trigger:null)
+}
+$$('#inspection-table button').forEach(bindShopper)
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!shopperPreview.hidden)showShopper()})
+addEventListener('blur',()=>showShopper())
 function showRefs(name,n){
  edgeRefs.classList.toggle('on-film',name==='room')
  let ids=related[name]||[]
@@ -914,9 +922,7 @@ function showRefs(name,n){
   const link=edgeRefs.querySelector('a:last-child')
   link.setAttribute('aria-controls','shopper-preview')
   link.setAttribute('aria-expanded','false')
-  link.onpointerenter=e=>{if(e.pointerType!=='touch')toggleShopper(true)}
-  link.onfocus=()=>{if(link.matches(':focus-visible'))toggleShopper(true)}
-  link.onpointerleave=link.onblur=link.onclick=()=>toggleShopper(false)
+  bindShopper(link)
  }
 }
 films.forEach(v=>{v.muted=true})
@@ -1104,10 +1110,9 @@ function go(k){
  if(prev==='kr')krPreview.close()
  if(name==='kr')krPreview.warm()
  if(prev==='end')closePreview()
- if(prev==='inspection')toggleShopper(false)
+ if(prev==='inspection')showShopper()
  if(name==='inspection'||(name==='recap'&&n===0)){
-  const table=$('#inspection-table'),shopper=$('#shopper-preview img')
-  if(!table.src)table.src=links[7].preview
+  const shopper=$('#shopper-preview img')
   if(!shopper.src)shopper.src=links[8].preview
  }
  if(name==='open'||name==='end')$$('#refs a[data-preview]').forEach(documentImageFor)
