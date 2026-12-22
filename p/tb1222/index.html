@@ -398,7 +398,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 }
 #recap [data-hygiene][aria-expanded=true],#kr [data-kr-preview][aria-expanded=true]{color:var(--accent)}
 #recap [data-hygiene]:focus-visible,#kr [data-kr-preview]:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-#kr [data-kr-preview=benchmark]{cursor:pointer}
+#kr :is([data-kr-preview=benchmark],[data-kr-preview=auto]){cursor:pointer}
 #kr:has(#kr-preview[data-view=auto]) .goals article:first-child,
 #kr:has(#kr-preview:is([data-view=bx],[data-view=benchmark])) .goals article:nth-child(2){opacity:0;pointer-events:none}
 #kr-preview{
@@ -698,7 +698,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
  <div id="kr-preview" hidden>
   <img data-for="bx" data-key="bx-priorities" data-photo="assets/bx-priorities.png" alt="팀버핏 BX 우선순위 선정. 위생, CS, 기구·소도구, 비품·소모품, VM의 다섯 가지 검토 항목">
   <img data-for="benchmark" data-key="benchmark" data-photo="assets/benchmark.png" hidden alt="해외 5개 브랜드의 위생 관리 방식. 운동 중, 교대 시, 수업 후에 누가 청소하는지 비교">
-  <img data-for="auto" data-key="auto-priorities" data-photo="assets/auto-priorities.png" hidden alt="수업 전 사진 요청과 미제출 확인, 재고 취합, VM 사진 분류와 노션 문서화 중 수업 전 사진 요청을 먼저 자동화">
+  <img data-for="auto" data-key="auto-checklist" data-photo="assets/auto-checklist.png" hidden alt="반복 업무 자동화 우선순위. 비대면 점검, 재고 취합, VM 사진 분류·노션 문서화와 일주일간의 확인 목록">
  </div>
 </section>
 <section id="pyramid"><h2>지점 BX 표준화</h2><div id="funnel"></div></section>
@@ -797,4 +797,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=e76dbfe5ec18"></script></body></html>
+<script src="deck.js?v=990b0a375fa2"></script></body></html>
