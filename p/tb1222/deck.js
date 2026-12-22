@@ -35,7 +35,7 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["회원이 언제 
     const px=n=>n+'px',dim={left:px(box.x),top:px(box.y),width:px(box.w),height:px(box.h)}
     Object.assign(sheet.style,dim)
     const gray='#dde0e1',ink='#18191b',hot=getComputedStyle(show()).getPropertyValue('--accent').trim()
-    const opening=from?385:55
+    const opening=55
     const cards=roles.map((original,i)=>{
       const node=original.cloneNode(true)
       node.className='role active';node.removeAttribute('style');sheet.appendChild(node)
@@ -56,16 +56,12 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["회원이 언제 
         play(detail,[{opacity:1},{opacity:0,transform:shift(0,-8)}],112)
         play(node,[full,corner],275,82,glide)
         play(title,[chosen,rest],275,82,glide)
-        if(to)play(node,[{opacity:1},{opacity:0}],103,opening+25)
       }else{
-        if(from&&i+1===to)play(node,[{opacity:0},{opacity:1}],103,283)
         if(i+1===to){
           node.style.zIndex='3'
           play(title,[rest,{...rest,color:hot,offset:.17},chosen],463,opening,glide)
           play(node,[corner,{...corner,borderTopColor:hot,offset:.17},full],463,opening,glide)
           play(detail,[{opacity:0,transform:shift(0,13)},{opacity:1,transform:'none'}],206,opening+348)
-        }else if(from&&to){
-          play(node,[{opacity:0,offset:0,easing:gentle},{opacity:1,offset:.44},{opacity:1,offset:.56,easing:gentle},{opacity:0,offset:1}],222,283,'linear')
         }else if(from)play(node,[{opacity:0},{opacity:1}],116,283)
         else if(to)play(node,[{opacity:1},{opacity:0}],117,opening+15)
       }
@@ -141,6 +137,8 @@ window.notes={"roles":[{"title":"지점 BX 표준화","body":["회원이 언제 
     const pageChange=['rr','kr','pyramid'].includes(prev)&&['rr','kr','pyramid'].includes(name)&&prev!==name
     if(!turn&&!gridChange&&!pageChange)return
     const from=list('#roles .role').findIndex(r=>r.classList.contains('active'))+1
+    // Only fold when entering or leaving the four-role overview.
+    if(turn&&from&&n)return
     state={all:[],from,turn,gridChange}
     show().classList.add('bx-switch')
   }
