@@ -168,6 +168,48 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #refs .source a:is(:hover,:focus-visible){color:var(--accent)}
 #refs .source a:after{font-size:23px}
 
+#progress-route {
+  --rail: #c6cbd0;
+  position: absolute;
+  z-index: 6;
+  top: 25px;
+  left: 110px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  height: 24px;
+  pointer-events: none;
+}
+#progress-route:empty, #show:has(.bb-viewer:not([hidden])) #progress-route { display: none; }
+#progress-route::before, #progress-route::after {
+  content: "";
+  position: absolute;
+  inset: 10px 6px;
+  background: var(--rail);
+}
+#progress-route::after {
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress));
+}
+#progress-route .station {
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid var(--rail);
+  background: white;
+}
+#progress-route .passed { border-color: var(--accent); background: var(--accent); }
+#progress-route .current { border-color: var(--accent); transform: scale(1.65); }
+#room.active ~ #progress-route {
+  --rail: #d7dcdf;
+  filter: drop-shadow(0 1px 2px #1119);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #progress-route::after { transition: transform .38s var(--curve); }
+  #progress-route .station { transition: transform .32s var(--curve), border-color .24s, background-color .24s; }
+}
 #refs a::after { font-size: var(--type-body); line-height: 1; color: #72777b; }
 #edge-refs {
   position: absolute;
@@ -428,7 +470,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 #bb .bb-j1{z-index:1}
 #bb .bb-front{z-index:2;top:auto}
 #bb .bb-j0,#bb .bb-j2{z-index:3}
-#show #bb h3{position:absolute;left:100px;top:23px;text-shadow:0 2px 4px #0a0d0fbd,0 3px 13px #0a0d0f8c;margin:0;font-weight:740;font-size:49px;line-height:1.2;letter-spacing:-.045em}
+#show #bb h3{position:absolute;left:107px;top:49px;text-shadow:0 2px 4px #0a0d0fbd,0 3px 13px #0a0d0f8c;margin:0;font-weight:740;font-size:49px;line-height:1.2;letter-spacing:-.045em}
 #show #bb.bb-active h3{animation:bb-rise .62s 1.04s var(--bb-wave) both}
 #bb .bb-job{position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap}
 #bb .bb-job{top:112px}
@@ -542,8 +584,9 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 <div id="domino" aria-hidden="true" data-view="ready"><img class="ready" alt="" data-still="assets/start.png"><video muted playsinline preload="none" src="assets/domino.mp4"></video><img class="done" alt="" data-still="assets/finish.png"></div>
 </section>
 <section id="end"><h2>참조 &amp; 산출물</h2><div id="refs"></div></section>
+<div id="progress-route" role="progressbar" aria-label="발표 진행 순서" aria-valuemin="1"></div>
 <nav id="edge-refs" aria-label="발표 자료 바로가기"></nav>
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=011c0d812d09"></script></body></html>
+<script src="deck.js?v=98b25e14c501"></script></body></html>

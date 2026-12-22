@@ -772,6 +772,27 @@ const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
 const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['room',6,9],['open',7,0],['open',7,1],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
+// The numbered shortcuts, counter and line share one stop per chapter.
+const route=$('#progress-route')
+const pages=[...new Set(steps.map(s=>s[1]))]
+const stations=pages.map(()=>{
+ const dot=document.createElement('span')
+ dot.className='station'
+ route.append(dot)
+ return dot
+})
+route.setAttribute('aria-valuemax',pages.length)
+function showProgress(page){
+ const current=pages.indexOf(page)
+ $('#counter').textContent=page+' / '+pages.length
+ route.setAttribute('aria-valuenow',page)
+ route.setAttribute('aria-valuetext',pages.length+'개 구간 중 '+page+'번째')
+ route.style.setProperty('--progress',current/(pages.length-1))
+ stations.forEach((dot,i)=>{
+  dot.classList.toggle('passed',i<current)
+  dot.classList.toggle('current',i===current)
+ })
+}
 // Link to the same documents as the closing index, keyed by the current reveal.
 const edgeRefs=$('#edge-refs')
 const benchmarkUrl=window.brandPage
@@ -918,7 +939,8 @@ function go(k){
  if(idx===k)return
  for(const f of trans)f.cancel();trans=[]
  const [prev,,prevStage]=steps[idx]||[],[name,page,n]=steps[k]
- const oldIdx=idx;motionBefore(prev,name,n,oldIdx,k);idx=k;$('#counter').textContent=page+' / 8'
+ const oldIdx=idx;motionBefore(prev,name,n,oldIdx,k);idx=k
+ if(steps[oldIdx]?.[1]!==page)showProgress(page)
  if(location.hash!=='#'+page)history.replaceState(null,'','#'+page)
  $$('section').forEach(s=>s.classList.toggle('active',s.id===name))
  if(name==='rr')$$('.role').forEach((el,i)=>{el.classList.toggle('active',n===i+1);el.classList.toggle('away',n!==0&&n!==i+1)})
