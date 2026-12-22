@@ -37,10 +37,6 @@ h2{position:absolute;top:82px;left:107px;font-size:58px;font-weight:740}
 .role:nth-child(2) .detail p{margin:4px 0}
 .twocol{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin-top:14px}
 .twocol .subitem{padding-left:30px}.twocol b{font-size:28px}.twocol p{font-size:24px;color:#3e4145}
-#kr .kr{position:absolute;top:213px;left:110px;right:110px;display:flex;gap:44px;line-height:1.45;font-size:39px;font-weight:670;letter-spacing:-.046em}
-#kr b{display:inline-block;min-width:90px;color:var(--accent);letter-spacing:-.025em}
-#kr .ka{position:absolute;top:405px;left:110px;right:105px}
-#kr .ka p{display:flex;gap:44px;padding:20px 0;border-top:1px solid #d3d4d7;font-size:28px;line-height:1.42}
 #pyramid .tier{position:absolute;left:115px;width:740px;height:109px;display:flex;align-items:center;justify-content:center;font-size:33px;font-weight:680;transform-origin:center bottom}
 #pyramid .tier:first-child{height:151px;padding-top:68px}
 #pyramid.active .tier{animation:build .67s var(--curve) both;animation-delay:calc(.06s * var(--k) + .1s)}
@@ -138,14 +134,19 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 .twocol { column-gap: 42px; margin-top: 14px; }
 .twocol b { display: block; margin-bottom: 5px; color: #1b1c1f; }
 .twocol .subitem { color: var(--type-muted); padding-left: 33px; }
-#kr b { white-space: nowrap; }
-#kr .kr { line-height: 1.45; }
-#kr .kr p { text-wrap: balance; }
-#kr .kr span { white-space: nowrap; }
-#kr .ka { top: 385px; }
-#kr .ka p { padding: 17px 0; line-height: 1.45; }
-#kr .ka span { text-wrap: balance; }
-#kr .ka b { flex: 0 0 90px; }
+#kr .goals {
+  position: absolute;
+  inset: 193px 108px auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 84px;
+}
+#kr b { display: block; color: var(--accent); letter-spacing: -.025em; line-height: 1.2; margin-bottom: 10px; }
+#kr .kr { min-height: 212px; font-size: 32px; line-height: 1.38; }
+#kr .kr b { font-size: 32px; }
+#kr .ka p { min-height: 208px; padding: 24px 0; border-top: 1px solid #d3d4d7; font-size: 28px; line-height: 1.42; }
+#kr .ka b { font-size: 26px; }
+#kr .kr p, #kr .ka p { text-wrap: balance; }
 #pyramid .meaning { line-height: 1.38; text-wrap: balance; }
 #board.focus .front h3 { font-size: var(--type-title); }
 #why { line-height: 1.45; isolation: isolate; }
@@ -501,7 +502,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 <main id="show">
 <section id="cover" class="active"><h1>발표과제 &amp; 직무과제</h1><p>R&amp;R · KRKA · 직무과제 1</p><footer>TB사업운영실 김단</footer></section>
 <section id="rr"><h2>TB 운영지원 매니저 R&amp;R</h2><div id="roles"></div></section>
-<section id="kr"><h2>KRKA</h2><div class="kr"></div><div class="ka"></div></section>
+<section id="kr"><h2>KRKA</h2><div class="goals"></div></section>
 <section id="pyramid"><h2>지점 BX 표준화</h2><div id="funnel"></div></section>
 <section id="board"><h2>9 BX</h2><div id="blocks"></div><div id="why">가장 큰 고객 재방문 위협요인</div></section>
 <section id="room"><div id="movies"><video hidden muted playsinline></video><video muted playsinline preload="none" data-poster="assets/hygiene.jpg" src="assets/hygiene.mp4"></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video hidden muted playsinline></video><video muted playsinline preload="none" loop data-poster="assets/typing.jpg" src="assets/typing.mp4"></video><video muted playsinline preload="none" data-poster="assets/welcome.jpg" src="assets/welcome.mp4"></video></div><div class="shade r"></div><div class="shade l"></div><div id="texts">
@@ -551,4 +552,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=5aa22d336e03"></script></body></html>
+<script src="deck.js?v=8e34b6e8d028"></script></body></html>
