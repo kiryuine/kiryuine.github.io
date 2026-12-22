@@ -82,7 +82,9 @@ h2{position:absolute;top:82px;left:107px;font-size:58px;font-weight:740}
 button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px;cursor:pointer;border-radius:5px}button:hover{background:#fff2}#counter{min-width:60px;text-align:center;letter-spacing:0;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important;transition-delay:0s!important}}
 /* The scene always has its final semantic state underneath a short transition. */
-#show.has-bx-motion #roles :is(.role,h3,.detail) { transition: none; }
+/* Use the original card transitions between details. Only the scripted
+   overview fold and page changes need to suppress them. */
+#show.bx-switch #roles :is(.role,h3,.detail) { transition: none; }
 #show.has-bx-motion #pyramid.active :is(.tier,.meaning) { animation:none; }
 #show.bx-switch :is(#rr,#kr,#pyramid,#board) { transition:none; }
 #show.bx-switch #board :is(.block,h3,p,#why) { transition:none; }
