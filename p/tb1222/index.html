@@ -124,10 +124,11 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 .role h3 { transform: translateY(71px); }
 .role .detail { top: 136px; width: 1320px; line-height: 1.55; }
 .role .detail .aside { color: var(--type-muted); }
-.role:has(.budget-plan) .detail { top: 106px; width: 1360px; }
+.role:has(.budget-plan) .detail { top:106px; width:1378px; }
+.role:has(.budget-plan) .detail p { width:680px; text-wrap:balance; }
 .role:not(.active) .budget-plan { visibility:hidden; }
 .budget-plan {
-  display:block; width:1240px; margin:27px 0 0; padding:0;
+  position:absolute; top:-85px; right:0; width:616px; padding:0;
   border-radius:0; cursor:zoom-in;
 }
 .budget-plan img { display:block; width:100%; height:auto; }
@@ -137,13 +138,10 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   color:#18191b; background:white; cursor:zoom-out;
 }
 #budget-view::backdrop { background:rgba(13,15,17,.74); }
-#budget-view img { display:block; width:min(96vw,166vh); height:auto; }
+#budget-view img { display:block; width:min(96vw,calc(97vh * 1360 / 1260)); height:auto; }
 #budget-view button {
   position:fixed; top:6px; right:6px; padding:0; width:36px; height:36px;
   border-radius:50%; background:#18191bd6; font-size:27px; line-height:1;
-}
-@media(max-height:610px) and (orientation:landscape) {
-  #budget-view img { width:min(calc(100vw - 92px),166vh); }
 }
 .role:nth-child(2).active { padding-top: 25px; }
 .role:nth-child(2) .detail { top: 91px; width: 1376px; line-height: 1.33; }
@@ -662,7 +660,7 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 <section id="cover" class="active"><h1>발표과제 &amp; 직무과제</h1><p>R&amp;R · KRKA · 직무과제 1</p><footer>TB사업운영실 김단</footer></section>
 <section id="rr"><h2>TB 운영지원 매니저 R&amp;R</h2><div id="roles"></div>
  <button type="button" class="budget-plan" aria-haspopup="dialog" aria-controls="budget-view" aria-label="2027년 배지·유니폼 예산편성안 확대">
-  <img data-budget="assets/budget-plan.png" width="2268" height="705" alt="기존 11개점과 신규 5개점을 가정한 2027년 배지와 코치 유니폼 구매비 및 연간 편성 제안액">
+  <img data-budget="assets/budget-capture.png" width="1360" height="1260" alt="2027년 배지·유니폼 예산편성안. 2026년 집행내역, 2027년 구매비 예상 및 연간 편성안, 출점 수에 따른 구매비 비교">
  </button>
 </section>
 <section id="kr"><h2>KRKA</h2><div class="goals"></div>
@@ -751,8 +749,8 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <dialog id="budget-view" aria-label="2027년 배지·유니폼 예산편성안">
  <button type="button" aria-label="예산 비교표 닫기" autofocus>×</button>
- <img data-budget="assets/budget-comparison.png" width="2268" height="1260" alt="2027년 배지·유니폼 예산편성안과 추가 출점 수에 따른 연간 구매비 비교">
+ <img data-budget="assets/budget-capture.png" width="1360" height="1260" alt="2027년 배지·유니폼 예산편성안. 2026년 집행내역, 2027년 구매비 예상 및 연간 편성안, 출점 수에 따른 구매비 비교">
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=020ee373dafe"></script></body></html>
+<script src="deck.js?v=1f6c2b23151b"></script></body></html>
