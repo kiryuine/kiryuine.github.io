@@ -124,6 +124,27 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 .role h3 { transform: translateY(71px); }
 .role .detail { top: 136px; width: 1320px; line-height: 1.55; }
 .role .detail .aside { color: var(--type-muted); }
+.role:has(.budget-plan) .detail { top: 106px; width: 1360px; }
+.role:not(.active) .budget-plan { visibility:hidden; }
+.budget-plan {
+  display:block; width:1240px; margin:27px 0 0; padding:0;
+  border-radius:0; cursor:zoom-in;
+}
+.budget-plan img { display:block; width:100%; height:auto; }
+.budget-plan:focus-visible { outline:2px solid var(--accent); outline-offset:6px; }
+#budget-view {
+  padding:0; border:0; max-width:none; max-height:none;
+  color:#18191b; background:white; cursor:zoom-out;
+}
+#budget-view::backdrop { background:rgba(13,15,17,.74); }
+#budget-view img { display:block; width:min(96vw,166vh); height:auto; }
+#budget-view button {
+  position:fixed; top:6px; right:6px; padding:0; width:36px; height:36px;
+  border-radius:50%; background:#18191bd6; font-size:27px; line-height:1;
+}
+@media(max-height:610px) and (orientation:landscape) {
+  #budget-view img { width:min(calc(100vw - 92px),166vh); }
+}
 .role:nth-child(2).active { padding-top: 25px; }
 .role:nth-child(2) .detail { top: 91px; width: 1376px; line-height: 1.33; }
 .role:nth-child(2) .detail p { margin: 3px 0; }
@@ -639,7 +660,11 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 <body>
 <main id="show">
 <section id="cover" class="active"><h1>발표과제 &amp; 직무과제</h1><p>R&amp;R · KRKA · 직무과제 1</p><footer>TB사업운영실 김단</footer></section>
-<section id="rr"><h2>TB 운영지원 매니저 R&amp;R</h2><div id="roles"></div></section>
+<section id="rr"><h2>TB 운영지원 매니저 R&amp;R</h2><div id="roles"></div>
+ <button type="button" class="budget-plan" aria-haspopup="dialog" aria-controls="budget-view" aria-label="2027년 배지·유니폼 예산편성안 확대">
+  <img data-budget="assets/budget-plan.png" width="2268" height="705" alt="기존 11개점과 신규 5개점을 가정한 2027년 배지와 코치 유니폼 구매비 및 연간 편성 제안액">
+ </button>
+</section>
 <section id="kr"><h2>KRKA</h2><div class="goals"></div>
  <div id="kr-preview" hidden>
   <img data-photo="assets/bx-priorities.png" alt="팀버핏 BX 우선순위 선정. 위생, CS, 기구·소도구, 비품·소모품, VM의 다섯 가지 검토 항목">
@@ -724,6 +749,10 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 <div id="progress-route" role="progressbar" aria-label="발표 진행 순서" aria-valuemin="1"></div>
 <nav id="edge-refs" aria-label="발표 자료 바로가기"></nav>
 </main>
+<dialog id="budget-view" aria-label="2027년 배지·유니폼 예산편성안">
+ <button type="button" aria-label="예산 비교표 닫기" autofocus>×</button>
+ <img data-budget="assets/budget-comparison.png" width="2268" height="1260" alt="2027년 배지·유니폼 예산편성안과 추가 출점 수에 따른 연간 구매비 비교">
+</dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=18e7ed730bb2"></script></body></html>
+<script src="deck.js?v=28d6e43cdc9a"></script></body></html>
