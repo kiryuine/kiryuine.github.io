@@ -196,8 +196,10 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   --rail: #c6cbd0;
   position: absolute;
   z-index: 6;
-  top: 34px;
-  left: 110px;
+  bottom: 10px;
+  left: 24px;
+  transform: scale(.58);
+  transform-origin: bottom left;
   display: flex;
   align-items: center;
   gap: 68px;
@@ -331,6 +333,17 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 }
 #recap[data-panel=cs] #standard-hugo{display:block;width:490px;height:490px;bottom:0;filter:brightness(1.01)}
 #recap.active[data-panel=cs] ~ #edge-refs{right:300px}
+#staffing .staffing-columns{
+ position:absolute;inset:248px 108px auto;display:grid;
+ grid-template-columns:1fr 1fr;gap:90px
+}
+#staffing article{border-top:2px solid #dde0e1;padding-top:35px}
+#staffing h3{font-size:var(--type-subhead);color:var(--accent);font-weight:700}
+#staffing p{font-size:var(--type-body);line-height:1.5;color:#353739}
+#staffing p:first-of-type{margin:46px 0 28px;color:#18191b;font-size:46px;line-height:1.34;font-weight:720}
+@media(prefers-reduced-motion:no-preference){
+ #staffing.active .staffing-columns{animation:show-example .46s .08s var(--curve) backwards}
+}
 #recap [data-hygiene],#kr [data-kr-preview]{
  display:inline;border:0;margin:0;padding:0;background:none;color:inherit;
  font:inherit;letter-spacing:inherit;vertical-align:baseline;white-space:nowrap;
@@ -673,6 +686,21 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
   </div>
  </div>
 </section>
+<section id="staffing">
+ <h2>근무 인원별 회원 응대</h2>
+ <div class="staffing-columns">
+  <article>
+   <h3>2인 이하 근무 시</h3>
+   <p>수업 종료 후에는<br>회원 응대를 우선합니다.</p>
+   <p>응대를 마친 뒤 기구와 매트를 닦고<br>바닥에 남은 오염과 끈적임을 제거합니다.</p>
+  </article>
+  <article>
+   <h3>3인 이상 근무 시</h3>
+   <p>수업 시작 10분 전부터<br>헬퍼 코치가 회원을 맞이합니다.</p>
+   <p>먼저 다가가 인사하고<br>어떤 도움이 필요한지 묻습니다.</p>
+  </article>
+ </div>
+</section>
 <section id="open">
 <h2>오픈바이징</h2>
 <h3>키워드</h3>
@@ -698,4 +726,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </main>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=449cff2b8a64"></script></body></html>
+<script src="deck.js?v=18e7ed730bb2"></script></body></html>

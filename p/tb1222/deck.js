@@ -844,7 +844,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()})
 addEventListener('blur',closePreview)
 // Empty board, one reveal per row, the review question, then the two priorities.
 const boardSteps=Array.from({length:rowCount+3},(_,i)=>['board',4,i])
-const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['room',6,9],['open',7,0],['open',7,1],['end',8]]
+const steps=[['cover',1],['rr',2,0],['rr',2,1],['rr',2,2],['rr',2,3],['rr',2,4],['kr',3],['pyramid',3,0],['pyramid',3,1],...boardSteps,['room',5,1],['recap',5,'hygiene'],['room',6,4],['recap',6,'cs'],['recap',6,0],['staffing',6],['room',6,9],['open',7,0],['open',7,1],['end',8]]
 const films=$$('#movies video'), ease='cubic-bezier(.22,.8,.15,1)'
 let idx=-1,now=-1,trans=[]
 // The numbered shortcuts, counter and line share one stop per chapter.
@@ -878,7 +878,7 @@ const benchmarkUrl=window.brandPage
 const related={
  rr:[[12],[7,8],[6,12],[0,1],[2,3]],
  kr:[7,8],pyramid:[12],
- board:[12],recap:[5,6],open:[0,1],
+ board:[12],recap:[5,6],staffing:[5,6],open:[0,1],
  room:{1:[4,5],4:[6],9:[9,10,11]}
 }
 function showRefs(name,n){
