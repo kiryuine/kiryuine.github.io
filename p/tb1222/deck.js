@@ -903,10 +903,38 @@ function showRefs(name,n){
  if(edgeRefs.innerHTML!==html)edgeRefs.innerHTML=html
 }
 films.forEach(v=>{v.muted=true})
+films[1].classList.add('mat-base')
 films[2].id='mat-but'
 for(const k of [1,2]){
  const el=$$('.film')[k]
  films[k].setAttribute('aria-label',el.innerHTML.replace(/<br>/g,' ').replace(/<[^>]+>/g,''))
+}
+// A seek can leave the previous take's fully revealed sentence on the video
+// surface. Keep the paused mop frame visible until the new take is presented.
+let cancelMatStart
+function startMatTransition(room,video){
+ room.classList.add('mat-wait')
+ let frame
+ function clear(){
+  if(frame!=null)video.cancelVideoFrameCallback(frame)
+  video.removeEventListener('timeupdate',progress)
+  video.removeEventListener('error',clear)
+  room.classList.remove('mat-wait')
+  cancelMatStart=null
+ }
+ function presented(_,info){
+  frame=null
+  if(!video.seeking&&video.readyState>=2&&info.mediaTime<=video.currentTime+.05)clear()
+  else frame=video.requestVideoFrameCallback(presented)
+ }
+ function progress(){
+  // Fallback for engines that suspend frame callbacks for transparent video.
+  if(!video.seeking&&video.readyState>=2&&video.currentTime>0)clear()
+ }
+ cancelMatStart=clear
+ if(video.requestVideoFrameCallback)frame=video.requestVideoFrameCallback(presented)
+ video.addEventListener('timeupdate',progress)
+ video.addEventListener('error',clear,{once:true})
 }
 // Backtracking between the two mat quotes holds the last frame without playing audio.
 let heldMat=null
@@ -1011,6 +1039,7 @@ function movie(n,backwards=false){
  const j=n===4?views[take-1]:n
  const room=$('#room')
  if(j===now)return
+ cancelMatStart?.()
  const hold=backwards&&(j===2||j===1&&now===2)
  heldMat=null
  cancelAnimationFrame(cineTick)
@@ -1029,7 +1058,8 @@ function movie(n,backwards=false){
   if(!on){if(!m.paused)m.pause();continue}
   if(hold){holdMatFrame(m);continue}
   m.currentTime=0
-  foley.play(m).catch(err=>{if(err.name==='AbortError'||now!==k)return;if(k===1||k===2)room.classList.add('matError');})
+  if(k===2)startMatTransition(room,m)
+  foley.play(m).catch(err=>{if(err.name==='AbortError'||now!==k)return;if(k===1||k===2){cancelMatStart?.();room.classList.add('matError')}})
  }
 
  if(n===4&&take<4){

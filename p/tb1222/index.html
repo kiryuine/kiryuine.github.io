@@ -60,6 +60,8 @@ h2{position:absolute;top:82px;left:107px;font-size:58px;font-weight:740}
 #room video.on{opacity:1}
 /* Both shots have the same camera. Cut on the clean hold without a dip to black. */
 #room[data-scene="1"] #movies video.on,#room #mat-but{transition:none}
+#room.mat-wait #movies .mat-base{opacity:1;transition:none}
+#room.mat-wait #mat-but{opacity:0}
 #mat-but:not(.on){visibility:hidden}
 #room .film.mat-reply{display:none}
 #room.matError .film.mat-reply.on{display:block;left:200px;top:65%;width:1200px;text-align:center}
@@ -767,4 +769,4 @@ button{background:none;border:none;color:white;font:500 16px TB;padding:7px 14px
 </dialog>
 <nav id="controls"><button title="이전" onclick="move(-1)">←</button><span id="counter"></span><button title="다음" onclick="move(1)">→</button><button title="전체 화면" onclick="full()">⛶</button><button id="audio-toggle" aria-keyshortcuts="M">소리 켜짐 · M</button></nav>
 
-<script src="deck.js?v=fac9e41a16cd"></script></body></html>
+<script src="deck.js?v=f65eb0a4dbec"></script></body></html>
