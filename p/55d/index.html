@@ -51,7 +51,7 @@ async function read(f,progress){
     const c=new AbortController()
     const arm=()=>{
       clearTimeout(timer)
-      timer=setTimeout(()=>c.abort(),32000)
+      timer=setTimeout(()=>c.abort(),55000)
     }
     arm()
     try{
@@ -60,7 +60,7 @@ async function read(f,progress){
        if(res.status===404)throw Error('refresh')
        if(!res.ok)throw Error('unavailable')
        let bytes
-       if(!progress||!res.body?.getReader){
+       if(!res.body?.getReader){
            bytes=new Uint8Array(await res.arrayBuffer())
        }else{
            const reader=res.body.getReader()
@@ -71,7 +71,7 @@ async function read(f,progress){
               if(done)break
               bytes.set(value,offset)
               offset+=value.length
-              progress(offset)
+              if(progress)progress(offset)
               arm()
            }
            if(offset!==f.n)throw Error('retry')
