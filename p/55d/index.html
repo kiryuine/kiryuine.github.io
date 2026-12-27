@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://kiryuine.github.io/p/55d/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
 *{box-sizing:border-box}html{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#283b32;background:#f6f5f1;letter-spacing:-.035em}
 body{margin:0}main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px}article{width:min(354px,100%);text-align:center;margin-top:-6vh}svg{width:68px;color:#5d705b}
@@ -147,7 +147,7 @@ async function enter(){
   }
   label.textContent='공간을 준비하고 있어요'
   self.__atelier={publicMode:true,slot:'visitor',community:'https://geumto-design.kiryuine.workers.dev/shared',id:m.id,revision:m.revision,fullTexture,makeOffline}
-  document.open();document.write(html);document.close()
+  document.open();document.write(html.replace('</head>','<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>'));document.close()
 }
 try{await enter()}catch(error){
  if(error.message==='version')locked('브라우저를 업데이트해 주세요','최신 Safari 또는 Chrome에서 열어 주세요.')
