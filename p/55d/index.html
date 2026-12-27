@@ -80,10 +80,10 @@ async function read(f,progress){
        if(progress)progress(f.n)
        return bytes
     }catch(e){
-       if(['locked','refresh'].includes(e.message))throw e
+       if(e.message==='locked')throw e
        problem=e
     }finally{clearTimeout(timer)}
-    if(attempt<2)await delay(260*(attempt+1))
+    if(attempt<2)await delay((problem?.message==='refresh'?1450:450)*(attempt+1))
   }
   throw problem||Error('unavailable')
 }
