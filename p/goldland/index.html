@@ -1,0 +1,162 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>Goldland · kiryuine</title>
+<meta name="description" content="성남금토 A-4의 집 안을 걸어 보며 주방 동선과 가구 배치, 사계절의 빛을 비교하고 직접 설계한 안을 공유하세요.">
+<meta property="og:title" content="Goldland">
+<meta property="og:description" content="집 안을 걷고 가구를 옮겨 보세요. 한 공간의 다른 배치를 공유할 수 있습니다.">
+<meta property="og:image" content="https://kiryuine.github.io/p/goldland/cover.jpg">
+<meta property="og:url" content="https://kiryuine.github.io/p/goldland/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kiryuine.github.io/p/goldland/">
+<meta name="viewport" content="width=1280">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}html{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#283b32;background:#f6f5f1;letter-spacing:-.035em}
+body{margin:0}main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px}article{width:min(354px,100%);text-align:center;margin-top:-6vh}svg{width:68px;color:#5d705b}
+h1{font:normal 46px/1.1 'Baskerville',Georgia,serif;letter-spacing:-.05em;margin:16px 0 29px}strong{font-weight:590;font-size:16px}
+p{font-size:13.5px;color:#68736c;line-height:1.74;word-break:keep-all;min-height:28px;margin:9px 0}
+section{height:2px;background:#dcded6;margin:24px auto 11px;width:87%;text-align:left}i{height:100%;width:3%;display:block;background:#456851;transition:width .23s}
+small{font-size:12px;font-variant-numeric:tabular-nums;color:#647165}
+button{padding:12px 21px;border:none;border-radius:6px;background:#30483a;color:#fff;font-size:14px;font-weight:500;margin-top:18px;cursor:pointer}
+[hidden]{display:none!important}
+
+html{background:#151d25;color:#e9edef}
+h1{font:620 42px/1.12 system-ui,sans-serif;letter-spacing:-.04em;margin:14px 0 26px}
+svg.logo{width:51px;height:51px;color:#a6edce}
+p,small{color:#acbbc9}section{background:#31414c}i,button{background:#a6edce;color:#152128}
+</style></head><body>
+<main><article>
+<svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg>
+<h1>Goldland</h1><div role="status" aria-live="polite"><strong id="status">성남금토 A-4 · 투어와 건축</strong><p id="detail"></p></div>
+<section id="track"><i></i></section><small id="size"></small>
+<button hidden type="button">다시 시도</button>
+</article></main>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s)
+const label=$('#status'),sub=$('#detail'),bar=$('i'),size=$('#size')
+function locked(title,detail,retry=false){
+ label.textContent=title;sub.textContent=detail
+ $('#track').hidden=size.hidden=true
+ if(retry){$('button').hidden=false;$('button').onclick=()=>location.reload()}
+}
+async function get(path){
+ const response=await fetch(path,{cache:'no-store'})
+ if(response.status===401||response.status===403)throw Error('locked')
+ if(!response.ok)throw Error('unavailable')
+ return response
+}
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const url=f=>'./parts/'+f.id+'.'+(f.ext||'bin')
+const bytesOf=s=>new TextEncoder().encode(s)
+const digest=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,16).map(i=>i.toString(16).padStart(2,'0')).join('')
+async function read(f,progress){
+  let problem
+  for(let attempt=0;attempt<3;attempt++){
+    let timer
+    const c=new AbortController()
+    const arm=()=>{
+      clearTimeout(timer)
+      timer=setTimeout(()=>c.abort(),55000)
+    }
+    arm()
+    try{
+       const res=await fetch(url(f),{signal:c.signal,cache:attempt?'reload':'force-cache'})
+       if(res.status===401||res.status===403)throw Error('locked')
+       if(res.status===404)throw Error('refresh')
+       if(!res.ok)throw Error('unavailable')
+       let bytes
+       if(!res.body?.getReader){
+           bytes=new Uint8Array(await res.arrayBuffer())
+       }else{
+           const reader=res.body.getReader()
+           bytes=new Uint8Array(f.n)
+           let offset=0
+           while(true){
+              const {done,value}=await reader.read()
+              if(done)break
+              bytes.set(value,offset)
+              offset+=value.length
+              if(progress)progress(offset)
+              arm()
+           }
+           if(offset!==f.n)throw Error('retry')
+       }
+       if(bytes.length!==f.n||await digest(bytes)!==f.id)throw Error('retry')
+       if(progress)progress(f.n)
+       return bytes
+    }catch(e){
+       if(e.message==='locked')throw e
+       problem=e
+    }finally{clearTimeout(timer)}
+    if(attempt<2)await delay((problem?.message==='refresh'?1450:450)*(attempt+1))
+  }
+  throw problem||Error('unavailable')
+}
+function asString(bytes,ext){
+ const mime=({png:'image/png',webp:'image/webp',jpg:'image/jpeg'})[ext]||'application/octet-stream'
+ return new Promise((resolve,reject)=>{
+   const reader=new FileReader()
+   reader.onload=()=>resolve(ext==='dat'?reader.result.split(',')[1]:reader.result)
+   reader.onerror=()=>reject(Error('unavailable'))
+   reader.readAsDataURL(new Blob([bytes],{type:mime}))
+ })
+}
+async function enter(){
+  const m=await (await get('./bundle.json')).json()
+  if(m.format!==3)throw Error('refresh')
+  if(!self.DecompressionStream)throw Error('version')
+  label.textContent='최근 버전을 불러오고 있어요'
+  sub.textContent='먼저 공간이 열리고 원본 질감과 채광이 차례로 적용됩니다.'
+  const total=m.files.reduce((v,f)=>v+f.n,0)
+  const disp=new Array(m.files.length).fill(0)
+  function update(i,n){
+    disp[i]=Math.max(disp[i],n)
+    const at=disp.reduce((a,b)=>a+b,0)
+    bar.style.width=(100*at/total)+'%'
+    size.textContent=(at/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB'
+  }
+  const [core,mats,lights]=await Promise.all(m.files.map(async(f,i)=>{
+     const bytes=await read(f,n=>update(i,n))
+     const pipe=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+     return new Response(pipe).text()
+  }))
+  const mip={...JSON.parse(mats),...JSON.parse(lights)}
+  const merge=parts=>core.replace(/@@ATELIER(\d+)@@/g,(_,id)=>parts[Number(id)])
+  const html=merge(m.media.map(f=>f.name?mip[f.name]:url(f)))
+  if(!html.startsWith('<!doctype html>')||html.includes('@@ATELIER'))throw Error('refresh')
+  const active=new Map()
+  const getMedia=f=>{
+     if(!active.has(f.id)){
+       const p=read(f).then(bytes=>asString(bytes,f.ext)).finally(()=>active.delete(f.id))
+       active.set(f.id,p)
+     }
+     return active.get(f.id)
+  }
+  const fullTexture=name=>getMedia(m.media.find(f=>f.name===name))
+  async function makeOffline(update){
+     const all=m.media.reduce((a,f)=>a+f.n,0)
+     const data=new Array(m.media.length)
+     let pos=0,done=0
+     async function job(){
+        while(pos<m.media.length){
+          const i=pos++,f=m.media[i]
+          data[i]=await getMedia(f)
+          update(done+=f.n,all)
+        }
+     }
+     await Promise.all(Array.from({length:5},job))
+     const source=merge(data)
+     data.length=0
+     if(source.length!==m.len||await digest(bytesOf(source))!==m.id)throw Error('refresh')
+     return source
+  }
+  label.textContent='공간을 준비하고 있어요'
+  self.__atelier={publicMode:true,slot:'visitor',community:'https://geumto-design.kiryuine.workers.dev/shared',id:m.id,revision:m.revision,fullTexture,makeOffline}
+  document.open();document.write(html);document.close()
+}
+try{await enter()}catch(error){
+ if(error.message==='version')locked('브라우저를 업데이트해 주세요','최신 Safari 또는 Chrome에서 열어 주세요.')
+ else locked('불러오기를 마치지 못했어요','네트워크를 확인하고 다시 열어 주세요.',true)
+}
+})()
+</script></body></html>
