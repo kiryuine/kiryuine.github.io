@@ -2,7 +2,7 @@ import { groupTree } from './groups.js';
 
 // Only these complete, dedicated directories can be managed. Never take a
 // filesystem path from a form, route or the editable project titles.
-const roots = new Map([['yougo', ['runport-simulator/', 'yougo/', 'butfit/']], ['sop', ['p/sop/']], ['tb1222', ['p/tb1222/']], ['55d', ['p/goldland/', 'p/55d/']]]);
+const roots = new Map([['yougo', ['runport-simulator/', 'yougo/', 'butfit/']]]);
 const catalog = 'projects.json', config = '_config.yml';
 const origin = 'https://kiryuine.github.io/';
 const url = id => roots.get(id)[0];
@@ -273,7 +273,8 @@ export function projectManager({ el, main, state, postOptions, button, page, mes
           pages.firstElementChild.textContent = paths.length === 1 ? '1 page' : paths.length + ' pages';
           for (const path of paths) {
             const link = path.replace(/index\.html$/, '');
-            const name = link.slice(url(id).length).replace(/(\.html|\/)$/, '');
+            const relative = link.slice(url(id).length);
+            const name = relative === 'mapo/' ? 'TEAMBUTFIT' : relative.replace(/(\.html|\/)$/, '');
             const b = button('Copy link', () => copy(link), 'mini');
             b.setAttribute('aria-label', 'Copy link · ' + name);
             pages.append(el('div', { class: 'project-row' }, el('a', { href: link }, name), b));
