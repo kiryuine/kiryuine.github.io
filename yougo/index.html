@@ -1,126 +1,17 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <title>런포트 시뮬레이터</title>
-  <link rel="canonical" href="https://kiryuine.github.io/yougo/">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <meta name="description" content="팀버핏 마포점 2층 스튜디오에서 휴고와 함께 운동해 보세요.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="런포트 시뮬레이터">
-  <meta property="og:url" content="https://kiryuine.github.io/yougo/">
-  <meta property="og:description" content="팀버핏 마포점 2층 스튜디오에서 휴고와 함께 운동해 보세요.">
-  <meta property="og:image" content="https://kiryuine.github.io/yougo/mapo/hello.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="마포점에서 배틀로프를 하는 휴고">
-  <meta name="twitter:card" content="summary_large_image">
-  <style>
-    * { box-sizing: border-box }
-    body {
-      margin: 0; background: #000; color: white;
-      font: 500 16px/1.3 system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    main {
-      min-height: 100vh; min-height: 100dvh;
-      display: grid; place-items: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-    }
-    form { width: min(100%, 296px) }
-    .graphics, label { display: flex; align-items: center }
-    .graphics { justify-content: space-between; font-size: clamp(14px, 4.1vw, 16px) }
-    #graphics { letter-spacing: -.02em }
-    .separator { height: 1.05em; width: 1px; background: #626262 }
-    label { gap: .5em; min-height: 44px; font-size: .94em; letter-spacing: .03em; color: #adadad }
-    input, button, label { cursor: pointer; touch-action: manipulation }
-    label:has(:checked), label:hover { color: #fff }
-    input {
-      appearance: none; margin: 0; width: 18px; height: 18px; border-radius: 50%;
-      border: 1.5px solid currentColor; color: inherit; display: grid; place-items: center;
-    }
-    input:checked::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor }
-    button {
-      width: 100%; margin-top: 22px; height: 52px; border: 0; border-radius: 8px;
-      background: #fff; color: #000; font: 700 16px system-ui, sans-serif; letter-spacing: .09em;
-    }
-    button:hover { background: #e6e6e6 }
-    button:active { background: #ccc }
-    :focus-visible { outline: 2px solid #fff; outline-offset: 5px }
-    @media (forced-colors: active) { input { appearance: auto } }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: black }
-    iframe:not([data-launched]) { opacity: 0; pointer-events: none; z-index: -1 }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>런포트 시뮬레이터</title>
+<link rel="canonical" href="https://kiryuine.github.io/runport-simulator/">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="런포트 시뮬레이터">
+<meta property="og:url" content="https://kiryuine.github.io/runport-simulator/">
+<meta property="og:image" content="https://kiryuine.github.io/runport-simulator/mapo/hello.jpg">
+<style>body{background:#000;color:white}a{color:inherit}</style>
+<script>location.replace("https://kiryuine.github.io/runport-simulator/" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://kiryuine.github.io/runport-simulator/"></noscript>
 </head>
-<body>
-<main>
-  <form id="qualityPicker" action="mapo/index.html" aria-label="팀버핏 마포 2층 시작 설정">
-    <div class="graphics" role="radiogroup" aria-labelledby="graphics" lang="en">
-      <span id="graphics">Graphics</span>
-      <span class="separator" aria-hidden="true"></span>
-      <label><input type="radio" name="quality" value="low">LOW</label>
-      <label><input type="radio" name="quality" value="high" checked>HIGH</label>
-    </div>
-    <button id="startGame" type="submit" lang="en">START</button>
-  </form>
-</main>
-<script>
-  const form = document.getElementById('qualityPicker')
-  const web = location.protocol !== 'file:'
-  const mapo = new URL(web ? 'mapo/' : 'mapo/index.html', location.href)
-  const quality = () => form.elements.quality.value
-  let frame, timer, playing = false
-
-  // Warm only the selected scene on desktops. START also works before preloading.
-  function prepare() {
-    if (playing) return
-    clearTimeout(timer)
-    frame?.remove()
-    frame = null
-    const network = navigator.connection
-    if (!web || document.hidden || !matchMedia('(pointer:fine)').matches ||
-        network?.saveData || /2g|3g/.test(network?.effectiveType)) return
-    timer = setTimeout(() => {
-      frame = document.createElement('iframe')
-      frame.title = '팀버핏 마포 2층 스튜디오'
-      frame.inert = true
-      frame.allow = 'fullscreen; autoplay'
-      frame.dataset.preparing = quality()
-      frame.src = mapo.href + '#' + quality() + '-play'
-      document.body.append(frame)
-    }, 650)
-  }
-  form.addEventListener('change', prepare)
-  form.addEventListener('submit', event => {
-    event.preventDefault()
-    if (playing) return
-    clearTimeout(timer)
-    if (!frame || frame.dataset.preparing !== quality() || frame.dataset.failed) {
-      location.assign(mapo.href + '#' + quality() + '-play')
-      return
-    }
-    playing = true
-    history.pushState({butfit: {quality: quality(), mode: 'play'}}, '', mapo)
-    form.hidden = true
-    document.title = '런포트 시뮬레이터 · MAPO 2F · STUDIO'
-    frame.inert = false
-    frame.dataset.launched = 'true'
-    frame.contentWindow.dispatchEvent(new Event('enterMapo'))
-    frame.contentWindow.focus()
-  })
-  document.addEventListener('keydown', event => {
-    if (!playing && event.key === 'Enter' && event.target === document.body &&
-        !event.isComposing && !event.repeat && !event.metaKey && !event.altKey && !event.ctrlKey) form.requestSubmit()
-  })
-  window.addEventListener('popstate', () => { if (playing) location.reload() })
-  window.addEventListener('pageshow', event => {
-    if (playing && event.persisted) location.reload()
-    else if (!playing && !frame) prepare()
-  })
-  document.addEventListener('visibilitychange', () => { if (!frame) prepare() })
-</script>
-</body>
+<body><a href="https://kiryuine.github.io/runport-simulator/">런포트 시뮬레이터</a></body>
 </html>

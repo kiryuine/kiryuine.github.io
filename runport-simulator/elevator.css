@@ -1,0 +1,44 @@
+#callLift, #liftDialog {
+  --mint: #9dffd0; color: #fff; background: rgb(12 19 19 / 94%);
+  border: 1px solid #ffffff36; box-shadow: 0 10px 36px #0005;
+  font: 500 15px/1.35 system-ui, sans-serif; letter-spacing: -.02em;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+#callLift {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+  bottom: max(18vh, 118px); padding: 11px 17px; border-radius: 30px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 14px; font-weight: 600; text-shadow: none; white-space: nowrap;
+  user-select: none; touch-action: manipulation;
+}
+#callLift[hidden], body.clean #callLift, body.quiet #callLift,
+body:has(dialog[open]) #callLift { display: none }
+#callLift svg { color: var(--mint); width: 17px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+#callLift kbd { padding: 2px 5px; font: 600 11px system-ui; border: 1px solid #ffffff70; border-radius: 4px; color: #e4ebe9 }
+#callLift:hover { border-color: var(--mint) }
+#liftDialog { width: min(340px, 92vw); max-height: 90dvh; border-radius: 20px; padding: 20px; overflow: auto; overscroll-behavior: contain }
+#liftDialog::backdrop { background: rgb(0 0 0 / 53%) }
+#liftDialog .liftHeading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 16px 4px }
+#liftDialog h2 { margin: 0; color: white; font: 650 19px/1.3 system-ui; letter-spacing: -.035em }
+#liftDialog button { display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; color: white; font: inherit; text-shadow: none; cursor: pointer; appearance: none; touch-action: manipulation }
+#liftDialog .liftClose { border: 0; background: transparent; width: 36px; height: 36px; border-radius: 50%; font: 300 26px/1 system-ui }
+#liftDialog .liftClose:hover { background: #ffffff14 }
+#liftDialog .liftList { display: grid; grid-template-columns: 1fr 1fr; gap: 9px }
+#liftDialog .liftList button {
+  gap: 3px; flex-direction: column; min-height: clamp(62px, 12vh, 86px);
+  border: 1px solid #ffffff21; background: #ffffff0c; border-radius: 12px;
+  font-size: 13px; color: #ccd3d0;
+}
+#liftDialog .liftList b { font: 650 21px/1.25 system-ui; margin: 0; opacity: 1; display: block; color: white }
+#liftDialog .liftList button:enabled:hover { background: #ffffff1d; border-color: #ffffff70 }
+#liftDialog .liftList button:disabled { border-color: #79f2bc99; background: #10372c; color: var(--mint); cursor: default; opacity: 1 }
+#liftDialog .liftList button:disabled b { color: inherit }
+#liftDialog button:focus-visible, #callLift:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px }
+@media (pointer: coarse) { #callLift kbd { display: none } }
+@media (max-width: 680px) { #callLift { bottom: max(23vh, 162px) } }
+@media (max-height: 510px) {
+  #callLift { bottom: 25vh; font-size: 13px; padding: 9px 13px }
+  #liftDialog { padding: 12px; width: min(400px, 92vw) }
+  #liftDialog .liftHeading { margin-bottom: 8px }
+  #liftDialog .liftList { grid-template-columns: repeat(3, 1fr) }
+}
