@@ -1,0 +1,77 @@
+.load-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 44px);
+  background: #000;
+  color: #f5f8f7;
+  font: 500 14px/1.5 system-ui, sans-serif;
+  letter-spacing: -.015em;
+  word-break: keep-all;
+}
+
+/* Original 10 × 10 sheet of 400 × 238 frames, one revolution every 3.6 s. */
+.load-badge {
+  position: relative;
+  overflow: hidden;
+  width: min(clamp(190px, 26vw, 292px), 65vw, 42vh);
+  aspect-ratio: 400 / 238;
+}
+.load-badge > div {
+  position: absolute;
+  inset: 0;
+  animation: badge-rows 3.6s steps(10, end) infinite;
+}
+.load-badge img {
+  display: block;
+  width: 1000%;
+  height: 1000%;
+  max-width: none;
+  animation: badge-columns .36s steps(10, end) infinite;
+}
+@keyframes badge-rows { to { transform: translateY(-1000%) } }
+@keyframes badge-columns { to { transform: translateX(-100%) } }
+
+.load-info { width: min(314px, 86vw) }
+.load-track {
+  margin-top: 12px;
+  height: 3px;
+  background: #ffffff36;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.load-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6ef8ad, #c2ffdd);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .15s ease-out;
+}
+/* The other floors report readiness without a numerical progress value. */
+.load-track:not([aria-valuenow]) > div {
+  width: 40%;
+  transform: translateX(75%);
+  animation: load-sweep 1.5s ease-in-out infinite alternate;
+}
+@keyframes load-sweep {
+  from { transform: translateX(0) }
+  to { transform: translateX(150%) }
+}
+#loadHint {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 400;
+  color: #adb4b1;
+  text-wrap: balance;
+}
+/* A fully preloaded studio can wait offscreen for START. */
+.load-screen:has([aria-valuenow="100"]) .load-badge * { animation-play-state: paused }
+@media (prefers-reduced-motion: reduce) {
+  .load-badge > div, .load-badge img, .load-track:not([aria-valuenow]) > div { animation: none }
+  .load-track > div { transition: none }
+}

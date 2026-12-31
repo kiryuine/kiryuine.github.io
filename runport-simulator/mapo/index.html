@@ -15,13 +15,20 @@
  <meta property="og:image:alt" content="마포점에서 배틀로프를 하는 휴고">
  <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../elevator.css">
+<link rel="stylesheet" href="../loading.css">
 <style>html,body{background:#000;color:#fff;margin:0}body{visibility:hidden}</style>
 </head>
 <body data-mode="coach">
-<div id="boot">
+<div id="boot" class="load-screen">
   <a id="cancelLoad" class="hubBack" hidden>‹ 시작 화면으로</a>
-  <div id="meter" role="progressbar" aria-label="마포점 공간 준비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
-  <div id="bootLine"><span id="bootStep">공간 준비 중</span><span id="percent">0%</span></div>
+  <div class="load-badge" aria-hidden="true">
+    <div><img src="wing-15c6e5ec0a.webp" alt="" fetchpriority="high" draggable="false"></div>
+  </div>
+  <div class="load-info">
+    <div id="bootLine"><span id="bootStep">공간 준비 중</span><span id="percent">0%</span></div>
+    <div id="meter" class="load-track" role="progressbar" aria-label="마포점 공간 준비" aria-describedby="loadHint" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+    <p id="loadHint">처음 실행할 때는 로딩이 오래 걸릴 수 있어요.</p>
+  </div>
 </div>
 <div id="game" inert>
 <main id="stage">
@@ -79,12 +86,13 @@
 <div class="quality">그래픽<select id="quality" aria-label="그래픽 품질"><option value="2">화질 우선 · 최대 4K</option><option value="native">네이티브 · 최대 4K</option><option value="1620">1620p · 최대 4K</option><option value="1">균형</option><option value="0">성능 우선</option></select><button id="togglefps">FPS 표시</button></div>
 <p class="resolutionNote" id="resolutionNote"></p>
 <dl>
-<dt>걷기</dt><dd>W A S D 또는 방향키 · Shift 달리기 · Ctrl 앉기<br>Space 점프 · 장애물 넘기<br>하이록스의 낮은 구획은 걸어서 통과</dd>
+<dt class="tourOnly">자유 비행</dt><dd>W A S D 또는 방향키로 이동 · Space 상승 · Ctrl 하강<br>Shift를 누르면 빠르게 이동합니다. 기구는 작동하지 않습니다.</dd>
+<dt class="playOnly">걷기</dt><dd>W A S D 또는 방향키 · Shift 달리기 · Ctrl 앉기<br>Space 점프 · 장애물 넘기<br>하이록스의 낮은 구획은 걸어서 통과</dd>
 <dt>소리</dt><dd>처음 클릭하거나 키를 누르면 공간 음향이 시작됩니다.<br>오른쪽 위 스피커로 소리를 켜고 끕니다.</dd>
 <dt>화면</dt><dd>F 손전등 · Shift + F 전체 화면 전환<br>P 프레임 수와 해상도 확인 · 내부 → 출력</dd>
 <dt>시점</dt><dd>화면 클릭 또는 L로 시점 회전 시작<br>마우스로 둘러보기 · 스크롤로 확대·축소<br>Esc 또는 L로 해제 · 해제 후 Esc로 메뉴 열기</dd>
-<dt>운동 로봇</dt><dd>로봇 한 대가 운동과 휴식을 번갈아 하며 구역 사이를 걸어서 이동해요.<br>가까이서 로봇을 바라보고 왼쪽 클릭</dd>
-<dt>기구</dt><dd>왼쪽 클릭으로 치기 · 러닝머신 위에서 계기판을 향해 W · Shift로 속도 전환</dd>
+<dt class="playOnly">운동 로봇</dt><dd>로봇 한 대가 운동과 휴식을 번갈아 하며 구역 사이를 걸어서 이동해요.<br>가까이서 로봇을 바라보고 왼쪽 클릭</dd>
+<dt class="playOnly">기구</dt><dd>왼쪽 클릭으로 치기 · 러닝머신 위에서 계기판을 향해 W · Shift로 속도 전환</dd>
 <dt>자세히 보기</dt><dd>E 또는 우클릭을 누르는 동안 확대와 느린 이동</dd>
 
 <dt>엘리베이터</dt><dd>승강기 앞에서 호출 버튼을 누르거나 V 키로 층 선택</dd>
@@ -186,8 +194,9 @@ body.looking #options{opacity:.14}
 
 #speaker[aria-pressed=true] .muted,#speaker[aria-pressed=false] .playing{display:none}
 #speaker[aria-pressed=false]{color:#b7c3bd}
-#boot{position:fixed;z-index:9999;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;isolation:isolate;overflow:hidden;transition:opacity .47s ease}
+#boot{z-index:9999;transition:opacity .47s ease}
 #boot.done{opacity:0;pointer-events:none}
+body:not(.tour) :is(.tourOnly,.tourOnly+dd),body.tour :is(.coachPicker,.playOnly,.playOnly+dd,label[for=sprintMode],#sprintMode,label[for=crouchMode],#crouchMode,label:has(#sway),label:has(#steady)){display:none}
 #caption:not([hidden]){position:fixed;z-index:4;bottom:max(6vh,24px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(36em,65vw);display:flex;align-items:baseline;gap:.76em;pointer-events:none;font:400 clamp(16px,1.44vw,26px)/1.45 TB,system-ui;letter-spacing:-.025em;text-shadow:0 1px 2px #000,0 0 3px #000b,0 2px 7px #0009;word-break:keep-all;text-wrap:balance}
 #caption b{font-weight:400;color:#8bf2b3;font-size:.88em;letter-spacing:.015em}
 @media(max-width:680px){#caption:not([hidden]){bottom:122px;max-width:94vw;font-size:15px}}
@@ -205,18 +214,19 @@ dialog .resolutionNote{font-size:12px;color:#b6c3c0;margin:10px 0 15px;line-heig
 .hubBack[hidden]{display:none}
 .hubBack:hover{text-decoration:underline}
 #cancelLoad{position:absolute;top:18px;left:4vw;color:#e0eeeb}
-#meter{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#bootLine{display:grid;gap:8px;text-align:center;max-width:90vw;color:white;font:500 15px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#bootLine{display:flex;justify-content:space-between;align-items:center;gap:1em}
+#percent{font-variant-numeric:tabular-nums}
 #percent button{background:#fff;color:black;padding:8px 16px;border-radius:8px}
-#bootStep{color:#c6c9cb;font:400 14px/1.5 TB,system-ui,sans-serif;letter-spacing:-.015em;word-break:keep-all}
+#boot.failed :is(.load-badge,.load-track,#loadHint){display:none}
+#boot.failed #bootLine{flex-direction:column}
 
 @font-face{font-family:TB;src:url("tb-9599f12fd4.woff2") format("woff2");font-weight:100 950;font-display:swap}</style>
-<script src="../elevator.js"></script>
+<script src="../elevator.js?v=modes"></script>
 <script>
 async function loadBranch(files,engine){
    const el = id => document.getElementById(id)
    const params = new URLSearchParams(location.search)
-   const launch = location.hash.match(/^#(low|high)-(?:play|tour)$/)
+   const launch = location.hash.match(/^#(low|high)-(play|tour)$/)
    const quality = launch?.[1] || params.get('quality') || params.get('play') || history.state?.butfit?.quality
    const web = location.protocol !== 'file:'
    const home = web ? '../' : '../index.html'
@@ -224,7 +234,8 @@ async function loadBranch(files,engine){
      location.replace(home)
      return
    }
-   const mode = 'play'
+   const mode = (launch?.[2] || params.get('mode') || history.state?.butfit?.mode) === 'tour' ? 'tour' : 'play'
+   document.body.classList.toggle('tour', mode === 'tour')
    document.body.dataset.quality = quality
    if (web) {
      const path = location.pathname.replace(/index\.html$/, '')
@@ -300,7 +311,7 @@ async function loadBranch(files,engine){
      el('percent').replaceChildren(retry)
    }
 }
-   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-e39d736063.js")
+   loadBranch([{"kind":"assets","key":"air.png","src":"air-8af4174645.png","size":176149,"when":"all"},{"kind":"assets","key":"art0.png","src":"art0-1fd6753981.png","size":20350,"when":"all"},{"kind":"assets","key":"art1.png","src":"art1-49d311a4de.png","size":21244,"when":"all"},{"kind":"assets","key":"art2.png","src":"art2-d51b5d06c3.png","size":17031,"when":"all"},{"kind":"assets","key":"art3.png","src":"art3-874eda957d.png","size":21400,"when":"all"},{"kind":"assets","key":"art4.png","src":"art4-508933a761.png","size":20455,"when":"all"},{"kind":"assets","key":"block.png","src":"block-f27e1e5a13.png","size":1906347,"when":"all"},{"kind":"assets","key":"contact.png","src":"contact-fbe7b58453.png","size":1485009,"when":"all"},{"kind":"assets","key":"curb.webp","src":"curb-1bc5329127.webp","size":410254,"when":"all"},{"kind":"assets","key":"elevation.png","src":"elevation-9cf21dbe46.png","size":363045,"when":"all"},{"kind":"assets","key":"groundrgb.png","src":"groundrgb-1cb98b36bb.png","size":526454,"when":"all"},{"kind":"assets","key":"kerblight.png","src":"kerblight-d663944d00.png","size":615936,"when":"all"},{"kind":"assets","key":"mapoink.webp","src":"mapoink-2c40718495.webp","size":891614,"when":"all"},{"kind":"assets","key":"mark.png","src":"mark-64d5286709.png","size":49756,"when":"all"},{"kind":"assets","key":"meshfield.png","src":"meshfield-62343db3ed.png","size":3271380,"when":"all"},{"kind":"assets","key":"meshrgb.png","src":"meshrgb-86143772f2.png","size":3757519,"when":"all"},{"kind":"assets","key":"p0.jpg","src":"p0-f315a32d8e.jpg","size":18831,"when":"all"},{"kind":"assets","key":"p10.jpg","src":"p10-6ce85a51d7.jpg","size":19281,"when":"all"},{"kind":"assets","key":"p11.jpg","src":"p11-74d9387996.jpg","size":18587,"when":"all"},{"kind":"assets","key":"p2.jpg","src":"p2-f47caaa6d5.jpg","size":17827,"when":"all"},{"kind":"assets","key":"roomfield.png","src":"roomfield-4f909bd957.png","size":693320,"when":"all"},{"kind":"assets","key":"skyline.webp","src":"skyline-1b7d5b7562.webp","size":1302046,"when":"all"},{"kind":"assets","key":"soffit.png","src":"soffit-52e70457d8.png","size":219693,"when":"all"},{"kind":"assets","key":"streetsun.png","src":"streetsun-76ab454269.png","size":92061,"when":"all"},{"kind":"assets","key":"surface.png","src":"surface-13e690279b.png","size":1463449,"when":"all"},{"kind":"assets","key":"type.png","src":"type-78c63a386c.png","size":4625,"when":"all"},{"kind":"assets","key":"vmdec.jpg","src":"vmdec-a012ad8e37.jpg","size":503495,"when":"all"},{"kind":"assets","key":"walllight.png","src":"walllight-8aa69f86cf.png","size":777661,"when":"all"},{"kind":"assets","key":"yscard0.webp","src":"yscard0-28eaa31257.webp","size":140026,"when":"all"},{"kind":"assets","key":"yscard1.webp","src":"yscard1-7d3c90a851.webp","size":193204,"when":"all"},{"kind":"assets","key":"yscard2.webp","src":"yscard2-a15e763c0c.webp","size":153602,"when":"all"},{"kind":"assets","key":"yscard3.webp","src":"yscard3-7c32399d75.webp","size":203502,"when":"all"},{"kind":"assets","key":"yscard4.webp","src":"yscard4-fe97b7972d.webp","size":205946,"when":"all"},{"kind":"assets","key":"yscard5.webp","src":"yscard5-9a63650ebb.webp","size":200894,"when":"all"},{"kind":"athlete","key":"coach","src":"coach-2b9aa3b686.glb","size":939468,"when":"play"},{"kind":"athlete","key":"f_idle_neutral_01","src":"f_idle_neutral_01-29968b6b80.glb","size":110432,"when":"play"},{"kind":"athlete","key":"f_walk_neutral_01","src":"f_walk_neutral_01-a0a7f473d2.glb","size":46748,"when":"play"},{"kind":"athlete","key":"f_run_neutral_01","src":"f_run_neutral_01-ac2e21b83d.glb","size":56444,"when":"play"},{"kind":"athlete","key":"f_idle_look_around_01","src":"f_idle_look_around_01-25be2283ac.glb","size":89792,"when":"play"},{"kind":"products","key":"silver-sedan-car.glb","src":"silver-sedan-car-2d8ddf500d.glb","size":2008392,"when":"all"},{"kind":"products","key":"white-luxury-suv.glb","src":"white-luxury-suv-4a1b2e7ec2.glb","size":2182536,"when":"all"},{"kind":"roomMaps","key":"foyer0","src":"foyer0-4a0243d751.bin","size":548715,"when":"low"},{"kind":"roomMaps","key":"foyer2","src":"foyer2-e2482a301d.bin","size":1974889,"when":"high"},{"kind":"roomMaps","key":"studio0","src":"studio0-5a0baccda4.bin","size":581969,"when":"low"},{"kind":"roomMaps","key":"studio2","src":"studio2-7cc33e7dc3.bin","size":2081841,"when":"high"},{"kind":"roomMaps","key":"atrium0","src":"atrium0-066367b200.bin","size":579811,"when":"low"},{"kind":"roomMaps","key":"atrium2","src":"atrium2-f299f59394.bin","size":2099353,"when":"high"},{"kind":"monitors","key":"screens","src":"screens-b07102d41d.mp4","size":2406307,"when":"all"}],"player-fc11a525f1.js")
    </script></body></html>
 <!--
 MIT License

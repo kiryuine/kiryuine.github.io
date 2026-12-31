@@ -20,6 +20,7 @@ window.MapoLift = (() => {
     const path = floor === '2F' ? (file ? 'mapo/index.html' : 'mapo/') : 'runport.html'
     const url = new URL(path, root)
     url.searchParams.set('quality', quality === 'low' ? 'low' : 'high')
+    if (document.body.classList.contains('tour') || document.body.dataset.mode === 'tour') url.searchParams.set('mode', 'tour')
     if (floor !== '2F') url.searchParams.set('floor', floor)
     url.hash = 'lift'
     return url

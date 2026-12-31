@@ -20,61 +20,131 @@
   <meta name="twitter:card" content="summary_large_image">
   <style>
     * { box-sizing: border-box }
-    body {
-      margin: 0; background: #000; color: white;
-      font: 500 16px/1.3 system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
+    body { margin: 0; background: #090d0e; color: #f5f5f7; font: 400 15px/1.4 system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+    #qualityPicker {
+      --gutter: clamp(30px, 6vw, 124px);
+      position: fixed; inset: 0; isolation: isolate; overflow: auto;
+      padding: max(20px, 3.5svh) var(--gutter) max(18px, 3svh);
+      display: flex; flex-direction: column; margin: 0;
+      user-select: none; -webkit-user-select: none; -webkit-text-size-adjust: 100%;
     }
-    main {
-      min-height: 100vh; min-height: 100dvh;
-      display: grid; place-items: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    #qualityPicker[hidden] { display: none }
+    .panorama, .panorama video, .panorama::after { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
+    .panorama { z-index: -1 }
+    .panorama video { object-fit: cover; object-position: 69% 32% }
+    .panorama::after {
+      content: "";
+      background: linear-gradient(0deg, rgba(3,6,7,.92), rgba(3,6,7,.4) 22%, transparent 51%, transparent 78%, rgba(3,6,7,.83)),
+                  radial-gradient(ellipse 58% 70% at 5% 75%, #030506e8, transparent);
     }
-    form { width: min(100%, 296px) }
-    .graphics, label { display: flex; align-items: center }
-    .graphics { justify-content: space-between; font-size: clamp(14px, 4.1vw, 16px) }
-    #graphics { letter-spacing: -.02em }
-    .separator { height: 1.05em; width: 1px; background: #626262 }
-    label { gap: .5em; min-height: 44px; font-size: .94em; letter-spacing: .03em; color: #adadad }
-    input, button, label { cursor: pointer; touch-action: manipulation }
-    label:has(:checked), label:hover { color: #fff }
-    input {
-      appearance: none; margin: 0; width: 18px; height: 18px; border-radius: 50%;
-      border: 1.5px solid currentColor; color: inherit; display: grid; place-items: center;
+    .projectTitle {
+      margin: 8.4svh 0 0; font: 350 clamp(34px, min(4.6vw, 7svh), 78px)/1.1 system-ui, sans-serif;
+      letter-spacing: -.055em; text-shadow: 0 2px 18px #0008; color: white; word-break: keep-all;
     }
-    input:checked::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor }
-    button {
-      width: 100%; margin-top: 22px; height: 52px; border: 0; border-radius: 8px;
-      background: #fff; color: #000; font: 700 16px system-ui, sans-serif; letter-spacing: .09em;
+    .projectTitle strong { font-weight: 750 }
+    .launch { margin: auto 0 clamp(48px,9svh,120px); padding-top: 32px; flex: none; align-self: flex-start }
+    .pickers { white-space: nowrap; text-shadow: 0 1px 5px #000 }
+    .pickers > div {
+      display: grid; align-items: center; grid-template-columns: 8em 6.2em 5em;
+      font: 500 clamp(13px,1vw,16px)/1.3 system-ui; letter-spacing: .05em;
     }
-    button:hover { background: #e6e6e6 }
-    button:active { background: #ccc }
-    :focus-visible { outline: 2px solid #fff; outline-offset: 5px }
+    .pickers span { display: flex; justify-content: space-between; margin-right: 1.35em; color: #eee }
+    .pickers span::after { content: ":" }
+    label, button, input { cursor: pointer; touch-action: manipulation }
+    label { display: flex; align-items: center; min-height: 36px; gap: 8px; color: #bababe }
+    label:hover, label:has(:checked) { color: white; font-weight: 650 }
+    input { appearance: none; margin: 0; width: 13px; height: 13px; border-radius: 50%; border: 1.25px solid currentColor; color: inherit; display: grid; place-items: center }
+    input:checked::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: white }
+    #startGame { display: flex; align-items: center; margin: 10px 0 0; height: 54px; gap: 14px; border: none; background: none; padding: 0; color: white }
+    #startGame strong { font: 600 clamp(23px,1.85vw,30px)/1.1 system-ui; letter-spacing: .055em; text-shadow: 0 1px 8px #0009 }
+    #startGame svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s }
+    #startGame:hover svg { transform: translateX(3px) }
+    #playMode { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0 }
+    .homeFoot { display: flex; justify-content: center; flex: none }
+    .homeCredit a { display: flex; align-items: center; gap: 8px; min-height: 42px; color: #e0e0e3; text-decoration: none; font-size: 14px }
+    .homeCredit svg { width: 23px; height: 23px }
+    .homeCredit a:hover { color: white; text-decoration: underline; text-underline-offset: 3px }
+    :focus-visible { outline: 2px solid white; outline-offset: 5px }
     @media (forced-colors: active) { input { appearance: auto } }
+    @media (max-width: 950px), (orientation: portrait) {
+      #qualityPicker { --gutter: 5vw; padding-block: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)) }
+      .launch { margin-bottom: 5svh }
+      .homeCredit a { font-size: 13px }
+    }
+    @media (orientation: portrait) {
+      .panorama video { height: min(100%, 121vw); object-position: 69% 38% }
+      .panorama::after { background: linear-gradient(to bottom, #070a0cb0, transparent 23%, transparent 36%, #090d0e min(96%, 118vw)) }
+      .projectTitle, .launch { align-self: center; width: min(84vw, 470px) }
+      .projectTitle { font-size: clamp(28px, 8.6vw, 48px); margin-top: 4svh }
+      label { min-height: 44px }
+    }
+    @media (max-width: 360px), (max-height: 540px) {
+      .pickers > div { font-size: 12px }
+      label { min-height: 34px }
+      #startGame { height: 46px; margin-top: 4px }
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #qualityPicker { --gutter: max(5vw, env(safe-area-inset-left)); padding-block: 10px }
+      .projectTitle { font-size: 26px; margin-top: 2svh }
+      .launch { margin-bottom: 4svh; padding-top: 16px }
+      .homeCredit a { font-size: 12px }
+    }
     iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: black }
     iframe:not([data-launched]) { opacity: 0; pointer-events: none; z-index: -1 }
   </style>
 </head>
 <body>
-<main>
-  <form id="qualityPicker" action="mapo/index.html" aria-label="팀버핏 마포 2층 시작 설정">
-    <div class="graphics" role="radiogroup" aria-labelledby="graphics" lang="en">
-      <span id="graphics">Graphics</span>
-      <span class="separator" aria-hidden="true"></span>
-      <label><input type="radio" name="quality" value="low">LOW</label>
-      <label><input type="radio" name="quality" value="high" checked>HIGH</label>
+<form id="qualityPicker" action="mapo/index.html" aria-label="런포트 시뮬레이터 시작 설정">
+  <div class="panorama" aria-hidden="true">
+    <video muted playsinline disablepictureinpicture preload="auto" poster="mapo/R-c239b69aa7.webp"></video>
+  </div>
+  <h1 class="projectTitle"><strong>런포트</strong> 시뮬레이터</h1>
+  <div class="launch" lang="en">
+    <div class="pickers">
+      <div role="radiogroup" aria-label="그래픽 사양"><span aria-hidden="true">QUALITY</span>
+        <label><input type="radio" name="quality" value="low">LOW</label>
+        <label><input type="radio" name="quality" value="high" checked>HIGH</label>
+      </div>
+      <div role="radiogroup" aria-label="모드 선택"><span aria-hidden="true">MODE</span>
+        <label><input type="radio" name="mode" value="tour" aria-label="TOUR · 둘러보기">TOUR</label>
+        <label><input type="radio" name="mode" value="play" checked aria-label="PLAY · 1인칭 게임">PLAY</label>
+      </div>
     </div>
-    <button id="startGame" type="submit" lang="en">START</button>
-  </form>
-</main>
+    <button id="startGame" type="submit" aria-describedby="playMode">
+      <strong>START</strong>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5l7 7-7 7"/></svg>
+    </button>
+    <p id="playMode" role="status" aria-atomic="true">코치가 되어 휴고와 함께 공간을 경험하세요.</p>
+  </div>
+  <div class="homeFoot">
+    <div class="homeCredit">
+      <a href="https://kiryuine.github.io/" aria-label="kiryuine.github.io 새 창에서 열기" target="_blank" rel="noopener noreferrer"><svg class="logo" viewBox="0 0 200 200" role="img" aria-label="kd"><path fill="currentColor" d="M0 100A100 100 0 1 1 200 100A100 100 0 1 1 0 100ZM10 100A90 90 0 1 0 190 100A90 90 0 1 0 10 100ZM44.71 47H54.71V109.93L77.64 87H91.79L61.79 117L91.79 147H77.64L54.71 124.07V147H44.71ZM145.29 47H155.29V147H145.29V139.8A31 31 0 1 1 145.29 94.2ZM103.29 117A21 21 0 1 0 145.29 117A21 21 0 1 0 103.29 117Z"/></svg><span>kiryuine.github.io</span></a>
+    </div>
+  </div>
+</form>
 <script>
   const form = document.getElementById('qualityPicker')
+  const film = form.querySelector('video')
   const web = location.protocol !== 'file:'
   const mapo = new URL(web ? 'mapo/' : 'mapo/index.html', location.href)
   const quality = () => form.elements.quality.value
+  const mode = () => form.elements.mode.value
+  const preset = () => quality() + '-' + mode()
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let frame, timer, playing = false
 
-  // Warm only the selected scene on desktops. START also works before preloading.
+  // Play the rope launch once. The exercise starts at the six-second keyframe.
+  function playback() {
+    if (playing || reduced.matches || document.hidden) return film.pause()
+    if (!film.hasAttribute('src')) film.src = 'mapo/hugo-web-01bb39653d.mp4'
+    if (film.paused) film.play().catch(() => {}) // The poster stays visible when autoplay is disabled.
+  }
+  film.addEventListener('ended', () => { film.currentTime = 6; playback() })
+  document.addEventListener('pointerdown', playback)
+  window.addEventListener('pagehide', () => film.pause())
+  reduced.addEventListener('change', playback)
+
+  // Let the intro buffer before starting the much larger scene download.
   function prepare() {
     if (playing) return
     clearTimeout(timer)
@@ -83,27 +153,36 @@
     const network = navigator.connection
     if (!web || document.hidden || !matchMedia('(pointer:fine)').matches ||
         network?.saveData || /2g|3g/.test(network?.effectiveType)) return
+    if (!reduced.matches && !film.error && film.readyState < 4) return
     timer = setTimeout(() => {
       frame = document.createElement('iframe')
       frame.title = '팀버핏 마포 2층 스튜디오'
       frame.inert = true
       frame.allow = 'fullscreen; autoplay'
       frame.dataset.preparing = quality()
-      frame.src = mapo.href + '#' + quality() + '-play'
+      frame.dataset.mode = mode()
+      frame.src = mapo.href + '#' + preset()
       document.body.append(frame)
     }, 650)
   }
-  form.addEventListener('change', prepare)
+  film.addEventListener('canplaythrough', prepare, {once:true})
+  film.addEventListener('error', prepare, {once:true})
+  form.addEventListener('change', () => {
+    document.getElementById('playMode').textContent = mode() === 'tour'
+      ? '자유로운 시점으로 공간을 둘러보세요.' : '코치가 되어 휴고와 함께 공간을 경험하세요.'
+    prepare()
+  })
   form.addEventListener('submit', event => {
     event.preventDefault()
     if (playing) return
     clearTimeout(timer)
-    if (!frame || frame.dataset.preparing !== quality() || frame.dataset.failed) {
-      location.assign(mapo.href + '#' + quality() + '-play')
+    film.pause()
+    if (!frame || frame.dataset.preparing !== quality() || frame.dataset.mode !== mode() || frame.dataset.failed) {
+      location.assign(mapo.href + '#' + preset())
       return
     }
     playing = true
-    history.pushState({butfit: {quality: quality(), mode: 'play'}}, '', mapo)
+    history.pushState({butfit: {quality: quality(), mode: mode()}}, '', mapo)
     form.hidden = true
     document.title = '런포트 시뮬레이터 · MAPO 2F · STUDIO'
     frame.inert = false
@@ -112,15 +191,26 @@
     frame.contentWindow.focus()
   })
   document.addEventListener('keydown', event => {
-    if (!playing && event.key === 'Enter' && event.target === document.body &&
-        !event.isComposing && !event.repeat && !event.metaKey && !event.altKey && !event.ctrlKey) form.requestSubmit()
+    if (playing || event.isComposing || event.repeat || event.metaKey || event.altKey || event.ctrlKey ||
+        event.target.closest('a')) return
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      form.requestSubmit()
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const rows = [...form.querySelectorAll('input:checked, #startGame')]
+      const next = rows.indexOf(event.target) + (event.key === 'ArrowUp' ? -1 : 1)
+      event.preventDefault()
+      rows[Math.max(0, Math.min(rows.length - 1, next))].focus()
+    }
   })
   window.addEventListener('popstate', () => { if (playing) location.reload() })
   window.addEventListener('pageshow', event => {
-    if (playing && event.persisted) location.reload()
-    else if (!playing && !frame) prepare()
+    if (playing && event.persisted) return location.reload()
+    playback()
+    if (!playing && !frame) prepare()
   })
-  document.addEventListener('visibilitychange', () => { if (!frame) prepare() })
+  document.addEventListener('visibilitychange', () => { playback(); if (!frame) prepare() })
+  playback()
 </script>
 </body>
 </html>
