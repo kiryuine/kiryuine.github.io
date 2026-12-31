@@ -1,6 +1,6 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>Project: You, Go! · MAPO BETA</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>런포트 시뮬레이터 · MAPO BETA</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta property="og:title" content="Project: You, Go! · MAPO BETA"><meta property="og:image" content="https://kiryuine.github.io/yougo/cards/mapo.webp">
+<meta property="og:title" content="런포트 시뮬레이터 · MAPO BETA"><meta property="og:image" content="https://kiryuine.github.io/yougo/cards/mapo.webp">
 <style>*{box-sizing:border-box}
 body{background:#101517;color:white;overflow:hidden;margin:0;user-select:none;font:500 13px system-ui,sans-serif;letter-spacing:.02em}
 canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
@@ -53,5 +53,5 @@ if (location.protocol !== 'file:' && (route.searchParams.has('mode') || route.se
   route.searchParams.delete('from')
   history.replaceState(null, '', route.href)
 }
-document.title = 'Project: You, Go! · MAPO ' + selected[1].floor + ' · ' + selected[0]
+document.title = '런포트 시뮬레이터 · MAPO ' + selected[1].floor + ' · ' + selected[0]
 visit.start(selected[1],"MAPO",MapoLift.annex,choices).catch(e=>{document.getElementById('loading').textContent='공간을 열지 못했어요. 새로고침해 주세요.';console.error(e);throw e})</script></body></html>
