@@ -3,8 +3,18 @@
   {
    "id": "gmxvtxlgf",
    "title": "버핏서울",
-   "docs": []
+   "docs": [
+    "yougo"
+   ]
   }
  ],
- "docs": {}
+ "docs": {
+  "yougo": {
+   "title": "런포트 시뮬레이터",
+   "created": "2026-12-20T13:04",
+   "updated": "2026-12-31",
+   "hidden": false,
+   "link": "runport-simulator/"
+  }
+ }
 }
