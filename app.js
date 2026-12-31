@@ -237,12 +237,16 @@ export function toast(msg) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 3600);
 }
 
-export function ask(msg, yes, no = '그대로 두기') {   // 예 true · 아니요 false · Esc나 뒤로 가기로 닫으면 null
+export function ask(msg, yes, no = '그대로 두기', warning = '') {   // 예 true · 아니요 false · Esc나 뒤로 가기로 닫으면 null
   return new Promise((done) => {
-    const ok = el('button', { class: 'btn pri', type: 'button' }, yes);
+    const ok = el('button', { class: warning ? 'btn pri danger' : 'btn pri', type: 'button' }, yes);
     const cancel = el('button', { class: 'btn', type: 'button' }, no);
-    const d = el('dialog', {}, el('p', {}, msg), el('div', { class: 'row' }, cancel, ok));
-    const close = (v) => { d.close(); d.remove(); done(v); };
+    const d = el('dialog', warning ? { class: 'delete-warning', 'aria-label': warning, 'aria-describedby': 'delete-detail' } : {});
+    if (warning) d.append(el('h2', {}, warning));
+    d.append(el('p', warning ? { id: 'delete-detail' } : {}, msg), el('div', { class: 'row' }, cancel, ok));
+    const dismiss = () => close(null);
+    const close = (v) => { removeEventListener('hashchange', dismiss); d.close(); d.remove(); done(v); };
+    addEventListener('hashchange', dismiss);
     ok.addEventListener('click', () => close(true));
     cancel.addEventListener('click', () => close(false));
     d.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
@@ -265,7 +269,7 @@ async function getSite() {
 const siteDoc = async (id) => { const r = await fetch(`data/docs/${id}.html`, { cache: 'no-cache' }); return r.ok ? r.text() : null; };   // 사이트에 올라간 본문 (없으면 null)
 async function getDoc(id) {
   if (isAdmin()) { try { return await state.admin.readDoc(id); } catch { /* 아래 사이트 파일로 */ } }
-  return siteDoc(id);
+  return { html: await siteDoc(id) };
 }
 let loaded = false;                              // 목차(site.json)를 한 번이라도 읽었는지: 못 읽었으면 '글이 없다'고 하지 않아요
 export function setSite(site) { state.site = site; loaded = true; drawMenu(); }
@@ -590,7 +594,7 @@ function prevNext(id) {                          // 같은 묶음의 앞뒤 글:
   return el('nav', { class: 'pn', 'aria-label': 'Post navigation' }, ...[side(ids[i - 1], 'Previous', 'prev'), side(ids[i + 1], 'Next', 'next')].filter(Boolean));
 }
 
-function postMeta(id, d) {
+function postMeta(id, d, version) {
   const time = el('time', { dateTime: d.created || d.updated, 'aria-label': `Published ${written(d)}` }, written(d));
   const meta = el('div', { class: 'meta post-meta' }, time);
   if (d.hidden) time.append(' · Hidden');
@@ -601,14 +605,16 @@ function postMeta(id, d) {
   }
   if (!isAdmin()) return meta;
 
-  const move = (label, archive) => act(label, async () => {
+  const action = (label, fn, cls = '') => act(label, async () => {
     options.inert = true;
-    try { await state.admin.unpublish(id, { archive }); } finally { options.inert = false; }
-  });
+    try { await fn(); } finally { options.inert = false; }
+  }, { class: cls });
   const extra = d.locked ? act('Change password', () => state.admin.changePassword(id))
     : el('a', { href: `#/h/${id}` }, 'History');
   const options = postOptions(el('a', { href: `#/${d.locked ? 'pe' : 'e'}/${id}` }, 'Edit'), extra,
-    move('Make private', false), move('Archive', true));
+    action('Make private', () => state.admin.unpublish(id)),
+    action('Archive', () => state.admin.unpublish(id, { archive: true })),
+    action('Delete', () => state.admin.deletePost(id, d, version), 'danger'));
   meta.append(options);
   return meta;
 }
@@ -681,9 +687,12 @@ async function showDoc(id, anchor, seq) {
   const d = ID.test(id) && state.site.docs[id];
   if (!d || (d.hidden && !isAdmin())) return problem('Post not found.');
   if (hrefOf(id) !== `#/d/${id}`) return location.replace(hrefOf(id));
+  // Tie the delete confirmation to the body version the author actually opened.
+  const post = d.locked ? (isAdmin() && await state.admin.readLocked(id)) : await getDoc(id);
+  if (seq !== routeSeq) return;
   const g = groupOf(id);
   const trail = d.hidden ? [el('a', { class: 'crumb', href: '#/box' }, 'Archive')] : crumbs(groupTree(state.site.groups).path(g));
-  const page = el('article', { class: 'page' }, ...trail, el('h1', {}, postTitle(d)), postMeta(id, d));
+  const page = el('article', { class: 'page' }, ...trail, el('h1', {}, postTitle(d)), postMeta(id, d, post?.version));
   function display(html) {
     if (seq !== routeSeq) return;
     if (html == null) return problem('Unable to load this post.', true);
@@ -704,11 +713,11 @@ async function showDoc(id, anchor, seq) {
     const target = anchor && document.getElementById(anchor);
     if (target) target.scrollIntoView(); else scrollTo(0, 0);
   }
-  if (!d.locked) return display(await getDoc(id));
+  if (!d.locked) return display(post.html);
   page.classList.add('protected-post');
   if (isAdmin()) {
     page.classList.add('admin-view');
-    return display(await state.admin.readLocked(id));
+    return display(post.html);
   }
   const form = passwordForm(id, html => { form.remove(); display(html); });
   page.append(form);

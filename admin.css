@@ -186,21 +186,29 @@ a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .post-tabs { display: flex; gap: 22px; margin: 0 0 20px; font-size: var(--detail-size); }
 .post-tabs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--dim); text-decoration: none; }
 .post-tabs [aria-current] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; }
-.post-options button.danger { color: var(--warn); }
+.post-options button.danger, .mini.danger { color: var(--warn); }
+.btn.pri.danger { background: var(--warn); border-color: var(--warn); color: var(--bg); }
+.savebar [role=status] { color: var(--warn); margin-right: auto; }
+.delete-warning { width: min(390px, calc(100vw - 32px)); overflow-wrap: anywhere; }
+.delete-warning h2 { margin: 0 0 10px; font-size: var(--section-size); line-height: 1.4; font-weight: var(--heading-weight); }
+.delete-warning p { color: var(--dim); }
 
 /* Each top-level category shares one surface with all its descendants. */
 .category-tree { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 -6px 16px; padding: 12px 6px; border-radius: 14px; background: var(--soft); }
 .category-tree .group-actions { background: var(--bg); }
 .toc-edit:not(.reordering) .group-actions { border-color: transparent; }
 .grp.has-children > ul { padding-left: 18px; }
+@media (max-width: 369px) {
+  .grp.nested > ul { margin-left: calc(-1 * min(var(--depth) * 18px, 22%)); padding-left: 0; }
+}
 .grp li { border-radius: 8px; }
 .grp select.mini { background: transparent; }
 .reordering .category-tree { background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .category-tree { transition: background-color .15s ease; }
 }
-.make-private { display: grid; place-items: center; }
-.make-private svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.make-private, .delete-post { display: grid; place-items: center; }
+:is(.make-private, .delete-post) svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 
 /* Standalone HTML projects */
 .category-select { display: flex; position: relative; align-items: center; }

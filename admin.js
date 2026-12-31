@@ -94,16 +94,18 @@ async function gql(query, variables, optional = []) {
   return j.data;
 }
 
-async function read(paths) {                    // 머리 커밋과 그 커밋의 파일들을 한 번에
+async function read(paths, { oidOnly = false } = {}) {   // 삭제할 때는 본문을 받지 않고 파일 유무와 버전만 확인해요
   const vars = { o: REPO.owner, n: REPO.name, b: `refs/heads/${REPO.branch}` };
   paths.forEach((p, i) => { vars['p' + i] = p; });
-  const q = `query($o:String!,$n:String!,$b:String!${paths.map((_, i) => `,$p${i}:String!`).join('')}){repository(owner:$o,name:$n){ref(qualifiedName:$b){target{... on Commit{oid ${paths.map((_, i) => `f${i}:file(path:$p${i}){oid object{... on Blob{text isTruncated}}}`).join(' ')}}}}}}`;
-  const optional = paths.flatMap((path, i) => path.startsWith('d/') ? ['repository.ref.target.f' + i] : []);
+  const fields = oidOnly ? 'oid' : 'oid object{... on Blob{text isTruncated}}';
+  const q = `query($o:String!,$n:String!,$b:String!${paths.map((_, i) => `,$p${i}:String!`).join('')}){repository(owner:$o,name:$n){ref(qualifiedName:$b){target{... on Commit{oid ${paths.map((_, i) => `f${i}:file(path:$p${i}){${fields}}`).join(' ')}}}}}}`;
+  const optional = paths.flatMap((path, i) => oidOnly || path.startsWith('d/') ? ['repository.ref.target.f' + i] : []);
   const t = (await gql(q, vars, optional)).repository?.ref?.target;
   if (!t) throw fail('repo', '저장소를 읽지 못했어요.');
   const files = paths.map((_, i) => {
     const f = t['f' + i];
     if (!f) return null;
+    if (oidOnly) return { oid: f.oid };
     if (f.object?.isTruncated || f.object?.text == null) throw fail('big', '파일이 너무 커서 읽지 못했어요.');
     return { oid: f.oid, text: f.object.text };
   });
@@ -127,7 +129,10 @@ const parseSite = (f) => (f ? JSON.parse(f.text) : { groups: [], docs: {} });
 const siteFile = (site) => ({ path: SITE, text: JSON.stringify(site, null, 1) + '\n' });
 
 export async function readSite() { return parseSite((await read([SITE])).files[0]); }
-export async function readDoc(id) { return (await read([docPath(id)])).files[0]?.text ?? null; }
+export async function readDoc(id) {
+  const file = (await read([docPath(id)])).files[0];
+  return { html: file?.text, version: file?.oid };
+}
 
 const PAST = 30;                                 // 지난 판은 최근 것부터 30개까지
 async function readPast(id) {                    // 이 글 본문을 바꾼 커밋들, 최신부터
@@ -195,7 +200,7 @@ const privatePath = id => `#/private/${id}`;
 
 export async function readLocked(id) {
   const post = await vault('get', { id });
-  return post.locked && !post.archived ? post.html : null;
+  return { html: post.locked && !post.archived ? post.html : null, version: post.version };
 }
 
 export function changePassword(id) {
@@ -307,6 +312,91 @@ export async function unpublish(id, { archive = false, locked = state.site.docs[
     if (at === next) route();
     else location.replace(next);
   }
+}
+
+/* ── 삭제: 메뉴에서 모아 저장하거나 글 화면에서 하나씩 삭제해요. ── */
+
+const stalePost = () => fail('stale', 'The post or menu changed. Reload and check it before deleting.');
+const confirmDelete = (title, detail, label = 'Delete') => ask(detail, label, 'Cancel', `Delete “${title}”?`);
+const historyNotice = 'GitHub keeps earlier versions. Public images stay online.';
+function detach(site, ids) {
+  for (const group of site.groups) group.docs = group.docs.filter(id => !ids.has(id));
+  for (const id of ids) delete site.docs[id];
+}
+
+// The vault accepts only archived posts. Its archive action increments the version
+// by one and returns just the ID. Any intervening edit makes the delete fail.
+async function deletePrivate(post) {
+  const target = ref(post);
+  if (!post.archived) {
+    await vault('archive', target);
+    target.version++;
+  }
+  try { await vault('delete', target); }
+  catch (e) { throw fail(e.code, 'Deletion could not be confirmed. Check Archived before trying again.'); }
+  pending.delete(post.id);
+}
+
+async function saveListing(site, head, removed, headline) {
+  const paths = new Map(), locked = [];
+  for (const [id, post] of removed) {
+    if (!/^[a-z0-9-]+$/.test(id)) throw stalePost();
+    if (post.locked) locked.push(post);
+    else paths.set(docPath(id), post.version);
+    paths.set(cardPath(id), null);
+  }
+  const files = [], names = [...paths.keys()];
+  for (let i = 0; i < names.length; i += 40) {
+    const batch = await read(names.slice(i, i + 40), { oidOnly: true });
+    if (batch.head !== head) throw stalePost();
+    for (const [path, file] of batch.got) {
+      const expected = paths.get(path);
+      if (expected && file?.oid !== expected) throw stalePost();
+      if (file) files.push(path);
+    }
+  }
+
+  // Revoke password access first, but keep recoverable copies until GitHub confirms the change.
+  try {
+    for (const post of locked) {
+      if (post.revoked) continue;
+      const copy = await vault('unprotect', ref(post));
+      post.version = copy.version;
+      post.revoked = true;
+    }
+    await commit(headline, [siteFile(site)], files, head);
+  } catch (e) {
+    if (!locked.some(post => post.revoked)) throw e;
+    throw fail(e.code, 'Save incomplete. Some locked posts may now be in Private. Reload and check before retrying.');
+  }
+  for (const id of removed.keys()) setBody(id, '');
+  setSite(site);
+  let notice;
+  for (const post of locked) {
+    try { await deletePrivate(post); }
+    catch { notice = 'Menu saved. Check Private and Archived for locked posts that could not be deleted.'; }
+  }
+  return notice;
+}
+
+export async function deletePost(id, doc, version) {
+  const at = location.hash;
+  if (pending.has(id)) return toast('Save or discard your edits before deleting.');
+  if (!version || doc.link) return toast('Reload the post before deleting it.');
+  const detail = 'This deletes the post from all categories. You cannot restore it from Archive. ' + (doc.locked
+    ? 'Password access will stop and its private images will be deleted.' : historyNotice);
+  if (!await confirmDelete(doc.title, detail) || location.hash !== at || !on()) return;
+  await run(async () => {
+    const r = await read([SITE]), site = parseSite(r.files[0]);
+    const current = site.docs[id];
+    if (!current || current.link || current.title !== doc.title || !!current.locked !== !!doc.locked || !!current.hidden !== !!doc.hidden) throw stalePost();
+    if (location.hash !== at || !on()) return;
+    detach(site, new Set([id]));
+    const removed = new Map([[id, { id, locked: current.locked, version }]]);
+    const notice = await saveListing(site, r.head, removed, 'Delete post');
+    toast(notice || 'Post deleted. The public site may take a few minutes to update.');
+    if (location.hash === at) location.replace(doc.hidden ? '#/box' : '#/all');
+  });
 }
 
 /* ── 이 기기 안 임시 보관 (쓰던 글) ──
@@ -1292,6 +1382,7 @@ async function tocScreen() {
   const r = await read([SITE]);
   if (location.hash !== at) return;
   const loaded = r.files[0]?.oid ?? null, work = parseSite(r.files[0]);
+  const removed = new Map();
   let changes = 0;
   const open = new Set(work.groups.length === 1 ? [work.groups[0].id] : []);     // 글은 묶음을 펼쳤을 때만 보여요
   const touch = () => { changes++; draw(); };
@@ -1319,12 +1410,55 @@ async function tocScreen() {
     const ok = await run(async () => {
       const now = await read([SITE]);
       if ((now.files[0]?.oid ?? null) !== loaded) throw fail('stale', 'Posts or categories changed elsewhere. Reload before editing the menu.');
-      const c = await cards(now, parseSite(now.files[0]), work);
-      await commit('목차 고침', [siteFile(work), ...c.adds], c.dels, now.head);
-      setSite(work);
-    }, 'Saved. Changes may take a few minutes to appear.');
+      // A same-day body edit can leave site.json unchanged.
+      if (removed.size && now.head !== r.head) throw stalePost();
+      const notice = await saveListing(work, now.head, removed, '목차 고침');
+      toast(notice || 'Saved. Changes may take a few minutes to appear.');
+    });
     if (location.hash !== at) return;
     if (ok) tocScreen(); else draw();
+  }
+
+  async function stageDelete(section, title, ids, branch = null) {
+    const keep = branch && work.groups.filter(g => !branch.has(g));
+    // When deleting a category, keep posts still listed outside its subtree.
+    const shared = branch && new Set(keep.flatMap(g => g.docs));
+    const targets = [...ids].filter(id => !shared?.has(id));
+    const posts = targets.filter(id => !work.docs[id].link);
+    const links = targets.length - posts.length;
+    const locked = posts.filter(id => work.docs[id].locked);
+    if (locked.some(id => pending.has(id))) return toast('Save or discard your edits before deleting.');
+    const children = branch ? branch.size - 1 : 0;
+    const items = ['this category'];
+    if (children) items.push(`${children} ${children === 1 ? 'subcategory' : 'subcategories'}`);
+    if (posts.length) items.push(`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`);
+    const scope = branch ? new Intl.ListFormat('en').format(items) : 'this post from all categories';
+    let detail = `When you select Save, you’ll delete ${scope}.`;
+    if (links) detail += ` ${links} ${links === 1 ? 'project' : 'projects'} will be unlisted. Project links will still work.`;
+    if (ids.size > targets.length) detail += ' Posts listed in other categories will stay.';
+    if (posts.length) detail += ' You cannot restore deleted posts from Archive.';
+    if (locked.length) detail += ' Password access will stop and private images will be deleted.';
+    if (posts.length > locked.length) detail += ' ' + historyNotice;
+    section.inert = true;
+    try {
+      await run(async () => {
+        // Pin vault versions before asking, so edits made during the warning survive.
+        const versions = new Map();
+        if (locked.length) {
+          const list = await vault('list');
+          for (const p of list.posts) {
+            if (p.locked && !p.archived && p.title === work.docs[p.id]?.title) versions.set(p.id, p.version);
+          }
+          if (locked.some(id => !versions.has(id))) throw stalePost();
+        }
+        if (!section.isConnected || !on() || !await confirmDelete(title, detail)) return;
+        if (!section.isConnected || location.hash !== at || !on()) return;
+        for (const id of posts) removed.set(id, { id, locked: work.docs[id].locked, version: versions.get(id) });
+        if (branch) work.groups = keep;
+        detach(work, new Set(targets));
+        touch();
+      });
+    } finally { section.inert = false; }
   }
 
   function addGroup() {
@@ -1373,8 +1507,14 @@ async function tocScreen() {
         return el('li', { 'data-doc': id }, grip('drag-doc-' + id, d.title),
           el('button', { type: 'button', class: 'doc-title', id: 'pick-' + id }, d.title),
           ...(others.length ? [to] : []),
-          ...(d.link ? [] : [lockButton(id)]));
+          ...(d.link ? [] : [lockButton(id), deleteButton(id)]));
       });
+      function deleteButton(id) {
+        const remove = button('', () => stageDelete(section, work.docs[id].title, new Set([id])), 'mini danger delete-post');
+        remove.title = 'Delete';
+        remove.setAttribute('aria-label', 'Delete ' + work.docs[id].title);
+        return withIcon(remove, 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7');
+      }
       function lockButton(id) {
         const lock = mini('', async e => {
           if (changes) return toast('Save your menu changes first.');
@@ -1393,14 +1533,10 @@ async function tocScreen() {
       const field = el('div', { class: 'group-actions' }, name, fold);
       const group = el('div', { class: 'grp', 'data-group': g.id },
         el('div', { class: 'grow' }, handle, field,
-          mini('Delete', () => {
-            if (tree.children(g).length) return toast('Move or delete the subcategories first.');
-            if (ids.length) return toast('Move the posts before deleting this category.');
-            if (g.docs.length && !others.length) return toast('The last category still contains archived posts.');
-            (parent || others[0])?.docs.push(...g.docs);
-            work.groups.splice(work.groups.indexOf(g), 1);
-            touch();
-          })),
+          button('Delete', () => {
+            const branch = tree.order.filter(x => tree.path(x).includes(g));
+            return stageDelete(section, tree.label(g), new Set(branch.flatMap(moves.list)), new Set(branch));
+          }, 'mini danger')),
         ...(rows.length ? [el('ul', {}, ...rows)] : []));
       if (tree.children(g).length) group.classList.add('has-children');
       if (parent) {
@@ -1422,7 +1558,8 @@ async function tocScreen() {
   function drawBar() {
     const bar = $('.savebar', main);
     bar.hidden = !changes;
-    bar.replaceChildren(button('Cancel', () => tocScreen()), button('Save', () => save(bar), 'btn pri'));
+    bar.replaceChildren(button('Cancel', () => tocScreen()), button('Save', () => save(bar), removed.size ? 'btn pri danger' : 'btn pri'));
+    if (removed.size) bar.prepend(el('span', { role: 'status' }, `${removed.size} ${removed.size === 1 ? 'post' : 'posts'} to delete`));
   }
   draw();
 }
@@ -1461,19 +1598,23 @@ function privatePost(post) {
     toast(notice);
     if (location.hash === next) route(); else location.replace(next);
   };
+  const remove = action(archived ? 'Delete forever' : 'Delete', async () => {
+    if (pending.has(id)) return toast('Save or discard your edits before deleting.');
+    const history = post.original ? ' Earlier public versions remain in GitHub history.' : '';
+    const detail = 'This will permanently delete the post and its private images. You cannot undo this.' + history;
+    if (!await confirmDelete(title, detail, 'Delete forever') || !article.isConnected || !on()) return;
+    await deletePrivate(post);
+    if (!article.isConnected) return;
+    toast('Deleted permanently.');
+    location.replace(archived ? '#/box' : '#/private');
+  }, 'danger');
   if (post.locked) {
     actions.append(action('Make private', () => unpublish(id, { locked: true })));
   } else if (state.site.docs[id]?.locked) {
     actions.append(action('Remove public title', () => unpublish(id, { locked: true })));
   } else if (archived) {
     actions.append(postOptions(
-      action('Restore', () => update('restore', privatePath(id), 'Restored to Private.')),
-      action('Delete forever', async () => {
-        const history = post.original ? ' Previous public versions remain in GitHub history.' : '';
-        if (await ask('Delete this post and its private images? You cannot restore them in this blog.' + history, 'Delete forever', 'Cancel') && article.isConnected) {
-          await update('delete', '#/box', 'Deleted permanently.');
-        }
-      }, 'danger')));
+      action('Restore', () => update('restore', privatePath(id), 'Restored to Private.')), remove));
   } else {
     actions.append(postOptions(el('a', { href: '#/pe/' + id }, 'Edit'),
       action('Publish', async () => {
@@ -1486,7 +1627,7 @@ function privatePost(post) {
       action('Archive', async () => {
         if (pending.has(id)) return toast('Save or discard your edits before archiving.');
         await update('archive', '#/box', 'Archived.');
-      })));
+      }), remove));
   }
   main.replaceChildren(article);
 }
